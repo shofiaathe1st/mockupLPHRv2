@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Absensi &amp; Geofencing - Leap Surabaya</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/styles/overlayscrollbars.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+
+  <!-- Tambahan kecil khusus B-08 (boleh dipindah ke style.css) -->
+  <style>
+    .b08-page .table { font-size: .875rem; }
+    .b08-page .table thead th { font-size: .75rem; white-space: nowrap; }
+    .b08-page .table .badge { font-size: .7rem; font-weight: 600; }
+    .b08-page .table .btn-sm { padding: .2rem .55rem; font-size: .8rem; }
+    .b08-page .table input.form-control-sm, .b08-page .table select.form-select-sm { min-width: 90px; }
+    .b08-page .hari-chk { display: inline-flex; align-items: center; gap: .15rem; margin-right: .5rem; font-size: .75rem; white-space: nowrap; }
+    .b08-page .row-5 > * { flex: 1 0 0; min-width: 190px; }
+    .b08-page .rule-box { border: 1px dashed var(--bs-border-color); border-radius: .75rem; padding: .75rem 1rem; background: var(--bs-tertiary-bg); }
+  </style>
+</head>
+
+<body class="layout-fixed sidebar-expand-lg sidebar-mini bg-body-tertiary">
+<div class="app-wrapper">
+
+  <!-- ================= HEADER ================= -->
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Buka/tutup sidebar"><i class="bi bi-list"></i></a>
+        </li>
+      </ul>
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item dropdown" id="notifMenu"></li>
+
+        <!-- Dropdown role -->
+        <li class="nav-item dropdown me-3">
+          <a class="btn role-btn dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+            <i class="bi bi-building"></i> Staff HRD
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="#">Karyawan</a></li>
+            <li><a class="dropdown-item" href="#">Kadiv Lain</a></li>
+          </ul>
+        </li>
+
+        <!-- Akun -->
+        <li class="nav-item dropdown user-menu">
+          <a class="nav-link user-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+            <span class="user-avatar">CA</span>
+            <span class="user-name d-none d-md-inline">Coba Akun</span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end profile-card">
+            <div class="profile-top">
+              <span class="profile-avatar">CA</span>
+              <div class="profile-name">Coba Akun</div>
+              <div class="profile-sub">Staff HRD</div>
+              <div class="profile-sub">Anggota sejak Okt 2026</div>
+            </div>
+            <div class="profile-actions">
+              <a class="btn btn-outline-secondary" href="#">Profil Saya</a>
+              <a class="btn btn-outline-danger" href="#">Keluar</a>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ================= SIDEBAR (isi menu dibuat oleh sidebar.js) ================= -->
+  <aside class="app-sidebar sidebar-leap shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="index.html" class="brand-link">
+        <img src="../assets/img/logo.png" alt="Logo Leap" class="brand-image" onerror="this.style.display='none'">
+        <span class="brand-text">Leap Surabaya</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2" aria-label="Menu utama">
+        <ul class="nav sidebar-menu flex-column" role="menu" id="sidebarMenu"></ul>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="app-main">
+
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-sm-7">
+            <h3 class="mb-0">Absensi &amp; Geofencing</h3>
+            <p class="text-secondary small mb-0">Pantau kehadiran, verifikasi keterangan, atur master jam kerja dan lokasi, kelola perangkat</p>
+          </div>
+          <div class="col-sm-5">
+            <ol class="breadcrumb float-sm-end mb-0">
+              <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Absensi</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid b01-page b08-page">
+
+        <ul class="nav nav-tabs leap-tabs mb-4" id="b08Tabs">
+          <li class="nav-item"><a class="nav-link active" href="#monitoring" data-tabkey="monitoring"><i class="bi bi-activity me-1"></i>Monitoring</a></li>
+          <li class="nav-item"><a class="nav-link" href="#verifikasi" data-tabkey="verifikasi"><i class="bi bi-patch-check me-1"></i>Verifikasi Keterangan <span class="badge rounded-pill text-bg-danger ms-1 d-none" id="tabKetBadge">0</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="#master" data-tabkey="master"><i class="bi bi-clock-history me-1"></i>Master Jam Kerja</a></li>
+          <li class="nav-item"><a class="nav-link" href="#lokasi" data-tabkey="lokasi"><i class="bi bi-geo-alt me-1"></i>Lokasi &amp; Geofence</a></li>
+          <li class="nav-item"><a class="nav-link" href="#perangkat" data-tabkey="perangkat"><i class="bi bi-phone me-1"></i>Perangkat &amp; Anomali</a></li>
+        </ul>
+
+        <!-- ===== PANE: MONITORING ===== -->
+        <div data-pane="monitoring">
+          <div class="row g-4 mb-4" id="monBoxes"></div>
+
+          <div class="card card-primary card-outline mb-4">
+            <div class="card-body">
+              <div class="row g-3 align-items-end">
+                <div class="col-lg-3"><label class="form-label small text-secondary mb-2" for="mSearch">Cari</label>
+                  <div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input id="mSearch" type="search" class="form-control" placeholder="Nama, divisi"></div></div>
+                <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="mDate">Tanggal</label><input id="mDate" type="date" class="form-control"></div>
+                <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="mDiv">Divisi</label><select id="mDiv" class="form-select"></select></div>
+                <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="mMode">Mode kerja</label><select id="mMode" class="form-select"></select></div>
+                <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="mStatus">Status</label><select id="mStatus" class="form-select"></select></div>
+                <div class="col-12 col-lg-1"><button id="mReset" type="button" class="btn btn-outline-secondary w-100" title="Reset filter"><i class="bi bi-arrow-counterclockwise"></i></button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-primary card-outline">
+            <div class="card-header"><h3 class="card-title" id="monTitle">Kehadiran karyawan</h3><div class="card-tools"><span class="small text-secondary" id="monCount"></span></div></div>
+            <div class="card-body p-0"><div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Karyawan</th><th>Mode</th><th>Jadwal</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Lokasi</th><th>Perangkat</th><th class="text-end">Aksi</th></tr></thead>
+                <tbody id="monBody"></tbody>
+              </table>
+            </div></div>
+            <div class="card-footer bg-transparent small text-secondary">Jam check-in dan check-out adalah rekaman asli sistem dan tidak bisa diubah oleh Staff HRD. Koreksi hanya mengubah status, bukan jam.</div>
+          </div>
+        </div>
+
+        <!-- ===== PANE: VERIFIKASI ===== -->
+        <div data-pane="verifikasi" class="d-none">
+          <div class="row g-4 mb-4" id="ketBoxes"></div>
+          <div class="card card-primary card-outline">
+            <div class="card-header"><h3 class="card-title">Keterangan terlambat / lupa absen</h3><div class="card-tools"><span class="small text-secondary" id="ketCount"></span></div></div>
+            <div class="card-body p-0"><div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Karyawan</th><th>Tanggal</th><th>Jenis</th><th>Jadwal vs asli</th><th>Penanda sistem</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
+                <tbody id="ketBody"></tbody>
+              </table>
+            </div></div>
+          </div>
+        </div>
+
+        <!-- ===== PANE: DETAIL KETERANGAN ===== -->
+        <div data-pane="detail" class="d-none"><div id="detailRoot"></div></div>
+
+        <!-- ===== PANE: MASTER JAM ===== -->
+        <div data-pane="master" class="d-none"><div id="masterRoot"></div></div>
+
+        <!-- ===== PANE: LOKASI ===== -->
+        <div data-pane="lokasi" class="d-none"><div id="lokasiRoot"></div></div>
+
+        <!-- ===== PANE: PERANGKAT ===== -->
+        <div data-pane="perangkat" class="d-none"><div id="perangkatRoot"></div></div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 <a href="#" class="text-decoration-none">Leap Surabaya</a>. Hak cipta dilindungi.
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/js/adminlte.min.js"></script>
+<script src="../assets/js/sidebar.js"></script>
+<script src="../assets/js/notif.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/b08.js"></script>
+</body>
+</html>

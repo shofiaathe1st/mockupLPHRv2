@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Kontrak Karyawan - Leap Surabaya</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/styles/overlayscrollbars.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="layout-fixed sidebar-expand-lg sidebar-mini bg-body-tertiary">
+<div class="app-wrapper">
+
+  <!-- ================= HEADER ================= -->
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Buka/tutup sidebar"><i class="bi bi-list"></i></a>
+        </li>
+      </ul>
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item dropdown" id="notifMenu"></li>
+
+        <!-- Dropdown role -->
+        <li class="nav-item dropdown me-3">
+          <a class="btn role-btn dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+            <i class="bi bi-building"></i> Staff HRD
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="#">Karyawan</a></li>
+            <li><a class="dropdown-item" href="#">Kadiv Lain</a></li>
+          </ul>
+        </li>
+
+        <!-- Akun -->
+        <li class="nav-item dropdown user-menu">
+          <a class="nav-link user-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+            <span class="user-avatar">CA</span>
+            <span class="user-name d-none d-md-inline">Coba Akun</span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end profile-card">
+            <div class="profile-top">
+              <span class="profile-avatar">CA</span>
+              <div class="profile-name">Coba Akun</div>
+              <div class="profile-sub">Staff HRD</div>
+              <div class="profile-sub">Anggota sejak Okt 2026</div>
+            </div>
+            <div class="profile-actions">
+              <a class="btn btn-outline-secondary" href="#">Profil Saya</a>
+              <a class="btn btn-outline-danger" href="#">Keluar</a>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ================= SIDEBAR (isi menu dibuat oleh sidebar.js) ================= -->
+  <aside class="app-sidebar sidebar-leap shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="index.html" class="brand-link">
+        <img src="../assets/img/logo.png" alt="Logo Leap" class="brand-image" onerror="this.style.display='none'">
+        <span class="brand-text">Leap Surabaya</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2" aria-label="Menu utama">
+        <ul class="nav sidebar-menu flex-column" role="menu" id="sidebarMenu"></ul>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="app-main">
+
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-sm-7">
+            <h3 class="mb-0">Kontrak Karyawan</h3>
+            <p class="text-secondary small mb-0">Terbitkan kontrak setelah lolos probation dan perpanjang kontrak yang akan berakhir</p>
+          </div>
+          <div class="col-sm-5">
+            <ol class="breadcrumb float-sm-end mb-0">
+              <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Kontrak Karyawan</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid b01-page b05-page">
+
+        <ul class="nav nav-tabs leap-tabs mb-4" id="tabs"></ul>
+
+        <div class="row g-4 mb-4" id="boxes"></div>
+
+        <div class="card card-primary card-outline">
+          <div class="card-header"><h3 class="card-title" id="listTitle"></h3><div class="card-tools"><span class="small text-secondary" id="countInfo"></span></div></div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Karyawan</th><th>Posisi / Divisi</th><th>Kontrak terakhir</th><th>Berakhir</th><th>Tahap</th><th class="text-end">Aksi</th></tr></thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 <a href="#" class="text-decoration-none">Leap Surabaya</a>. Hak cipta dilindungi.
+  </footer>
+</div>
+
+<!-- Modal form kontrak (kontrak pertama / perpanjangan / revisi) -->
+<div class="modal fade" id="fm" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><div><h5 class="modal-title mb-0" id="fmTitle"></h5><div class="small text-secondary" id="fmSub"></div></div><button class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+  <div class="modal-body">
+    <div id="fmAlert"></div>
+    <div class="mb-3"><label class="form-label small" for="fJenis">Jenis kontrak</label><select class="form-select" id="fJenis"><option>PKWT</option><option>PBJ</option></select></div>
+    <div class="mb-3"><label class="form-label small" for="fNo">Nomor kontrak (input manual)</label><input class="form-control" id="fNo" placeholder="PKWT/LEAP/2026/..."><div class="invalid-feedback" id="fNoErr"></div></div>
+    <div class="row g-2"><div class="col"><label class="form-label small" for="fMulai">Mulai</label><input type="date" class="form-control" id="fMulai"></div>
+      <div class="col"><label class="form-label small" for="fAkhir">Berakhir</label><input type="date" class="form-control" id="fAkhir"></div></div>
+    <div class="small text-danger mt-2" id="fErr"></div>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-primary" id="btnAjukan"><i class="bi bi-send me-1"></i>Ajukan persetujuan</button></div>
+</div></div></div>
+
+<!-- Modal riwayat kontrak -->
+<div class="modal fade" id="rw" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><div><h5 class="modal-title mb-0">Riwayat kontrak</h5><div class="small text-secondary" id="rwSub"></div></div><button class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+  <div class="modal-body"><ul class="tl" id="rwList"></ul></div>
+  <div class="modal-footer"><a href="B06.html" class="btn btn-outline-secondary">Buka B-06 (status karyawan)</a></div>
+</div></div></div>
+
+<div class="toast-lite text-bg-dark" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/js/adminlte.min.js"></script>
+<script src="../assets/js/sidebar.js"></script>
+<script src="../assets/js/notif.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/b05.js"></script>
+</body>
+</html>

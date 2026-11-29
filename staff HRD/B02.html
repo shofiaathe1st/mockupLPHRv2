@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Data Pelamar - Leap Surabaya</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/styles/overlayscrollbars.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+
+  <!-- Tambahan kecil khusus B-02 (accordion form). Nanti boleh dipindah ke style.css -->
+  <style>
+    /* label isian form lamaran panjang: kolom label dilebarkan */
+    .b02-page .kv.kv-wide { grid-template-columns: minmax(150px, 300px) 1fr; }
+    @media (max-width: 575px) { .b02-page .kv.kv-wide { grid-template-columns: 1fr; gap: .1rem; } .b02-page .kv.kv-wide dd { margin-bottom: .6rem; } }
+    .b02-page .accordion-button { font-size: .95rem; font-weight: 500; }
+    .b02-page .accordion-button:not(.collapsed) { background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); box-shadow: none; }
+    /* AdminLTE menaruh ::after di card-header (ikut jadi kolom flex dan mendorong tombol ke tengah) */
+    .b02-page .card-header.d-flex::after { display: none; }
+    /* tombol toolbar tabel dibuat kecil */
+    #btnReload, #btnAdd, #btnDel { font-size: .7rem; padding: .3rem .65rem; letter-spacing: .02em; }
+    /* kotak centang lebih tegas (tidak menyatu dengan card putih) */
+    .b02-page .form-check-input:not([role="switch"]) { width: 1.15em; height: 1.15em; border: 2px solid #7b8494; }
+    .b02-page .form-check-input:not([role="switch"]):checked { border-color: var(--bs-primary); }
+    .b02-page .form-switch .form-check-input { border: 2px solid #7b8494; }
+    .b02-page .form-switch .form-check-input:checked { border-color: var(--bs-primary); }
+    /* input nama pewawancara (ketik + Enter) */
+    .chips { display: contents; }
+    .chip-box { min-height: 2.75rem; cursor: text; }
+    .chip-box:focus-within { border-color: #86b7fe; box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25); }
+    .chip-box .chip-in { border: 0; outline: 0; background: transparent; flex: 1 1 160px; min-width: 160px; padding: .15rem .25rem; }
+    .chip-box .chip { font-weight: 500; padding: .4rem .65rem; }
+    .chip-box .chip .btn-close { font-size: .55rem; opacity: .85; }
+  </style>
+</head>
+
+<body class="layout-fixed sidebar-expand-lg sidebar-mini bg-body-tertiary">
+<div class="app-wrapper">
+
+  <!-- ================= HEADER ================= -->
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Buka/tutup sidebar"><i class="bi bi-list"></i></a>
+        </li>
+      </ul>
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item dropdown" id="notifMenu"></li>
+
+        <!-- Dropdown role -->
+        <li class="nav-item dropdown me-3">
+          <a class="btn role-btn dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+            <i class="bi bi-building"></i> Staff HRD
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="#">Karyawan</a></li>
+            <li><a class="dropdown-item" href="#">Kadiv Lain</a></li>
+          </ul>
+        </li>
+
+        <!-- Akun -->
+        <li class="nav-item dropdown user-menu">
+          <a class="nav-link user-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+            <span class="user-avatar">CA</span>
+            <span class="user-name d-none d-md-inline">Coba Akun</span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end profile-card">
+            <div class="profile-top">
+              <span class="profile-avatar">CA</span>
+              <div class="profile-name">Coba Akun</div>
+              <div class="profile-sub">Staff HRD</div>
+              <div class="profile-sub">Anggota sejak Okt 2026</div>
+            </div>
+            <div class="profile-actions">
+              <a class="btn btn-outline-secondary" href="#">Profil Saya</a>
+              <a class="btn btn-outline-danger" href="#">Keluar</a>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ================= SIDEBAR (isi menu dibuat oleh sidebar.js) ================= -->
+  <aside class="app-sidebar sidebar-leap shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="index.html" class="brand-link">
+        <img src="../assets/img/logo.png" alt="Logo Leap" class="brand-image" onerror="this.style.display='none'">
+        <span class="brand-text">Leap Surabaya</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2" aria-label="Menu utama">
+        <ul class="nav sidebar-menu flex-column" role="menu" id="sidebarMenu"></ul>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="app-main">
+
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-sm-7">
+            <h3 class="mb-0">Data Pelamar</h3>
+          </div>
+          <div class="col-sm-5">
+            <ol class="breadcrumb float-sm-end mb-0">
+              <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Data Pelamar</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid b01-page b02-page">
+
+        <!-- ===== PANE: DAFTAR PELAMAR ===== -->
+        <div data-pane="pelamar">
+
+          <div class="row g-4 mb-4">
+            <div class="col-6 col-xl-3">
+              <a href="#" class="info-box mb-0 text-reset text-decoration-none" data-filter="">
+                <span class="info-box-icon text-bg-primary shadow-sm"><i class="bi bi-people"></i></span>
+                <div class="info-box-content"><span class="info-box-text">Total pelamar</span><span class="info-box-number" id="cTotal">0</span></div>
+              </a>
+            </div>
+            <div class="col-6 col-xl-3">
+              <a href="#" class="info-box mb-0 text-reset text-decoration-none" data-filter="g:periksa">
+                <span class="info-box-icon text-bg-warning shadow-sm"><i class="bi bi-hourglass-split"></i></span>
+                <div class="info-box-content"><span class="info-box-text">Perlu diperiksa</span><span class="info-box-number" id="cPeriksa">0</span></div>
+              </a>
+            </div>
+            <div class="col-6 col-xl-3">
+              <a href="#" class="info-box mb-0 text-reset text-decoration-none" data-filter="g:proses">
+                <span class="info-box-icon text-bg-info shadow-sm"><i class="bi bi-chat-dots"></i></span>
+                <div class="info-box-content"><span class="info-box-text">Sedang diproses</span><span class="info-box-number" id="cProses">0</span></div>
+              </a>
+            </div>
+            <div class="col-6 col-xl-3">
+              <a href="#" class="info-box mb-0 text-reset text-decoration-none" data-filter="g:assign">
+                <span class="info-box-icon text-bg-success shadow-sm"><i class="bi bi-person-check"></i></span>
+                <div class="info-box-content"><span class="info-box-text">Sudah di-assign PIC</span><span class="info-box-number" id="cAssign">0</span></div>
+              </a>
+            </div>
+          </div>
+
+          <div class="card card-primary card-outline mb-4">
+            <div class="card-body">
+              <div class="row g-3 align-items-end">
+                <div class="col-6 col-lg-3"><label class="form-label small text-secondary mb-2" for="fDiv">Divisi</label><select id="fDiv" class="form-select"></select></div>
+                <div class="col-6 col-lg-3"><label class="form-label small text-secondary mb-2" for="fTahap">Tahap</label><select id="fTahap" class="form-select"></select></div>
+                <div class="col-12 col-lg-2"><button id="fReset" type="button" class="btn btn-outline-secondary w-100" title="Reset filter"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-primary card-outline">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <div class="d-flex align-items-center gap-3">
+                <button type="button" id="btnReload" class="btn btn-sm btn-secondary text-uppercase fw-semibold"><i class="bi bi-arrow-clockwise me-1"></i>Reload</button>
+                <span class="small text-secondary" id="selInfo"></span>
+              </div>
+              <div class="d-flex flex-wrap gap-2 ms-auto">
+                <button type="button" id="btnAdd" class="btn btn-sm btn-success text-uppercase fw-semibold"><i class="bi bi-people me-1"></i>Tambah pewawancara</button>
+                <button type="button" id="btnDel" class="btn btn-sm btn-danger text-uppercase fw-semibold"><i class="bi bi-trash me-1"></i>Hapus pewawancara</button>
+              </div>
+            </div>
+            <div class="card-body pt-3 pb-2">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <label class="d-flex align-items-center gap-2 mb-0">Show
+                  <select id="tSize" class="form-select form-select-sm w-auto"><option>10</option><option>25</option><option>50</option></select> entries</label>
+                <label class="d-flex align-items-center gap-2 mb-0">Search:
+                  <input id="tSearch" type="search" class="form-control form-control-sm" placeholder="Nama, email, posisi, pewawancara"></label>
+              </div>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr><th style="width:44px"><input type="checkbox" id="chkAll" class="form-check-input" aria-label="Pilih semua"></th><th>Status</th><th>Bidang</th><th>Detail</th><th>Pewawancara</th><th>Permintaan</th><th class="text-end">Aksi</th></tr>
+                  </thead>
+                  <tbody id="tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <span class="small text-secondary" id="pageInfo"></span>
+              <div class="btn-group btn-group-sm">
+                <button type="button" id="pgPrev" class="btn btn-outline-secondary">Sebelumnya</button>
+                <span class="btn btn-outline-secondary disabled" id="pgNow">1 / 1</span>
+                <button type="button" id="pgNext" class="btn btn-outline-secondary">Berikutnya</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== PANE: DETAIL PELAMAR ===== -->
+        <div data-pane="detail" class="d-none"><div id="detailRoot"></div></div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 <a href="#" class="text-decoration-none">Leap Surabaya</a>. Hak cipta dilindungi.
+  </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/js/adminlte.min.js"></script>
+<script src="../assets/js/sidebar.js"></script>
+<script src="../assets/js/notif.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/b02.js"></script>
+</body>
+</html>
