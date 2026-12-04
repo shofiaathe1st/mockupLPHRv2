@@ -401,3 +401,25 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -.01em; }
 
 .b06-pesan { display: none; }
 .b06-pesan.show { display: block; }
+
+/* =========================================================
+   B-06 & B-07 Database Karyawan - tambahan di atas assets/css/style.css
+   ========================================================= */
+.b06-page th[data-sort] { cursor: pointer; user-select: none; white-space: nowrap; }
+.b06-page th[data-sort] i { color: var(--bs-secondary-color); font-size: .7rem; margin-left: .25rem; }
+.b06-aksi { display: flex; gap: .35rem; justify-content: flex-end; flex-wrap: nowrap; }
+.b06-aksi .btn { white-space: nowrap; }
+.b06-bar { height: 6px; }
+
+/* baris isian data per tab */
+.b06-field {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+    padding: .55rem 0; border-bottom: 1px solid var(--bs-border-color-translucent); font-size: .9rem;
+}
+.b06-field:last-child { border-bottom: 0; }
+.b06-field .label { color: var(--bs-secondary-color); }
+.b06-field .nilai { font-weight: 500; text-align: right; word-break: break-word; }
+.b06-field.kosong .nilai { color: var(--bs-danger); font-style: italic; font-weight: 400; }
+
+.b06-pesan { display: none; }
+.b06-pesan.show { display: block; }

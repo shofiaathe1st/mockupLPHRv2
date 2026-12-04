@@ -78,7 +78,7 @@
   function susun() {
     const list = B05.map(r => orang({
       id: r.id, nama: r.nama, jabatan: r.pos, divisi: r.div, efektif: r.mulai, tipe: r.jenis || '-',
-      noB05: r.kontrak === 'terbit' ? r.no : '', asal: `B05.html#detail-${r.id}`,
+      noB05: r.kontrak === 'terbit' ? r.no : '', asal: `B04-B05.html#detail-${r.id}`,
       awal: [{ w: r.mulai, t: 'Kontrak training', d: r.tc }]
     }));
     // Dari B-04: yang LEAP ID-nya valid dan sudah mulai training
@@ -86,7 +86,7 @@
     B04.filter(n => idOk[n.id] && parse(n.mulai) <= today()).forEach(n => {
       const c = kon[n.id], terbit = c && c.status === 'terbit';
       list.push(orang({
-        ...B02[n.id], panggilan: B02[n.id].lengkap.split(' ')[0], id: (b03[n.id] && b03[n.id].leap) || n.leap, nama: n.nama, jabatan: n.posisi, divisi: n.divisi, wa: n.wa, efektif: n.mulai, asal: `B04.html#detail-${n.id}`,
+        ...B02[n.id], panggilan: B02[n.id].lengkap.split(' ')[0], id: (b03[n.id] && b03[n.id].leap) || n.leap, nama: n.nama, jabatan: n.posisi, divisi: n.divisi, wa: n.wa, efektif: n.mulai, asal: `B04-B05.html#detail-${n.id}`,
         awal: terbit ? [{ w: c.terbitAt, t: 'Kontrak training', d: `${c.no} · ${fd(c.mulai)} s.d. ${fd(c.selesai)}` }] : []
       }));
     });
@@ -202,13 +202,13 @@
     DB.filter(perluDiproses).forEach(k => {
       const c = kontrakAktif(k);
       if (c.diingatkan) return;
-      notify({ t: 'Reminder kontrak', d: `${esc(k.nama)} · ${esc(c.nomor)} berakhir ${fd(c.berakhir)}`, h: `B06.html#detail-${k.id}`, ic: 'alarm', c: 'warning' });
+      notify({ t: 'Reminder kontrak', d: `${esc(k.nama)} · ${esc(c.nomor)} berakhir ${fd(c.berakhir)}`, h: `B06-B07.html#detail-${k.id}`, ic: 'alarm', c: 'warning' });
       c.diingatkan = true;
     });
     save();
   }
 
-  const updateBadge = () => { if (window.setNavBadge) window.setNavBadge('B06.html', DB.filter(k => (perluDiproses(k) && !kontrakAktif(k).reminder) || bisaInput(k)).length); };
+  const updateBadge = () => { if (window.setNavBadge) window.setNavBadge('B06-B07.html', DB.filter(k => (perluDiproses(k) && !kontrakAktif(k).reminder) || bisaInput(k)).length); };
 
   const badge = (t, c) => `<span class="badge rounded-pill text-bg-${c}">${t}</span>`;
   const badgeData = k => (kelengkapan(k).lengkap ? badge('Lengkap', 'success') : badge('Belum', 'danger'));
@@ -300,7 +300,7 @@
         <button type="button" class="btn btn-sm btn-outline-danger" data-putus="berhenti">Contoh: karyawan memilih tidak lanjut</button></div>`;
     } else if (c.keputusan === 'lanjut') {
       aksi = `<div class="alert alert-success mt-3 mb-0">Karyawan memilih lanjut: proses ke B-05 (perpanjangan/promosi PKWT).
-        <a class="alert-link ms-1" href="${k.asal && k.asal.startsWith('B05') ? k.asal : 'B05.html'}">Buka B-05</a></div>`;
+        <a class="alert-link ms-1" href="${k.asal && k.asal.includes('detail-LP-') ? k.asal : 'B04-B05.html'}">Buka B-05</a></div>`;
     } else if (c.keputusan === 'berhenti') {
       aksi = `<div class="alert alert-danger mt-3 mb-0">Karyawan memilih tidak lanjut: diteruskan ke A-11 (Pemutusan Kontrak).</div>`;
     }
@@ -354,7 +354,7 @@
           ${c ? cardKontrak(k) : ''}
           ${bisaInput(k) ? formKontrak(k) : ''}
           ${!c && !k.noB05 ? `<div class="alert alert-info mb-0">Masih training. Input kontrak dibuka setelah nomor kontrak kerja sama terbit di B-05.
-            <a class="alert-link ms-1" href="${k.asal.startsWith('B05') ? k.asal : 'B05.html'}">Buka B-05</a></div>` : ''}
+            <a class="alert-link ms-1" href="${k.asal.includes('detail-LP-') ? k.asal : 'B04-B05.html'}">Buka B-05</a></div>` : ''}
           <div class="card card-primary card-outline mb-0"><div class="card-body">
             <ul class="nav nav-tabs leap-tabs mb-3">${TABS.map(([id, label]) =>
               `<li class="nav-item"><button type="button" class="nav-link${id === tab ? ' active' : ''}" data-tab="${id}">${label} <small class="text-secondary">(${d.results[id].filled}/${d.results[id].total})</small></button></li>`).join('')}</ul>
@@ -389,7 +389,7 @@
       k.status = 'Karyawan';
       k.histori.push({ w: now(), t: 'Status: Training → Karyawan', d: 'Otomatis oleh sistem; dashboard training menjadi dashboard karyawan' });
     }
-    notify({ t: 'Perpanjangan kontrak karyawan', d: `${esc(k.nama)} · ${esc(nomor)}`, h: `B06.html#detail-${k.id}`, ic: 'file-earmark-check', c: 'success' });
+    notify({ t: 'Perpanjangan kontrak karyawan', d: `${esc(k.nama)} · ${esc(nomor)}`, h: `B06-B07.html#detail-${k.id}`, ic: 'file-earmark-check', c: 'success' });
     save();
     toast('Kontrak tersimpan');
     cekReminder();
@@ -414,7 +414,7 @@
     c.keputusan = hasil;
     const lanjut = hasil === 'lanjut';
     k.histori.push({ w: now(), t: `Karyawan memilih ${lanjut ? 'lanjut' : 'tidak lanjut'}`, d: `${c.nomor} · ${lanjut ? 'ke B-05' : 'ke A-11'}` });
-    notify({ t: 'Keputusan kontrak dari karyawan', d: `${esc(k.nama)} memilih ${lanjut ? 'lanjut' : 'tidak lanjut'}`, h: `B06.html#detail-${k.id}`, ic: lanjut ? 'check2-circle' : 'x-circle', c: lanjut ? 'success' : 'danger' });
+    notify({ t: 'Keputusan kontrak dari karyawan', d: `${esc(k.nama)} memilih ${lanjut ? 'lanjut' : 'tidak lanjut'}`, h: `B06-B07.html#detail-${k.id}`, ic: lanjut ? 'check2-circle' : 'x-circle', c: lanjut ? 'success' : 'danger' });
     save();
     toast('Contoh: keputusan karyawan diterima', 'secondary');
     route();
