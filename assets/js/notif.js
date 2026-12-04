@@ -10,9 +10,8 @@
   const NOTIF = [
     { id: 'n1', ic: 'check2-circle', c: 'success', t: 'Permintaan disetujui', d: 'PSDM-0015 · Staff Penagihan dari Jennie. Siap dipersiapkan', w: '2026-11-23T10:05', h: 'B01.html#detail-PSDM-0015' },
     // ---- B-05 Onboarding & Training ----
-    { id: 'b5-1', ic: 'inbox', c: 'info', t: 'Evaluasi probation masuk', d: 'Roronoa Zoro · evaluasi masuk via WA. Siap diunduh', w: '2026-11-24T09:10', h: 'B04.html#detail-KP-0012' },
-    { id: 'b5-6', ic: 'calendar-event', c: 'warning', t: 'Kontrak akan berakhir', d: 'Nico Robin · berakhir 2 Des 2026. Siap diperpanjang', w: '2026-11-27T08:00', h: 'B04.html#detail-PP-0005' },
-    { id: 'b5-5', ic: 'x-circle', c: 'secondary', t: 'Karyawan tidak lolos training', d: 'Franky · tidak lolos probation', w: '2026-11-26T09:05', h: 'B04.html#detail-KP-0004' }
+    { id: 'b5-1', ic: 'inbox', c: 'info', t: 'Evaluasi probation masuk', d: 'Roronoa Zoro · evaluasi masuk via WA. Siap diunduh', w: '2026-11-24T09:10', h: 'B04-B05.html#detail-KP-0012' },
+    { id: 'b5-5', ic: 'x-circle', c: 'secondary', t: 'Karyawan tidak lolos training', d: 'Franky · tidak lolos probation', w: '2026-11-26T09:05', h: 'B04-B05.html#detail-KP-0004' }
   ].sort((a, b) => b.w.localeCompare(a.w));
 
   const KEY = 'leap_notif_read_v2';

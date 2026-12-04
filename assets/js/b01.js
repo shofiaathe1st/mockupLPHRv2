@@ -1,9 +1,3 @@
-/* =========================================================
-   B-01 Permintaan Karyawan Baru - Staff HRD (AdminLTE 4)
-   Semua data di bawah = CONTOH. Ganti DATA dengan data asli (API).
-   Staff HRD hanya melihat permintaan yang SUDAH disetujui Kadiv HRD
-   (permintaan yang belum disetujui tampil di role Kadiv HRD).
-   ========================================================= */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);

@@ -1,5 +1,5 @@
 /* =========================================================
-   Kontrak (B-04 + B-05 digabung) - Staff HRD (AdminLTE 4)
+   B04-B05.js - Kontrak (B-04 + B-05 digabung) - Staff HRD (AdminLTE 4)
    Satu alur untuk semua kontrak karyawan, tiga jenis: Training (TC), Kontrak pertama, Perpanjangan.
    Alur tiap kontrak (flowchart B-04 / B-05, lane Staff HRD):
      1. Staff HRD menginput nomor kontrak secara manual & mengajukan ACC
@@ -72,28 +72,28 @@
 
   const AJU = (no, jenis, ke) => `Nomor kontrak ${no} diajukan ke Kadiv HRD oleh Karina (pengajuan ke-${ke}). Sistem mengirim WA ke Kadiv HRD`;
   const SEED = {
-    'ONB-0002': { no: 'KT-0044/HRD/XI/2026', tglSurat: '2026-11-20', sent: '2026-11-19T14:00', round: 1, revisi: 0,
+    'ONB-0002': { no: 'KT-0044/HRD/XI/2026', sent: '2026-11-19T14:00', round: 1, revisi: 0,
       decision: { res: 'acc', at: '2026-11-20T09:30', by: KADIV, alasan: '' }, mulai: '2026-12-01', akhir: '2027-02-28',
       issued: { no: 'KT-0044/HRD/XI/2026', mulai: '2026-12-01', akhir: '2027-02-28', at: '2026-11-20T10:00', by: 'Karina' },
       hist: [['2026-11-19T14:00', AJU('KT-0044/HRD/XI/2026', 0, 1)], ['2026-11-20T09:30', 'Kadiv HRD menyetujui (ACC)'], ['2026-11-20T10:00', 'Kontrak diterbitkan oleh Karina. Sistem mengirim notifikasi ke karyawan baru']] },
-    'ONB-0004': { no: 'KT-0041/HRD/XI/2026', tglSurat: '2026-11-12', sent: '2026-11-11T16:00', round: 2, revisi: 1,
+    'ONB-0004': { no: 'KT-0041/HRD/XI/2026', sent: '2026-11-11T16:00', round: 2, revisi: 1,
       decision: { res: 'acc', at: '2026-11-12T09:20', by: KADIV, alasan: '' }, mulai: '2026-11-24', akhir: '2027-02-23',
       issued: { no: 'KT-0041/HRD/XI/2026', mulai: '2026-11-24', akhir: '2027-02-23', at: '2026-11-12T10:00', by: 'Karina' },
       hist: [['2026-11-11T16:00', AJU('KT-0040/HRD/XI/2026', 0, 1)], ['2026-11-12T08:00', 'Kadiv HRD menolak: Nomor surat sudah dipakai kontrak lain'], ['2026-11-12T08:30', AJU('KT-0041/HRD/XI/2026', 0, 2)], ['2026-11-12T09:20', 'Kadiv HRD menyetujui (ACC)'], ['2026-11-12T10:00', 'Kontrak diterbitkan oleh Karina. Sistem mengirim notifikasi ke karyawan baru']] },
     'KP-0013': { dl: true, hist: [['2026-11-24T10:00', 'Data evaluasi probation diunduh oleh Karina']] },
-    'KP-0007': { no: 'PBJ/LEAP/2026/045', tglSurat: '2026-10-27', sent: '2026-10-27T10:00', round: 1, revisi: 1, dl: true,
+    'KP-0007': { jenis: 'PBJ', no: 'PBJ/LEAP/2026/045', sent: '2026-10-27T10:00', round: 1, revisi: 1, dl: true,
       decision: { res: 'tolak', at: '2026-10-28T09:00', by: KADIV, alasan: 'Nomor kontrak sudah dipakai karyawan lain.' },
       hist: [['2026-10-27T10:00', AJU('PBJ/LEAP/2026/045', 0, 1)], ['2026-10-28T09:00', 'Kadiv HRD menolak: Nomor kontrak sudah dipakai karyawan lain.']] },
-    'KP-0005': { no: 'PKWT/LEAP/2026/091', tglSurat: '2026-08-30', sent: '2026-08-29T10:00', round: 1, revisi: 0, dl: true,
+    'KP-0005': { jenis: 'PKWT', no: 'PKWT/LEAP/2026/091', sent: '2026-08-29T10:00', round: 1, revisi: 0, dl: true,
       decision: { res: 'acc', at: '2026-08-30T09:00', by: KADIV, alasan: '' }, mulai: '2026-09-01', akhir: '2026-12-02',
       issued: { no: 'PKWT/LEAP/2026/091', mulai: '2026-09-01', akhir: '2026-12-02', at: '2026-08-30T10:00', by: 'Karina' },
       hist: [['2026-08-29T10:00', AJU('PKWT/LEAP/2026/091', 0, 1)], ['2026-08-30T09:00', 'Kadiv HRD menyetujui (ACC)'], ['2026-08-30T10:00', 'Kontrak diterbitkan oleh Karina. Sistem mengirim notifikasi ke karyawan baru']] },
-    'PP-0002': { no: 'PBJ/LEAP/2026/130', tglSurat: '2026-11-25', sent: '2026-11-25T10:00', round: 1, revisi: 0, mulai: '2026-12-01', akhir: '2027-11-30',
+    'PP-0002': { jenis: 'PBJ', no: 'PBJ/LEAP/2026/130', sent: '2026-11-25T10:00', round: 1, revisi: 0, mulai: '2026-12-01', akhir: '2027-11-30',
       hist: [['2026-11-25T10:00', AJU('PBJ/LEAP/2026/130', 0, 1)]] }
   };
 
-  const KEY = 'leap_b04_state_v3';
-  const blank = () => ({ no: '', tglSurat: '', note: '', sent: null, round: 0, revisi: 0, decision: null, mulai: '', akhir: '', issued: null, dl: false, hist: [] });
+  const KEY = 'leap_b04_state_v2';
+  const blank = () => ({ no: '', note: '', sent: null, round: 0, revisi: 0, decision: null, mulai: '', akhir: '', issued: null, dl: false, hist: [] });
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* abaikan */ }
   const S = {};
@@ -124,14 +124,10 @@
     return s.issued ? ST[4] : s.decision ? (s.decision.res === 'acc' ? ST[3] : ST[2]) : s.sent ? ST[1] : ST[0];
   };
   const isDone = id => [ST[4], ST[6]].includes(stage(id));
-  const needCount = () => list().filter(n => NEED.includes(stage(n.id)) || (stage(n.id) === ST[5] && !S[n.id].dl)).length;
+  const isAction = id => NEED.includes(stage(id)) || (stage(id) === ST[5] && !S[id].dl); // perlu tindakan Staff HRD
+  const needCount = () => list().filter(n => isAction(n.id)).length;
   const log = (id, t) => S[id].hist.push([nowISO(), t]);
   const noTaken = (no, self) => NEW.some(n => n.id !== self && S[n.id].no && S[n.id].no.trim().toLowerCase() === no.trim().toLowerCase());
-  function nextSuggest() {
-    const nums = NEW.map(n => (S[n.id].no.match(/^KT-(\d+)/i) || [])[1]).filter(Boolean).map(Number);
-    const now = nowISO();
-    return `KT-${String(Math.max(0, ...nums) + 1).padStart(4, '0')}/HRD/${ROM[+now.slice(5, 7) - 1]}/${now.slice(0, 4)}`;
-  }
   // Tenggat: Training = tanggal mulai kerja (D-Day). Kontrak pertama = rencana mulai. Perpanjangan = tanggal kontrak lama berakhir.
   function dueInfo(n) {
     const s = S[n.id];
@@ -140,7 +136,11 @@
     return d < 0 ? { t: `Lewat ${-d} hari`, c: 'danger' } : d === 0 ? { t: 'Hari ini', c: 'warning' } : { t: `${d} hari lagi`, c: 'secondary' };
   }
   const dueBadge = n => { const i = dueInfo(n); return `<span class="badge rounded-pill text-bg-${i.c} text-nowrap">${i.t}</span><div class="small text-secondary mt-1 text-nowrap">${fd(dueOf(n))}</div>`; };
-  const updateBadges = () => { if (window.setNavBadge) window.setNavBadge('B04.html', needCount()); };
+  const updateBadges = () => {
+    if (!window.setNavBadge) return;
+    const el = $('[data-badge$="B04-B05.html"]'); // cocokkan dengan href di sidebar.js, dengan atau tanpa awalan folder
+    window.setNavBadge(el ? el.dataset.badge : 'B04-B05.html', needCount());
+  };
 
   function toast(msg, type = 'dark') {
     const t = document.createElement('div');
@@ -151,27 +151,30 @@
   }
 
   // ---------------- 1. DAFTAR ----------------
-  const F = { q: '', tahap: '', jenis: '', tab: 'todo' };
+  const TABS = {
+    'Training': ['Kontrak Training', 'file-earmark-text', 'Kontrak training karyawan baru'],
+    'Kontrak pertama': ['Kontrak Pertama', 'file-earmark-check', 'Kontrak pertama setelah lolos probation'],
+    'Perpanjangan': ['Perpanjangan', 'arrow-repeat', 'Perpanjangan kontrak karyawan']
+  };
+  const F = { q: '', tahap: '', tab: '' };
   function renderList() {
     updateBadges();
     const q = F.q.toLowerCase(), all = list();
-    const nTodo = all.filter(n => !isDone(n.id)).length;
-    $('#tabs').innerHTML = [['todo', 'Perlu diproses', 'inboxes', nTodo], ['riw', 'Riwayat', 'clock-history', all.length - nTodo]]
-      .map(([k, t, i, c]) => `<li class="nav-item"><a class="nav-link ${F.tab === k ? 'active' : ''}" href="#" data-tab="${k}"><i class="bi bi-${i} me-1"></i>${t} <span class="badge rounded-pill text-bg-secondary ms-1">${c}</span></a></li>`).join('');
-    const rows = all.filter(n => (F.tab === 'todo' ? !isDone(n.id) : isDone(n.id)) && (!F.jenis || n.jenis === F.jenis) && (!F.tahap || stage(n.id) === F.tahap)
-      && (!q || [n.nama, leapOf(n), n.posisi, n.divisi, S[n.id].no].join(' ').toLowerCase().includes(q)));
+    if (!F.tab) F.tab = JENIS[0];
+    $('#tabs').innerHTML = JENIS.map(j => `<li class="nav-item"><a class="nav-link ${F.tab === j ? 'active' : ''}" href="#" data-tab="${j}"><i class="bi bi-${TABS[j][1]} me-1"></i>${TABS[j][0]}</a></li>`).join('');
+    $('#listTitle').textContent = TABS[F.tab][2];
+    const rows = all.filter(n => n.jenis === F.tab && (!F.tahap || stage(n.id) === F.tahap) && (!q || [n.nama, leapOf(n), n.posisi, n.divisi, S[n.id].no].join(' ').toLowerCase().includes(q)));
     $('#countInfo').textContent = `${rows.length} kontrak`;
     $('#tbody').innerHTML = rows.length ? rows.map(n => { const st = stage(n.id), s = S[n.id]; return `
       <tr>
         <td><div class="fw-semibold">${esc(n.nama)}</div><div class="small text-secondary">${esc(n.posisi)} · ${esc(n.divisi)}</div></td>
-        <td><span class="badge rounded-pill text-bg-${JC[n.jenis]} text-nowrap">${n.jenis}</span></td>
         <td class="text-nowrap">${leapOf(n)}</td>
         <td><span class="badge rounded-pill text-bg-${SC[st]}">${st}</span>${s.revisi && st !== ST[4] ? `<div class="small text-secondary mt-1">Revisi ke-${s.revisi}</div>` : ''}</td>
-        <td class="text-nowrap">${s.no ? esc(s.no) : '<span class="text-secondary">-</span>'}</td>
+        <td class="text-nowrap">${s.no ? esc(s.no) + (s.jenis ? ` <span class="small text-secondary">(${s.jenis})</span>` : '') : '<span class="text-secondary">-</span>'}</td>
         <td>${s.issued ? periodBlock(s.issued.mulai, s.issued.akhir) : '-'}</td>
         <td>${dueBadge(n)}</td>
         <td class="text-end text-nowrap">${st === ST[5] ? `<button type="button" class="btn btn-sm ${s.dl ? 'btn-outline-secondary' : 'btn-outline-primary'}" data-unduh="${n.id}" title="Unduh data evaluasi"><i class="bi bi-download"></i></button> ` : ''}<a href="#detail-${n.id}" class="btn btn-sm btn-outline-primary text-nowrap">Detail</a></td>
-      </tr>`; }).join('') : '<tr><td colspan="8" class="text-center text-secondary py-4">Tidak ada kontrak yang cocok dengan filter.</td></tr>';
+      </tr>`; }).join('') : '<tr><td colspan="7" class="text-center text-secondary py-4">Tidak ada kontrak yang cocok dengan filter.</td></tr>';
   }
 
   // ---------------- 2. DETAIL ----------------
@@ -192,16 +195,15 @@
       <div class="small text-secondary mt-2">${kh === 'belum' ? 'Keputusan probation sedang diproses. Langkah kontrak terbuka setelah dinyatakan lolos.' : kh === 'tidak' ? 'Karyawan tidak lolos probation. Tidak ada kontrak yang perlu diproses.' : 'Probation dinyatakan lolos. Lanjutkan ke input nomor kontrak.'}</div></div></div>` : '';
 
     // 1. Input nomor & ajukan ACC
-    const sugg = !s.no && editable ? `<div class="form-text">Contoh nomor berikutnya: <a href="#" data-act="sugg">${nextSuggest()}</a></div>` : '<div class="form-text">Nomor harus unik dan tidak bisa dipakai kontrak lain.</div>';
     const c1 = `<div class="card card-warning card-outline mb-0">${stepHead(1, rejected ? 'Revisi nomor kontrak' : 'Input nomor kontrak & ajukan ACC', !!s.sent && !rejected)}<div class="card-body">
       ${rejected ? `<div class="alert alert-danger small py-2"><b>Ditolak Kadiv HRD</b> · ${ft(d.at)}<br>${esc(d.alasan)}<br>Perbaiki nomor di bawah, lalu ajukan ulang.</div>` : ''}
       <div class="row g-3">
-        <div class="col-md-7"><label class="form-label small fw-semibold" for="inNo">Nomor kontrak</label>
-          <input id="inNo" data-f="no" class="form-control" maxlength="40" placeholder="KT-0000/HRD/XI/2026" value="${esc(s.no)}" ${ro}>${sugg}</div>
-        <div class="col-md-5"><label class="form-label small fw-semibold" for="inTgl">Tanggal surat</label>
-          <input id="inTgl" data-f="tglSurat" type="date" class="form-control" value="${esc(s.tglSurat)}" ${ro}></div>
-        <div class="col-12"><label class="form-label small fw-semibold" for="inNote">Catatan untuk Kadiv HRD (opsional)</label>
-          <textarea id="inNote" data-f="note" class="form-control" rows="2" ${ro}>${esc(s.note)}</textarea></div>
+        ${isTr ? '' : `<div class="col-md-4"><label class="form-label small fw-semibold" for="inJenis">Jenis kontrak</label>
+          <select id="inJenis" data-f="jenis" class="form-select" ${editable ? '' : 'disabled'}><option ${s.jenis === 'PBJ' ? '' : 'selected'}>PKWT</option><option ${s.jenis === 'PBJ' ? 'selected' : ''}>PBJ</option></select></div>`}
+        <div class="${isTr ? 'col-12' : 'col-md-8'}"><label class="form-label small fw-semibold" for="inNo">Nomor kontrak (input manual)</label>
+          <input id="inNo" data-f="no" class="form-control" maxlength="40" placeholder="KT-0000/HRD/XI/2026" value="${esc(s.no)}" ${ro}></div>
+        ${isTr ? '' : `<div class="col-md-6"><label class="form-label small fw-semibold" for="inMulai">Tanggal mulai kontrak</label><input id="inMulai" data-f="mulai" type="date" class="form-control" value="${esc(s.mulai || n.mulai)}" ${ro}></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold" for="inAkhir">Tanggal berakhir kontrak</label><input id="inAkhir" data-f="akhir" type="date" class="form-control" value="${esc(s.akhir)}" ${ro}></div>`}
       </div>
       ${editable ? `<button type="button" class="btn btn-primary mt-3" data-act="submit"><i class="bi bi-send me-1"></i>${rejected ? 'Ajukan ulang' : 'Ajukan ACC'}</button>
         <div class="form-text">Setelah diajukan, sistem menyimpan nomor ke histori dan mengirim WA ke Kadiv HRD.</div>`
@@ -211,7 +213,7 @@
     // 2. Keputusan Kadiv HRD (hanya baca)
     let c2b;
     if (!s.sent) c2b = lock('Terbuka setelah nomor kontrak diajukan.');
-    else if (accepted) c2b = `<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Disetujui ${esc(d.by)} · ${ft(d.at)}</span><div class="small text-secondary mt-1">Sistem mencatat nomor ${esc(s.no)}.</div>`;
+    else if (accepted) c2b = `<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Disetujui ${esc(d.by)} · ${ft(d.at)}</span><div class="small text-secondary mt-1">Sistem mencatat nomor ${esc(s.no)}${isTr ? '.' : ' ke histori dan mengirim notifikasi ke karyawan dan pihak terkait.'}</div>`;
     else if (rejected) c2b = `<span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>Ditolak ${esc(d.by)} · ${ft(d.at)}</span><div class="small mt-1">Alasan: ${esc(d.alasan)}</div><div class="small text-secondary mt-1">Revisi di langkah 1, lalu ajukan ulang.</div>`;
     else c2b = `<div class="text-secondary"><i class="bi bi-clock-history me-1"></i>Menunggu pemeriksaan Kadiv HRD sejak ${ft(s.sent)}. WA sudah terkirim.</div>
       <div class="border border-dashed rounded-3 p-3 mt-3 bg-body-tertiary">
@@ -233,7 +235,10 @@
       </div>
       <button type="button" class="btn btn-success mt-3" data-act="issue"><i class="bi bi-patch-check me-1"></i>Terbitkan nomor & periode</button>
       <div class="form-text">Setelah diterbitkan, data terkunci dan sistem mengirim notifikasi ke ${esc(n.nama)}.</div>`;
-    const c3 = `<div class="card card-success card-outline mb-0">${stepHead(3, 'Terbitkan nomor & periode kontrak', !!s.issued)}<div class="card-body">${c3b}</div></div>`;
+    const c3 = isTr ? `<div class="card card-success card-outline mb-0">${stepHead(3, 'Terbitkan nomor & periode kontrak', !!s.issued)}<div class="card-body">${c3b}</div></div>`
+      : s.issued ? `<div class="card card-success card-outline mb-0"><div class="card-header"><h3 class="card-title">Nomor kontrak tercatat</h3><div class="card-tools"><span class="badge text-bg-success">Selesai</span></div></div><div class="card-body">
+        ${kv([['Jenis', esc(s.jenis || 'PKWT')], ['Nomor', `<b>${esc(s.issued.no)}</b>`], ['Periode', `${fd(s.issued.mulai)} sampai ${fd(s.issued.akhir)}`]])}
+        <div class="small text-secondary mt-2">Sistem sudah mencatat ke histori dan mengirim notifikasi. Lanjut ke <a href="B06.html">B-06</a>.</div></div></div>` : '';
     const open = !n.prob || kh === 'lolos';
 
     root.innerHTML = `
@@ -254,22 +259,30 @@
   }
 
   function act(id, a) {
-    const s = S[id], n = byId(id);
-    if (a === 'sugg') { s.no = nextSuggest(); save(); return renderDetail(id); }
+    const s = S[id], n = byId(id), isTr = n.jenis === 'Training';
     if (a === 'unduh') { s.dl = true; log(id, `Data evaluasi probation diunduh oleh ${ME}`); toast(`Data evaluasi ${n.nama} diunduh`, 'success'); }
     if (a === 'submit') {
       const no = s.no.trim(), bad = [];
       if (no.length < 5) bad.push('#inNo');
-      if (!s.tglSurat) bad.push('#inTgl');
-      if (bad.length) { bad.forEach(b => $(b).classList.add('is-invalid')); return toast('Lengkapi nomor kontrak dan tanggal surat', 'danger'); }
+      if (!isTr) {
+        const mu = s.mulai || n.mulai;
+        if (!s.akhir) bad.push('#inAkhir');
+        else if (s.akhir <= mu) { $('#inAkhir').classList.add('is-invalid'); return toast('Tanggal berakhir harus setelah tanggal mulai', 'danger'); }
+      }
+      if (bad.length) { bad.forEach(b => $(b).classList.add('is-invalid')); return toast(isTr ? 'Isi nomor kontrak' : 'Lengkapi nomor kontrak dan periode', 'danger'); }
       if (noTaken(no, id)) { $('#inNo').classList.add('is-invalid'); return toast('Nomor kontrak sudah dipakai kontrak lain', 'danger'); }
       s.no = no; s.sent = nowISO(); s.round++; s.decision = null;
+      if (!isTr) { s.jenis = s.jenis || 'PKWT'; s.mulai = s.mulai || n.mulai; }
       log(id, `Nomor kontrak ${no} diajukan ke Kadiv HRD oleh ${ME} (pengajuan ke-${s.round}). Sistem mengirim WA ke Kadiv HRD`);
       toast('Diajukan. WA terkirim ke Kadiv HRD', 'success');
     }
     if (a === 'acc') {
       s.decision = { res: 'acc', at: nowISO(), by: KADIV, alasan: '' }; log(id, `${KADIV} menyetujui (ACC). Sistem mencatat nomor ${s.no}`);
-      toast('Disetujui. Nomor kontrak dicatat sistem', 'success');
+      if (!isTr) { // alur B-05: setelah ACC sistem langsung mencatat nomor ke histori dan menotifikasi (tanpa langkah terbit)
+        s.issued = { no: s.no, mulai: s.mulai || n.mulai, akhir: s.akhir, at: nowISO(), by: 'Sistem' };
+        log(id, 'Sistem mencatat nomor kontrak ke histori dan mengirim notifikasi ke karyawan dan pihak terkait');
+      }
+      toast(isTr ? 'Disetujui. Nomor kontrak dicatat sistem' : 'Disetujui. Nomor dicatat dan notifikasi terkirim', 'success');
     }
     if (a === 'tolak') {
       const alasan = ($('#inAlasan').value || '').trim();
@@ -303,11 +316,9 @@
   document.addEventListener('DOMContentLoaded', () => {
     const bind = (s, ev, fn) => { const el = $(s); if (el) el.addEventListener(ev, fn); };
     $('#fTahap').innerHTML = '<option value="">Semua tahap</option>' + ST.map(t => `<option>${esc(t)}</option>`).join('');
-    $('#fJenis').innerHTML = '<option value="">Semua jenis</option>' + JENIS.map(t => `<option>${esc(t)}</option>`).join('');
     bind('#fSearch', 'input', e => { F.q = e.target.value.trim(); renderList(); });
     bind('#fTahap', 'change', e => { F.tahap = e.target.value; renderList(); });
-    bind('#fJenis', 'change', e => { F.jenis = e.target.value; renderList(); });
-    bind('#fReset', 'click', () => { Object.assign(F, { q: '', tahap: '', jenis: '' }); $('#fSearch').value = ''; $('#fTahap').value = ''; $('#fJenis').value = ''; renderList(); });
+    bind('#fReset', 'click', () => { Object.assign(F, { q: '', tahap: '' }); $('#fSearch').value = ''; $('#fTahap').value = ''; renderList(); });
     bind('#tabs', 'click', e => { const t = e.target.closest('[data-tab]'); if (t) { e.preventDefault(); F.tab = t.dataset.tab; renderList(); } });
     bind('#tbody', 'click', e => {
       const b = e.target.closest('[data-unduh]'); if (!b) return;
