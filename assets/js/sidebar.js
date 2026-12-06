@@ -19,7 +19,7 @@
 
     { header: 'OPERASIONAL HR' },
     { href: 'staff-hrd/B08.html', icon: 'clock', label: 'Absensi Karyawan' },
-    { href: 'staff-hrd/B09.html', icon: 'calendar-check', label: 'B-09 Perizinan' },
+    { href: 'staff-hrd/B09.html', icon: 'calendar-check', label: 'Perizinan/lembur' },
 
     { header: 'PENGEMBANGAN &amp; EVALUASI' },
     { href: 'staff-hrd/B10.html', icon: 'graph-up', label: 'B-10 Performance' },

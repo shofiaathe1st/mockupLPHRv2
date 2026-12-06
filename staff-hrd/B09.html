@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Perizinan, Lembur &amp; Tabungan Jam - Leap Surabaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/styles/overlayscrollbars.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .b09-page .table { font-size: .875rem; }
+    .b09-page .table thead th { font-size: .75rem; white-space: nowrap; }
+    .b09-page .table .badge { font-size: .7rem; font-weight: 600; }
+    .b09-page .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .b09-page .cal > div { min-height: 78px; border: 1px solid var(--bs-border-color); border-radius: .5rem; padding: .3rem .4rem; font-size: .75rem; }
+    .b09-page .cal .h { min-height: 0; border: 0; text-align: center; font-weight: 600; color: var(--bs-secondary-color); }
+    .b09-page .cal .off { background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); }
+    .b09-page .cal .nas { background: var(--bs-danger-bg-subtle); }
+    .b09-page .cal .int { background: var(--bs-warning-bg-subtle); }
+  </style>
+</head>
+<body class="layout-fixed sidebar-expand-lg sidebar-mini bg-body-tertiary">
+<div class="app-wrapper">
+
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Buka/tutup sidebar"><i class="bi bi-list"></i></a></li></ul>
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item dropdown" id="notifMenu"></li>
+        <li class="nav-item dropdown me-3">
+          <a class="btn role-btn dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false"><i class="bi bi-building"></i> Staff HRD</a>
+          <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="#">Karyawan</a></li><li><a class="dropdown-item" href="#">Kadiv Lain</a></li></ul>
+        </li>
+        <li class="nav-item dropdown user-menu">
+          <a class="nav-link user-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false"><span class="user-avatar">CA</span><span class="user-name d-none d-md-inline">Coba Akun</span></a>
+          <div class="dropdown-menu dropdown-menu-end profile-card">
+            <div class="profile-top"><span class="profile-avatar">CA</span><div class="profile-name">Coba Akun</div><div class="profile-sub">Staff HRD</div><div class="profile-sub">Anggota sejak Okt 2026</div></div>
+            <div class="profile-actions"><a class="btn btn-outline-secondary" href="#">Profil Saya</a><a class="btn btn-outline-danger" href="#">Keluar</a></div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar sidebar-leap shadow" data-bs-theme="dark">
+    <div class="sidebar-brand"><a href="index.html" class="brand-link"><img src="../assets/img/logo.png" alt="Logo Leap" class="brand-image" onerror="this.style.display='none'"><span class="brand-text">Leap Surabaya</span></a></div>
+    <div class="sidebar-wrapper"><nav class="mt-2" aria-label="Menu utama"><ul class="nav sidebar-menu flex-column" role="menu" id="sidebarMenu"></ul></nav></div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header"><div class="container-fluid"><div class="row align-items-center">
+      <div class="col-sm-7"><h3 class="mb-0">Perizinan, Lembur &amp; Tabungan Jam</h3>
+        <p class="text-secondary small mb-0">Verifikasi final perizinan, rekap tabungan dan utang jam, kalender libur</p></div>
+      <div class="col-sm-5"><ol class="breadcrumb float-sm-end mb-0"><li class="breadcrumb-item"><a href="index.html">Home</a></li><li class="breadcrumb-item active" aria-current="page">Perizinan</li></ol></div>
+    </div></div></div>
+
+    <div class="app-content">
+      <div class="container-fluid b01-page b09-page">
+        <ul class="nav nav-tabs leap-tabs mb-4">
+          <li class="nav-item"><a class="nav-link active" href="#verifikasi" data-tabkey="verifikasi"><i class="bi bi-patch-check me-1"></i>Verifikasi Perizinan <span class="badge rounded-pill text-bg-danger ms-1 d-none" id="tabBadge">0</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="#tabungan" data-tabkey="tabungan"><i class="bi bi-piggy-bank me-1"></i>Tabungan &amp; Utang Jam</a></li>
+          <li class="nav-item"><a class="nav-link" href="#kalender" data-tabkey="kalender"><i class="bi bi-calendar3 me-1"></i>Kalender Libur</a></li>
+        </ul>
+
+        <div data-pane="verifikasi">
+          <div class="row g-4 mb-4" id="vBoxes"></div>
+          <div class="card card-primary card-outline mb-4"><div class="card-body"><div class="row g-3 align-items-end">
+            <div class="col-lg-4"><label class="form-label small text-secondary mb-2" for="vQ">Cari</label><div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input id="vQ" type="search" class="form-control" placeholder="Nama, divisi, ID"></div></div>
+            <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="vJenis">Jenis</label><select id="vJenis" class="form-select"></select></div>
+            <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="vKadiv">Keputusan Kadiv</label><select id="vKadiv" class="form-select"></select></div>
+            <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="vHr">Status HR</label><select id="vHr" class="form-select"></select></div>
+            <div class="col-6 col-lg-2"><button id="vReset" type="button" class="btn btn-outline-secondary w-100"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button></div>
+          </div></div></div>
+          <div class="card card-primary card-outline">
+            <div class="card-header"><h3 class="card-title">Pengajuan perizinan &amp; lembur</h3><div class="card-tools"><span class="small text-secondary" id="vCount"></span></div></div>
+            <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+              <thead class="table-light"><tr><th>ID</th><th>Karyawan</th><th>Jenis</th><th>Tanggal &amp; jam</th><th>Keputusan Kadiv</th><th>Status HR</th><th class="text-end">Aksi</th></tr></thead>
+              <tbody id="vBody"></tbody></table></div></div>
+            <div class="card-footer bg-transparent small text-secondary">Kadiv memutuskan lewat WhatsApp, HR memverifikasi final di sini. Dinas Luar diproses lewat Surat Tugas (GA) dan hanya tampil sebagai informasi.</div>
+          </div>
+        </div>
+
+        <div data-pane="tabungan" class="d-none">
+          <div class="alert alert-light border small d-flex gap-2"><i class="bi bi-calendar-x fs-5"></i><div><b>Tabungan jam kerja dihitung per tahun (1 Jan - 31 Des) dan hangus saat ganti tahun.</b> Utang jam tidak ikut hangus dan wajib dilunasi. Sisa tabungan maupun utang diperhitungkan saat clearance resign (B-12).</div></div>
+          <div class="row g-4 mb-4" id="tBoxes"></div>
+          <div class="card card-primary card-outline">
+            <div class="card-header"><h3 class="card-title">Saldo per karyawan</h3><div class="card-tools"><input id="tQ" type="search" class="form-control form-control-sm" placeholder="Cari nama / divisi" style="width:180px"></div></div>
+            <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+              <thead class="table-light"><tr><th>Karyawan</th><th class="text-end">Tabungan</th><th class="text-end">Utang</th><th class="text-end">Saldo bersih</th><th>Hangus</th></tr></thead>
+              <tbody id="tBody"></tbody></table></div></div>
+            <div class="card-footer bg-transparent small text-secondary">Klik nama untuk melihat riwayat. Data lembur dan utang berasal dari verifikasi final di tab pertama.</div>
+          </div>
+        </div>
+
+        <div data-pane="kalender" class="d-none">
+          <div class="card card-success card-outline mb-4">
+            <div class="card-header"><h3 class="card-title" id="cTitle">Kalender</h3>
+              <div class="card-tools d-flex gap-1"><button class="btn btn-sm btn-outline-secondary" id="cPrev" aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></button><button class="btn btn-sm btn-outline-secondary" id="cNext" aria-label="Berikutnya"><i class="bi bi-chevron-right"></i></button><a class="btn btn-sm btn-outline-primary" href="B08.html#master"><i class="bi bi-pencil me-1"></i>Ubah kalender (B-08)</a></div></div>
+            <div class="card-body"><div class="cal" id="cGrid"></div>
+              <div class="small mt-3"><span class="badge text-bg-danger">Libur Nasional</span> <span class="badge text-bg-warning">Cuti Bersama Internal</span> <span class="text-secondary ms-2">Cuti tahunan 12 hari diambil serentak saat Natal/Tahun Baru dan Lebaran.</span></div></div>
+          </div>
+          <div class="card card-warning card-outline">
+            <div class="card-header"><h3 class="card-title">Daftar libur &amp; jam pengganti</h3></div>
+            <div class="card-body p-0"><div class="table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Tanggal</th><th>Nama</th><th>Jenis</th><th>Berlaku untuk</th><th>Penggantian</th></tr></thead><tbody id="cList"></tbody></table></div></div>
+            <div class="card-footer bg-transparent small text-secondary">Cuti Bersama Internal: 8 jam diganti dengan +1 jam per hari selama 8 hari kerja. Hari pengganti dihitung 9 jam kerja dan tidak dibaca sebagai lembur.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="app-footer">&copy; 2026 <a href="#" class="text-decoration-none">Leap Surabaya</a>. Hak cipta dilindungi.</footer>
+</div>
+
+<div class="modal fade" id="dModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title" id="dTitle">Detail</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+  <div class="modal-body" id="dBody"></div>
+  <div class="modal-footer" id="dFoot"></div>
+</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/js/adminlte.min.js"></script>
+<script src="../assets/js/sidebar.js"></script>
+<script src="../assets/js/notif.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/b09.js"></script>
+</body>
+</html>

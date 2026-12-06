@@ -116,11 +116,10 @@
           <div class="card card-primary card-outline mb-4">
             <div class="card-body">
               <div class="row g-3 align-items-end">
-                <div class="col-lg-4"><label class="form-label small text-secondary mb-2" for="fSearch">Cari</label>
+                <div class="col-lg-6"><label class="form-label small text-secondary mb-2" for="fSearch">Cari</label>
                   <div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input id="fSearch" type="search" class="form-control" placeholder="Nama, LEAP ID, nomor kontrak"></div></div>
-                <div class="col-6 col-lg-3"><label class="form-label small text-secondary mb-2" for="fJenis">Jenis</label><select id="fJenis" class="form-select"></select></div>
-                <div class="col-6 col-lg-3"><label class="form-label small text-secondary mb-2" for="fTahap">Tahap</label><select id="fTahap" class="form-select"></select></div>
-                <div class="col-12 col-lg-2"><button id="fReset" type="button" class="btn btn-outline-secondary w-100"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button></div>
+                <div class="col-8 col-lg-4"><label class="form-label small text-secondary mb-2" for="fTahap">Tahap</label><select id="fTahap" class="form-select"></select></div>
+                <div class="col-4 col-lg-2"><button id="fReset" type="button" class="btn btn-outline-secondary w-100"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button></div>
               </div>
             </div>
           </div>
@@ -129,7 +128,7 @@
             <div class="card-header"><h3 class="card-title" id="listTitle"></h3><div class="card-tools"><span class="small text-secondary" id="countInfo"></span></div></div>
             <div class="card-body p-0"><div class="table-responsive">
               <table class="table table-hover align-middle mb-0">
-                <thead class="table-light"><tr><th>Karyawan</th><th>Jenis</th><th>LEAP ID</th><th>Tahap</th><th>Nomor kontrak</th><th>Periode</th><th>Tenggat</th><th class="text-end">Aksi</th></tr></thead>
+                <thead class="table-light"><tr><th>Karyawan</th><th>Jenis</th><th>LEAP ID</th><th>Tahap</th><th>Periode</th><th>Tenggat</th><th class="text-end">Aksi</th></tr></thead>
                 <tbody id="tbody"></tbody>
               </table>
             </div></div>
