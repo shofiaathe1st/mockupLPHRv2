@@ -23,7 +23,7 @@
 
     { header: 'PENGEMBANGAN &amp; EVALUASI' },
     { href: 'staff-hrd/B10.html', icon: 'graph-up', label: 'B-10 Performance' },
-    { href: 'staff-hrd/B11.html', icon: 'mortarboard', label: 'B-11 Talent' },
+    { href: 'staff-hrd/B11.html', icon: 'mortarboard', label: 'Talent' },
 
     { header: 'ADMINISTRASI AKHIR' },
     { href: 'staff-hrd/B12.html', icon: 'person-dash', label: 'B-12 Offboarding' },
