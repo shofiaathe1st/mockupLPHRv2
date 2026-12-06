@@ -15,7 +15,7 @@
     { href: 'staff-hrd/B02.html', icon: 'people', label: 'Data Pelamar' },
     { href: 'staff-hrd/B03.html', icon: 'person-vcard', label: 'Onboarding', badge: true },
     { href: 'staff-hrd/B04-B05.html', icon: 'file-earmark-text', label: 'Nomor Kontrak', badge: true },
-    { href: 'B06-B07.html', icon: 'person-gear', label: 'Database Karyawan' },
+    { href: 'staff-hrd/B06-B07.html', icon: 'person-gear', label: 'Database Karyawan' },
 
     { header: 'OPERASIONAL HR' },
     { href: 'staff-hrd/B08.html', icon: 'clock', label: 'Absensi Karyawan' },

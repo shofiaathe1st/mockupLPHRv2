@@ -106,8 +106,12 @@
   const YT = /^https:\/\/(drive\.google\.com|docs\.google\.com|www\.youtube\.com|youtube\.com|youtu\.be)\/\S+$/i;
   const ID_FORMAT = null; // Format LEAP ID BELUM ditetapkan (MIM/MUM = status, bukan bagian ID). Isi regex di sini jika sudah.
   const lpName = v => (v && typeof v === 'object' ? v.nama : v) || '';
-  const posLink = p => { const k = Object.keys(LIB.pos).find(x => x.trim().toLowerCase() === String(p).trim().toLowerCase()); return k ? LIB.pos[k] : ''; };
-  const libReady = n => !!(LIB.umum.url && posLink(n.posisi) && lpName(LIB.lp[n.role]));
+  // Materi dipilih OTOMATIS dari posisi & divisi karyawan (data pengajuan SDM). Staff HRD boleh menggantinya per karyawan.
+  const autoPos = n => Object.keys(LIB.pos).find(x => x.trim().toLowerCase() === String(n.posisi).trim().toLowerCase()) || '';
+  const pickPos = n => S[n.id].posPick || autoPos(n);
+  const pickRole = n => S[n.id].rolePick || n.role;
+  const posLink = n => LIB.pos[pickPos(n)] || '';
+  const libReady = n => !!(LIB.umum.url && posLink(n) && lpName(LIB.lp[pickRole(n)]));
 
   // Tenggat materi = H-1 sebelum mulai kerja
   const due = n => new Date((day(n.mulai) - 1) * 864e5).toISOString().slice(0, 10);
@@ -161,7 +165,9 @@
   function renderPustaka() {
     const inv = (id, v, ph, extra = '') => `<input id="${id}" class="form-control mb-3" placeholder="${ph}" value="${esc(v)}" ${extra}>`;
     $('#pustakaRoot').innerHTML = `
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div class="small text-secondary">Isi materi orientasi sekali di sini, lalu tinggal klik Kirim di halaman tiap karyawan. Link video berupa Google Drive atau YouTube. PDF panduan tersimpan langsung saat diunggah.</div><button type="button" class="btn btn-primary" data-act="saveLib"><i class="bi bi-save me-1"></i>Simpan link</button></div>
+      <div class="alert alert-light border mb-3"><b>Untuk apa tab ini?</b> Di sini kamu menyimpan isi materi orientasi <b>satu kali saja</b>: video umum, link jobdesk tiap posisi, dan PDF panduan LP tiap divisi. Saat ada karyawan baru, sistem otomatis memilih materi yang cocok dengan posisi dan divisinya, jadi kamu tidak perlu mengatur satu per satu. Contoh: karyawan baru divisi IT otomatis mendapat panduan "Training IT" dan jobdesk sesuai posisinya.</div>
+      <div class="card card-primary card-outline mb-4"><div class="card-header"><h3 class="card-title">Karyawan baru yang menunggu materi</h3></div><div class="card-body p-0"><div class="table-responsive"><table class="table mb-0 align-middle"><thead class="table-light"><tr><th>Karyawan</th><th>Jobdesk posisi</th><th>Panduan LP</th></tr></thead><tbody>${NEW.filter(n => !S[n.id].pub).map(n => `<tr><td>${esc(n.nama)}<div class="small text-secondary">${esc(n.posisi)} · ${esc(n.divisi)}</div></td><td>${LIB.pos[pickPos(n)] ? '<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Siap</span>' : `<span class="text-danger">Belum ada</span> · <a href="#" data-addpos="${esc(n.posisi)}">Tambah ${esc(n.posisi)}</a>`}</td><td>${lpName(LIB.lp[pickRole(n)]) ? '<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Siap</span>' : `<span class="text-danger">Belum ada</span> · unggah PDF ${esc(pickRole(n))}`}</td></tr>`).join('') || '<tr><td colspan="3" class="text-center text-secondary py-3">Semua materi sudah terkirim.</td></tr>'}</tbody></table></div></div></div>
+      <div class="d-flex justify-content-end mb-3"><button type="button" class="btn btn-primary" data-act="saveLib"><i class="bi bi-save me-1"></i>Simpan link</button></div>
       <div class="row g-4"><div class="col-lg-6 d-flex flex-column gap-4">
         <div class="card card-info card-outline mb-0"><div class="card-header"><h3 class="card-title">Video umum orientasi</h3></div><div class="card-body">
           <label class="form-label small fw-semibold" for="libJudul">Judul (visi-misi, budaya kerja, tata tertib, etika komunikasi)</label>${inv('libJudul', LIB.umum.judul, '')}
@@ -210,16 +216,21 @@
     // 2. Kontrak training (diurus di halaman kontrak, di sini hanya status)
     const c2 = card('warning', '2. Nomor kontrak training', !s.idOk ? idle('Menunggu LEAP ID divalidasi.')
       : s.kontrak ? ok(`Diterbitkan · <b>${esc(s.kontrak.no)}</b>${s.kontrak.periode ? ' · ' + esc(s.kontrak.periode) : ''}`)
-      : `<div class="mb-2">${kr ? `<span class="badge text-bg-secondary">${KS[kr.status]}</span> <b>${esc(kr.no)}</b>${kr.status === 'revisi' ? `<div class="small text-danger mt-1">Catatan Kadiv HRD: ${esc(kr.revNote || '-')}</div>` : ''}` : '<span class="small text-secondary">Nomor kontrak belum diinput.</span>'}</div><a href="B04.html#detail-${n.id}" class="btn btn-sm btn-outline-primary">Buka halaman nomor kontrak</a>`);
+      : `<div class="mb-2">${kr ? `<span class="badge text-bg-secondary">${KS[kr.status]}</span> <b>${esc(kr.no)}</b>${kr.status === 'revisi' ? `<div class="small text-danger mt-1">Catatan Kadiv HRD: ${esc(kr.revNote || '-')}</div>` : ''}` : '<span class="small text-secondary">Nomor kontrak belum diinput.</span>'}</div><a href="B04-B05.html#detail-${n.id}" class="btn btn-sm btn-outline-primary">Buka halaman nomor kontrak</a>`);
 
-    // 3. Kirim materi orientasi + panduan LP (isinya diatur di tab Materi)
-    const m = s.materi || { umum: LIB.umum.url, pos: posLink(n.posisi), lp: LIB.lp[n.role] || '' };
+    // 3. Kirim materi orientasi: dipilih otomatis dari posisi & divisi karyawan, bisa diganti
+    const pk = pickPos(n), rk = pickRole(n);
+    const m = s.materi || { umum: LIB.umum.url, pos: posLink(n), lp: LIB.lp[rk] || '' };
     const lk = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : 'Belum diisi di tab Materi';
+    const sel = (kind, cur, auto, opts) => s.pub ? '' : `<select class="form-select form-select-sm mt-1" data-pick="${kind}"><option value="">Otomatis: ${esc(auto)}</option>${opts.map(o => `<option value="${esc(o)}" ${cur === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    const msg = `Halo ${n.nama}, mohon lengkapi data diri kamu di LP sebelum mulai belajar materi orientasi. Terima kasih.`;
     const c3 = card('info', '3. Kirim materi orientasi', !s.kontrak ? idle('Terbuka setelah nomor kontrak training diterbitkan.') : `
+      ${s.pub ? '' : `<div class="small text-secondary mb-2">Materi dipilih otomatis sesuai posisi <b>${esc(n.posisi)}</b> dan divisi <b>${esc(n.divisi)}</b>. Kalau perlu, ganti di bawah.</div>`}
       <ul class="list-unstyled mb-3">
         ${row(!!m.umum, 'Video umum: visi-misi, budaya kerja, tata tertib, etika', lk(m.umum, esc(LIB.umum.judul)))}
-        ${row(!!m.pos, `Struktur organisasi & jobdesk: ${esc(n.posisi)}`, lk(m.pos, 'Buka materi'))}
-        ${row(!!lpName(m.lp), `Panduan LP (${esc(n.role)})`, lpName(m.lp) ? `<i class="bi bi-file-earmark-pdf text-danger me-1"></i>${esc(lpName(m.lp))}` : 'Belum diisi di tab Materi')}
+        ${row(!!m.pos, `Struktur organisasi & jobdesk: ${esc(s.pub ? n.posisi : (pk || n.posisi))}`, `${lk(m.pos, 'Buka materi')}${sel('pos', s.posPick, n.posisi, Object.keys(LIB.pos))}`)}
+        ${row(!!lpName(m.lp), `Panduan LP (${esc(rk)})`, `${lpName(m.lp) ? `<i class="bi bi-file-earmark-pdf text-danger me-1"></i>${esc(lpName(m.lp))}` : 'Belum diisi di tab Materi'}${sel('role', s.rolePick, n.role, ROLES)}`)}
+        ${s.pub ? row(!!s.profil, 'Data diri karyawan (wajib diisi sebelum belajar mandiri)', s.profil ? ft(s.profil) : `Belum diisi · <a href="${wa(n.wa)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" data-act="remind">Ingatkan lewat WhatsApp</a>`) : ''}
       </ul>
       ${s.pub ? ok(`Terkirim ke karyawan · ${ft(s.pub)}`) : libReady(n) ? '<button type="button" class="btn btn-primary" data-act="pub"><i class="bi bi-send me-1"></i>Kirim ke karyawan baru</button>' : '<a href="#pustaka" class="btn btn-outline-primary">Lengkapi tab Materi dulu</a>'}`);
 
@@ -266,10 +277,11 @@
       s.wait = note; log(id, `LEAP ID ${leapOf(n)} ditolak oleh ${ME}: ${note}`); toast('Permintaan terbit ulang dikirim ke sistem', 'secondary');
     }
     if (a === 'sysReissue') { s.leap = 'LEAP-26-' + String(200 + Object.values(S).filter(x => x.leap).length + 1).padStart(4, '0'); s.wait = null; log(id, `Sistem menerbitkan ulang LEAP ID: ${s.leap}`); notify('person-badge', 'info', 'LEAP ID baru diterbitkan', `${n.nama} · nomor baru perlu divalidasi`, `B03.html#detail-${id}`); toast('LEAP ID baru diterima, silakan validasi ulang', 'success'); }
-    if (a === 'pub') { s.materi = { umum: LIB.umum.url, pos: posLink(n.posisi), lp: LIB.lp[n.role] }; s.pub = nowISO(); log(id, `Materi orientasi dikirim ke karyawan baru oleh ${ME}`); toast(`Notifikasi dikirim ke ${n.nama}`, 'success'); }
+    if (a === 'pub') { s.materi = { umum: LIB.umum.url, pos: posLink(n), lp: LIB.lp[pickRole(n)] }; s.pub = nowISO(); log(id, `Materi orientasi dikirim ke karyawan baru oleh ${ME}`); toast(`Notifikasi dikirim ke ${n.nama}`, 'success'); }
     if (a === 'saveGa') { s.ga = { laptop: $('#gaLaptop').value, idcard: $('#gaId').checked, seragam: $('#gaUni').checked, note: $('#gaNote').value.trim(), at: nowISO() }; log(id, `Kebutuhan perlengkapan kerja dikirim ke GA oleh ${ME}`); toast('Notifikasi dikirim ke GA', 'success'); }
     if (a === 'announce') { const t = $('#inUmum').value.trim(); if (!t) return toast('Isi teks pengumuman dulu', 'danger'); s.umumTxt = t; s.umum = nowISO(); log(id, `Pengumuman penyambutan ditayangkan di dashboard LP oleh ${ME}`); toast('Pengumuman tayang di dashboard LP', 'success'); }
     if (a === 'done') { s.done = nowISO(); log(id, `Sesi pengenalan & pengumuman selesai. Onboarding diselesaikan oleh ${ME}`); toast('Onboarding selesai', 'success'); }
+    if (a === 'remind') { log(id, `Pengingat isi data diri dikirim ke ${n.nama} lewat WhatsApp oleh ${ME}`); save(); setTimeout(() => renderDetail(id), 80); return; }
     save(); updateBadges(); renderDetail(id);
   }
 
@@ -297,12 +309,16 @@
     }));
     bind('#detailRoot', 'click', e => { const b = e.target.closest('[data-act]'); if (b && curId) act(curId, b.dataset.act); });
     bind('#detailRoot', 'change', e => {
+      const pkk = e.target.closest('[data-pick]');
+      if (pkk && curId) { S[curId][pkk.dataset.pick === 'pos' ? 'posPick' : 'rolePick'] = pkk.value; save(); renderDetail(curId); return; }
       const c = e.target.closest('#chkIntro, #chkUmum, #chkIt, #chkGa'); if (!c || !curId) return;
       const k = { chkIntro: 'intro', chkUmum: 'umum', chkIt: 'it', chkGa: 'ga' }[c.id], s = S[curId];
       if (k === 'it' || k === 'ga') { s[k] = c.checked ? nowISO() : null; log(curId, `${k === 'it' ? 'Akses email & LP (IT)' : 'Kebutuhan karyawan baru (GA)'} ${c.checked ? 'dikonfirmasi siap' : 'konfirmasi dibatalkan'} oleh ${ME}`); } else s[k] = c.checked;
       save(); renderDetail(curId);
     });
     bind('#pustakaRoot', 'click', e => {
+      const ap = e.target.closest('[data-addpos]');
+      if (ap) { e.preventDefault(); $('#newPos').value = ap.dataset.addpos; $('#newPosUrl').focus(); return; }
       const del = e.target.closest('[data-delpdf]');
       if (del) { readLib(); delete LIB.lp[del.dataset.delpdf]; save(); renderPustaka(); return toast('PDF panduan dihapus', 'secondary'); }
       const dp = e.target.closest('[data-delpos]');

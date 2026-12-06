@@ -104,24 +104,24 @@
 
         <div data-pane="daftar">
           <div class="row g-4 mb-3">
-            <div class="col-6 col-xl-3"><div class="info-box mb-0">
+            <div class="col-6 col-xl-3"><a href="#" class="info-box mb-0 text-reset text-decoration-none" data-filter="">
               <span class="info-box-icon text-bg-primary shadow-sm"><i class="bi bi-people"></i></span>
-              <div class="info-box-content"><span class="info-box-text">Total karyawan aktif</span><span class="info-box-number" id="statTotal">0</span></div></div></div>
-            <div class="col-6 col-xl-3"><div class="info-box mb-0">
+              <div class="info-box-content"><span class="info-box-text">Total karyawan aktif</span><span class="info-box-number" id="statTotal">0</span></div></a></div>
+            <div class="col-6 col-xl-3"><a href="#" class="info-box mb-0 text-reset text-decoration-none" data-filter="lengkap">
               <span class="info-box-icon text-bg-success shadow-sm"><i class="bi bi-check2-circle"></i></span>
-              <div class="info-box-content"><span class="info-box-text">Data lengkap</span><span class="info-box-number" id="statLengkap">0</span></div></div></div>
-            <div class="col-6 col-xl-3"><div class="info-box mb-0">
+              <div class="info-box-content"><span class="info-box-text">Data lengkap</span><span class="info-box-number" id="statLengkap">0</span></div></a></div>
+            <div class="col-6 col-xl-3"><a href="#" class="info-box mb-0 text-reset text-decoration-none" data-filter="belum">
               <span class="info-box-icon text-bg-warning shadow-sm"><i class="bi bi-exclamation-circle"></i></span>
-              <div class="info-box-content"><span class="info-box-text">Data belum lengkap</span><span class="info-box-number" id="statBelum">0</span></div></div></div>
-            <div class="col-6 col-xl-3"><div class="info-box mb-0">
+              <div class="info-box-content"><span class="info-box-text">Data belum lengkap</span><span class="info-box-number" id="statBelum">0</span></div></a></div>
+            <div class="col-6 col-xl-3"><a href="#" class="info-box mb-0 text-reset text-decoration-none" data-filter="export">
               <span class="info-box-icon text-bg-info shadow-sm"><i class="bi bi-file-earmark-excel"></i></span>
-              <div class="info-box-content"><span class="info-box-text">Total export individual</span><span class="info-box-number" id="statExport">0</span></div></div></div>
+              <div class="info-box-content"><span class="info-box-text">Total export individual</span><span class="info-box-number" id="statExport">0</span></div></a></div>
           </div>
           <div class="alert alert-info small mb-4"><i class="bi bi-info-circle me-2"></i>Export hanya berlaku untuk karyawan aktif. Kelengkapan data bergantung pada karyawan mengisi profilnya sendiri via Landing Page.</div>
 
           <div class="card card-primary card-outline mb-4"><div class="card-body"><div class="row g-3 align-items-end">
             <div class="col-lg-4"><label class="form-label small text-secondary mb-2" for="fSearch">Cari</label><div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input id="fSearch" type="search" class="form-control" placeholder="Nama, LEAP ID, jabatan, kontrak"></div></div>
-            <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="fKet">Keterangan</label><select id="fKet" class="form-select"><option value="">Semua</option><option value="lengkap">Lengkap</option><option value="belum">Belum lengkap</option></select></div>
+            <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="fKet">Keterangan</label><select id="fKet" class="form-select"><option value="">Semua</option><option value="lengkap">Lengkap</option><option value="belum">Belum lengkap</option><option value="export">Sudah pernah export</option></select></div>
             <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="fStatus">Status</label><select id="fStatus" class="form-select"><option value="">Semua status</option><option>Training</option><option>Karyawan</option></select></div>
             <div class="col-8 col-lg-2"><label class="form-label small text-secondary mb-2" for="fDiv">Divisi</label><select id="fDiv" class="form-select"><option value="">Semua divisi</option></select></div>
             <div class="col-4 col-lg-2"><button id="fReset" type="button" class="btn btn-outline-secondary w-100"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button></div>
@@ -202,7 +202,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <div>
-                    <h5 class="modal-title mb-1"><i class="bi bi-bell me-2"></i>Kirim Notifikasi ke Karyawan</h5>
+                    <h5 class="modal-title mb-1"><i class="bi bi-bell me-2"></i>Minta Karyawan Melengkapi Data</h5>
                     <small class="text-secondary" id="notifSubtitle">Nama Karyawan</small>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -248,7 +248,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <button class="btn btn-warning" id="notifKirim"><i class="bi bi-send"></i> Kirim Notifikasi</button>
+                <button class="btn btn-warning" id="notifKirim"><i class="bi bi-send"></i> Kirim Permintaan</button>
             </div>
         </div>
     </div>
@@ -268,7 +268,7 @@
             <div class="modal-body" id="verifikasiModalBody"></div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
-                <button class="btn btn-warning" id="verifikasiNotifBtn"><i class="bi bi-bell"></i> Kirim Notifikasi Semua</button>
+                <button class="btn btn-warning" id="verifikasiNotifBtn"><i class="bi bi-bell"></i> Minta Semua Melengkapi</button>
             </div>
         </div>
     </div>

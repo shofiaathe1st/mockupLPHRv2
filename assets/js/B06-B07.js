@@ -214,7 +214,7 @@
   const badgeData = k => (kelengkapan(k).lengkap ? badge('Lengkap', 'success') : badge('Belum', 'danger'));
   const tombolData = k => (kelengkapan(k).lengkap
     ? `<button type="button" class="btn btn-sm btn-success" data-export="${k.id}"><i class="bi bi-file-earmark-excel me-1"></i>Export</button>`
-    : `<button type="button" class="btn btn-sm btn-warning" data-notif="${k.id}"><i class="bi bi-bell me-1"></i>Notifikasi</button>`);
+    : `<button type="button" class="btn btn-sm btn-warning" data-notif="${k.id}"><i class="bi bi-person-lines-fill me-1"></i>Minta Lengkapi</button>`);
   const byId = id => DB.find(k => k.id === id);
 
   /* ---------- DAFTAR ---------- */
@@ -227,11 +227,12 @@
     $('statBelum').textContent = DB.filter(k => !kelengkapan(k).lengkap).length;
     $('statExport').textContent = DB.reduce((n, k) => n + riwayatOf(k.id).length, 0);
     const dv = $('fDiv').value;
+    document.querySelectorAll('[data-filter]').forEach(el => el.classList.toggle('active-filter', el.dataset.filter === $('fKet').value));
     $('fDiv').innerHTML = '<option value="">Semua divisi</option>' + [...new Set(DB.map(k => k.divisi))].sort().map(d => `<option${d === dv ? ' selected' : ''}>${esc(d)}</option>`).join('');
 
     const q = $('fSearch').value.trim().toLowerCase();
     const st = $('fStatus').value, ket = $('fKet').value;
-    const list = DB.filter(k => (!st || k.status === st) && (!dv || k.divisi === dv) && (!ket || kelengkapan(k).lengkap === (ket === 'lengkap')))
+    const list = DB.filter(k => (!st || k.status === st) && (!dv || k.divisi === dv) && (!ket || (ket === 'export' ? riwayatOf(k.id).length > 0 : kelengkapan(k).lengkap === (ket === 'lengkap'))))
       .filter(k => !q || [k.id, k.nama, k.jabatan, k.divisi, k.noB05, ...k.kontrak.map(c => c.nomor)].join(' ').toLowerCase().includes(q));
     if (P.sort) list.sort((a, b) => String(nilaiUrut(a, P.sort)).localeCompare(String(nilaiUrut(b, P.sort))) * (P.asc ? 1 : -1));
     const pages = Math.max(1, Math.ceil(list.length / P.size));
@@ -244,7 +245,7 @@
       return `<tr>
         <td class="text-nowrap">${esc(k.id)}${k.entitas !== '-' ? `<div class="small text-secondary">${esc(k.entitas)}</div>` : ''}</td><td class="fw-semibold">${esc(k.nama)}</td>
         <td>${esc(k.divisi)}</td><td>${esc(k.jabatan)}</td><td>${badgeStatus(k)}</td>
-        <td class="text-nowrap">${c ? fd(c.berakhir) : '-'}${perluDiproses(k) ? `<div>${c.reminder ? '<span class="badge text-bg-warning">Menunggu karyawan</span>' : '<span class="badge text-bg-danger">Reminder</span>'}</div>` : ''}</td>
+        <td class="text-nowrap">${c ? fd(c.berakhir) : input ? '<span class="badge text-bg-primary">Perlu input kontrak</span>' : '-'}${perluDiproses(k) ? `<div>${c.reminder ? '<span class="badge text-bg-warning">Menunggu karyawan</span>' : '<span class="badge text-bg-danger">Reminder</span>'}</div>` : ''}</td>
         <td>${badgeData(k)}</td>
         <td><div class="b06-aksi"><a class="btn btn-sm btn-${input ? 'primary' : 'outline-primary'}" href="#detail-${k.id}">${input ? 'Input kontrak' : 'Detail'}</a>${tombolData(k)}</div></td>
       </tr>`;
@@ -294,10 +295,7 @@
       aksi = `<div class="alert alert-warning mt-3 mb-0">
         <div class="fw-semibold"><i class="bi bi-hourglass-split me-1"></i>Menunggu keputusan karyawan</div>
         <div class="small mb-2">${r ? `Reminder dikirim ${fw(r.at)} oleh ${esc(r.by)}` : 'Reminder belum dikirim ke karyawan.'}</div>
-        <button type="button" class="btn btn-primary btn-sm" data-ingatkan><i class="bi bi-bell me-1"></i>${r ? 'Kirim ulang reminder' : 'Kirim reminder'}</button></div>
-      <div class="d-flex flex-wrap gap-2 mt-3">
-        <button type="button" class="btn btn-sm btn-outline-success" data-putus="lanjut">Contoh: karyawan memilih lanjut</button>
-        <button type="button" class="btn btn-sm btn-outline-danger" data-putus="berhenti">Contoh: karyawan memilih tidak lanjut</button></div>`;
+        <button type="button" class="btn btn-primary btn-sm" data-ingatkan><i class="bi bi-bell me-1"></i>${r ? 'Kirim ulang reminder' : 'Kirim reminder'}</button></div>`;
     } else if (c.keputusan === 'lanjut') {
       aksi = `<div class="alert alert-success mt-3 mb-0">Karyawan memilih lanjut: proses ke B-05 (perpanjangan/promosi PKWT).
         <a class="alert-link ms-1" href="${k.asal && k.asal.includes('detail-LP-') ? k.asal : 'B04-B05.html'}">Buka B-05</a></div>`;
@@ -353,8 +351,6 @@
         <div class="col-lg-8 d-flex flex-column gap-4">
           ${c ? cardKontrak(k) : ''}
           ${bisaInput(k) ? formKontrak(k) : ''}
-          ${!c && !k.noB05 ? `<div class="alert alert-info mb-0">Masih training. Input kontrak dibuka setelah nomor kontrak kerja sama terbit di B-05.
-            <a class="alert-link ms-1" href="${k.asal.includes('detail-LP-') ? k.asal : 'B04-B05.html'}">Buka B-05</a></div>` : ''}
           <div class="card card-primary card-outline mb-0"><div class="card-body">
             <ul class="nav nav-tabs leap-tabs mb-3">${TABS.map(([id, label]) =>
               `<li class="nav-item"><button type="button" class="nav-link${id === tab ? ' active' : ''}" data-tab="${id}">${label} <small class="text-secondary">(${d.results[id].filled}/${d.results[id].total})</small></button></li>`).join('')}</ul>
@@ -404,19 +400,6 @@
     k.histori.push({ w: now(), t: `Reminder dikirim ke karyawan oleh ${ME}`, d: `${c.nomor} · berakhir ${fd(c.berakhir)}` });
     save();
     toast(`Reminder untuk ${k.nama} dicatat (contoh: sisi karyawan belum tersambung)`);
-    route();
-  }
-
-  // Keputusan datang dari karyawan. Dipicu tombol "Contoh" sampai halaman karyawan tersambung.
-  function putuskan(k, hasil) {
-    if (!perluDiproses(k)) return;
-    const c = kontrakAktif(k);
-    c.keputusan = hasil;
-    const lanjut = hasil === 'lanjut';
-    k.histori.push({ w: now(), t: `Karyawan memilih ${lanjut ? 'lanjut' : 'tidak lanjut'}`, d: `${c.nomor} · ${lanjut ? 'ke B-05' : 'ke A-11'}` });
-    notify({ t: 'Keputusan kontrak dari karyawan', d: `${esc(k.nama)} memilih ${lanjut ? 'lanjut' : 'tidak lanjut'}`, h: `B06-B07.html#detail-${k.id}`, ic: lanjut ? 'check2-circle' : 'x-circle', c: lanjut ? 'success' : 'danger' });
-    save();
-    toast('Contoh: keputusan karyawan diterima', 'secondary');
     route();
   }
 
@@ -506,7 +489,7 @@
     if (new Date(deadline) < new Date()) { toast('Deadline tidak boleh di masa lalu!', 'danger'); return; }
     const tgl = new Date(deadline).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     modal('notifModal').hide();
-    toast(`Notifikasi ${prioritas.toUpperCase()} terkirim ke ${k.nama}. Deadline: ${tgl}.${pesan ? ` Pesan: "${pesan.substring(0, 50)}${pesan.length > 50 ? '...' : ''}"` : ''}`, 'warning');
+    toast(`Permintaan melengkapi data (${prioritas.toUpperCase()}) terkirim ke ${k.nama}. Deadline: ${tgl}.${pesan ? ` Pesan: "${pesan.substring(0, 50)}${pesan.length > 50 ? '...' : ''}"` : ''}`, 'warning');
   }
 
   function verifikasiManual() {
@@ -518,11 +501,11 @@
         const r = kelengkapan(k);
         return `<tr><td class="text-nowrap">${esc(k.id)}</td><td>${esc(k.nama)}</td><td>${esc(k.divisi)}</td><td>${badgeStatus(k)}</td>
           <td><div class="progress b06-bar"><div class="progress-bar bg-warning" style="width: ${r.percentage}%"></div></div><small class="text-nowrap"><b>${r.percentage}%</b> (${r.filled}/${r.total})</small></td>
-          <td><div class="b06-aksi"><button type="button" class="btn btn-sm btn-outline-primary" data-lihat="${k.id}">Detail</button><button type="button" class="btn btn-sm btn-warning" data-notif="${k.id}">Notifikasi</button></div></td></tr>`;
+          <td><div class="b06-aksi"><button type="button" class="btn btn-sm btn-outline-primary" data-lihat="${k.id}">Detail</button><button type="button" class="btn btn-sm btn-warning" data-notif="${k.id}">Minta Lengkapi</button></div></td></tr>`;
       }).join('')}</tbody></table></div>`;
     $('verifikasiNotifBtn').onclick = () => {
       modal('verifikasiModal').hide();
-      toast(`Notifikasi terkirim ke ${belum.length} karyawan yang datanya belum lengkap.`, 'warning');
+      toast(`Permintaan melengkapi data terkirim ke ${belum.length} karyawan yang datanya belum lengkap.`, 'warning');
     };
     modal('verifikasiModal').show();
   }
@@ -554,8 +537,6 @@
       return;
     }
     if (e.target.closest('[data-ingatkan]')) { ingatkan(k); return; }
-    const p = e.target.closest('[data-putus]');
-    if (p) { putuskan(k, p.dataset.putus); return; }
   });
   // tombol export / notifikasi / preview / download dipakai di daftar, detail, dan popup
   document.addEventListener('click', e => {
@@ -578,6 +559,7 @@
   $('tSize').addEventListener('change', () => { P.size = +$('tSize').value; saring(); });
   $('fReset').addEventListener('click', () => { ['fSearch', 'fStatus', 'fKet', 'fDiv'].forEach(id => { $(id).value = ''; }); saring(); });
   document.querySelectorAll('[data-sort]').forEach(th => th.addEventListener('click', () => { P.asc = P.sort === th.dataset.sort ? !P.asc : true; P.sort = th.dataset.sort; renderList(); }));
+  document.querySelectorAll('[data-filter]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); $('fKet').value = el.dataset.filter; saring(); }));
   $('btnExportSemua').addEventListener('click', exportSemua);
   $('btnVerifikasi').addEventListener('click', verifikasiManual);
   $('notifPesan').addEventListener('input', pesanPreview);

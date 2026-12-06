@@ -423,3 +423,9 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -.01em; }
 
 .b06-pesan { display: none; }
 .b06-pesan.show { display: block; }
+
+/* ---- Rincian kehadiran di dashboard: baris bisa diklik (ke B-08 > Rekap Kehadiran) ---- */
+a.att-link { text-decoration: none; color: inherit; cursor: pointer; }
+a.att-link.child { color: var(--bs-secondary-color); }
+a.att-link:hover { filter: brightness(.97); }
+a.att-link:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; }

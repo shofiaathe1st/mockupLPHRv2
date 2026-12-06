@@ -23,6 +23,10 @@
     .b08-page .table input.form-control-sm, .b08-page .table select.form-select-sm { min-width: 90px; }
     .b08-page .hari-chk { display: inline-flex; align-items: center; gap: .15rem; margin-right: .5rem; font-size: .75rem; white-space: nowrap; }
     .b08-page .row-5 > * { flex: 1 0 0; min-width: 190px; }
+    .b08-page .rk-bar .form-select, .b08-page .rk-bar .form-control { width: auto; min-width: 0; }
+    .b08-page .rk-bar #rkDate { width: 150px; }
+    .b08-page #rkBoxes .info-box-number { font-size: 1.25rem; line-height: 1.2; }
+    .b08-page #rkBoxes .info-box-number small { display: block; font-size: .75rem; }
     .b08-page .rule-box { border: 1px dashed var(--bs-border-color); border-radius: .75rem; padding: .75rem 1rem; background: var(--bs-tertiary-bg); }
   </style>
 </head>
@@ -98,7 +102,7 @@
         <div class="row align-items-center">
           <div class="col-sm-7">
             <h3 class="mb-0">Absensi &amp; Geofencing</h3>
-            <p class="text-secondary small mb-0">Pantau kehadiran, verifikasi keterangan, atur master jam kerja dan lokasi, kelola perangkat</p>
+            <p class="text-secondary small mb-0">Pantau kehadiran, rekap per orang dan tabungan jam, verifikasi keterangan, atur master jam kerja dan lokasi, kelola perangkat</p>
           </div>
           <div class="col-sm-5">
             <ol class="breadcrumb float-sm-end mb-0">
@@ -115,6 +119,7 @@
 
         <ul class="nav nav-tabs leap-tabs mb-4" id="b08Tabs">
           <li class="nav-item"><a class="nav-link active" href="#monitoring" data-tabkey="monitoring"><i class="bi bi-activity me-1"></i>Monitoring</a></li>
+          <li class="nav-item"><a class="nav-link" href="#rekap" data-tabkey="rekap"><i class="bi bi-table me-1"></i>Rekap Kehadiran</a></li>
           <li class="nav-item"><a class="nav-link" href="#verifikasi" data-tabkey="verifikasi"><i class="bi bi-patch-check me-1"></i>Verifikasi Keterangan <span class="badge rounded-pill text-bg-danger ms-1 d-none" id="tabKetBadge">0</span></a></li>
           <li class="nav-item"><a class="nav-link" href="#master" data-tabkey="master"><i class="bi bi-clock-history me-1"></i>Master Jam Kerja</a></li>
           <li class="nav-item"><a class="nav-link" href="#lokasi" data-tabkey="lokasi"><i class="bi bi-geo-alt me-1"></i>Lokasi &amp; Geofence</a></li>
@@ -148,6 +153,49 @@
               </table>
             </div></div>
             <div class="card-footer bg-transparent small text-secondary">Jam check-in dan check-out adalah rekaman asli sistem dan tidak bisa diubah oleh Staff HRD. Koreksi hanya mengubah status, bukan jam.</div>
+          </div>
+        </div>
+
+        <!-- ===== PANE: REKAP KEHADIRAN & TABUNGAN JAM ===== -->
+        <div data-pane="rekap" class="d-none">
+          <div class="card card-primary card-outline mb-3">
+            <div class="card-body py-3">
+              <div class="d-flex flex-wrap align-items-center gap-2 rk-bar">
+                <div class="btn-group btn-group-sm" role="group" id="rkP" aria-label="Periode">
+                  <button type="button" class="btn btn-outline-primary" data-p="hari">Harian</button>
+                  <button type="button" class="btn btn-outline-primary" data-p="minggu">Mingguan</button>
+                  <button type="button" class="btn btn-outline-primary" data-p="bulan">Bulanan</button>
+                  <button type="button" class="btn btn-outline-primary" data-p="tahun">Tahunan</button>
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" id="rkPrev" aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></button>
+                  <span id="rkDateWrap"><input id="rkDate" type="date" class="form-control form-control-sm" aria-label="Tanggal"></span>
+                  <select id="rkMon" class="form-select form-select-sm" aria-label="Bulan"></select>
+                  <select id="rkYear" class="form-select form-select-sm" aria-label="Tahun"></select>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" id="rkNext" aria-label="Berikutnya"><i class="bi bi-chevron-right"></i></button>
+                </div>
+                <input id="rkSearch" type="search" class="form-control form-control-sm" placeholder="Cari nama / divisi" aria-label="Cari" style="max-width:170px">
+                <select id="rkDiv" class="form-select form-select-sm" aria-label="Divisi"></select>
+                <select id="rkStatus" class="form-select form-select-sm" aria-label="Status"></select>
+                <div class="ms-lg-auto d-flex gap-2">
+                  <button id="rkReset" type="button" class="btn btn-sm btn-outline-secondary" title="Reset filter"><i class="bi bi-arrow-counterclockwise"></i></button>
+                  <button id="rkExport" type="button" class="btn btn-sm btn-success text-nowrap"><i class="bi bi-file-earmark-excel me-1"></i>Export Excel</button>
+                </div>
+              </div>
+              <div class="small mt-2" id="rkLabel"></div>
+            </div>
+          </div>
+          <div class="row g-3 mb-3" id="rkBoxes"></div>
+          <div id="rkTab"></div>
+          <div class="card card-primary card-outline">
+            <div class="card-header"><h3 class="card-title">Rekap per karyawan</h3><div class="card-tools"><span class="small text-secondary" id="rkCount"></span></div></div>
+            <div class="card-body p-0"><div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light" id="rkHead"></thead>
+                <tbody id="rkBody"></tbody>
+              </table>
+            </div></div>
+            <div class="card-footer bg-transparent small text-secondary">Hadir = tepat waktu + terlambat. Persentase dihitung dari hari kerja yang tercatat (libur dan hari yang belum terjadi tidak dihitung). Klik nama karyawan untuk melihat rincian harian dan riwayat tabungan jam. Export berisi rekap, detail harian, dan tabungan jam kerja.</div>
           </div>
         </div>
 
@@ -193,6 +241,7 @@
 <script src="../assets/js/sidebar.js"></script>
 <script src="../assets/js/notif.js"></script>
 <script src="../assets/js/main.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="../assets/js/b08.js"></script>
 </body>
 </html>

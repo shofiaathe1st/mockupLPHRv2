@@ -155,14 +155,19 @@ document.addEventListener('DOMContentLoaded', function () {
     { k: 'sakit',     label: 'Sakit (disetujui)',        cls: 'child' },
     { k: 'alpha',     label: 'Alpha',                    cls: 'child',  tone: 'text-danger' }
   ];
-  function renderBreakdown(id, d) {
+  // Tiap baris rincian = link ke halaman Absensi (B-08) tab Rekap Kehadiran, dengan periode & status yang sama.
+  // link = { p: 'minggu' | 'bulan', d: 'YYYY-MM-DD' } -> staff-hrd/B08.html#rekap?p=..&d=..&s=<status>
+  const REKAP_URL = 'staff-hrd/B08.html#rekap?';
+  const dateKey = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const rekapHref = (p, d, s) => REKAP_URL + new URLSearchParams({ p, d, ...(s ? { s } : {}) }).toString();
+  function renderBreakdown(id, d, link) {
     const total = d.hadir + d.tidak;
     document.getElementById(id).innerHTML = ROWS.map(r => `
-      <div class="att-row ${r.cls} k-${r.k}">
+      <a class="att-row att-link ${r.cls} k-${r.k}" href="${rekapHref(link.p, link.d, r.k)}" title="Lihat siapa saja &middot; ${r.label}">
         <span>${r.dot ? `<i class="dot" style="background:${r.dot}"></i>` : ''}${r.label}</span>
         <span class="v ${r.tone || ''}">${fmt(d[r.k])}</span>
         <em>${pct(d[r.k], total)}</em>
-      </div>`).join('');
+      </a>`).join('');
   }
 
   // ===== ELEMEN =====
@@ -196,6 +201,12 @@ document.addEventListener('DOMContentLoaded', function () {
       responsive: true,
       maintainAspectRatio: false,
       plugins: { legend: legendStyle },
+      onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+      onClick: (e, els) => {                       // klik batang = rekap harian untuk status & tanggal itu
+        if (!els.length) return;
+        const w = weeks[state.week], day = w.days[els[0].index], s = ['tepat', 'terlambat', 'izin', 'alpha'][els[0].datasetIndex];
+        location.href = rekapHref('hari', dateKey(state.y, state.m, day), s);
+      },
       scales: {
         x: { stacked: true, grid: { display: false }, border: { display: false } },
         y: { stacked: true, ticks: { stepSize: 50 }, grid: { color: '#eef0f3', borderDash: [4, 4] }, border: { display: false } }
@@ -217,6 +228,11 @@ document.addEventListener('DOMContentLoaded', function () {
       responsive: true,
       maintainAspectRatio: false,
       cutout: '70%',
+      onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+      onClick: (e, els) => {                       // klik irisan donat = rekap bulanan untuk status itu
+        if (!els.length) return;
+        location.href = rekapHref('bulan', dateKey(state.y, state.m, 1), ['tepat', 'terlambat', 'izin', 'alpha'][els[0].index]);
+      },
       plugins: { legend: { ...legendStyle, position: window.innerWidth < 576 ? 'bottom' : 'right' } }
     }
   });
@@ -265,7 +281,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function renderMonth() {
     const allDays = [].concat(...weeks.map(w => w.days));
     const t = withTotals(sumDays(state.y, state.m, allDays));
-    renderBreakdown('monthList', t);
+    renderBreakdown('monthList', t, { p: 'bulan', d: dateKey(state.y, state.m, 1) });
     compChart.data.datasets[0].data = [t.tepat, t.terlambat, t.cuti + t.darurat + t.sakit, t.alpha];
     compChart.update();
     el.compSub.textContent = `Proporsi status \u00B7 ${SHORT[state.m - 1]} ${state.y}`;
@@ -298,12 +314,12 @@ document.addEventListener('DOMContentLoaded', function () {
     trendChart.update();
 
     const t = withTotals(sumDays(state.y, state.m, w.days));
-    renderBreakdown('weekList', t);
+    renderBreakdown('weekList', t, { p: 'minggu', d: dateKey(state.y, state.m, w.days[0]) });
 
     const aktif = hc ? fmt(hc.aktif) : '\u2013';
     el.trendSub.textContent = `Karyawan per status \u00B7 per hari kerja \u00B7 ${aktif} karyawan aktif`;
     el.chartNote.textContent = t.n
-      ? `Hadir = Tepat Waktu + Terlambat. Tinggi tiap batang = total karyawan aktif (${aktif}). Tampilan minggu berjalan otomatis berganti ke minggu baru setiap Senin.`
+      ? `Hadir = Tepat Waktu + Terlambat. Tinggi tiap batang = total karyawan aktif (${aktif}). Tampilan minggu berjalan otomatis berganti ke minggu baru setiap Senin. Klik batang atau baris rincian untuk melihat nama karyawan.`
       : 'Belum ada data untuk minggu ini.';
     el.weekLabel.textContent = `Rincian Minggu ${state.week + 1} \u00B7 ${weekRange(w, state.m)} ${state.y} (hari kerja karyawan)`;
   }

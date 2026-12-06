@@ -28,7 +28,7 @@
   const mm = t => { const [h, m] = t.split(':'); return +h * 60 + +m; };
   const ME = 'Coba Akun';   // Staff HRD yang login (ambil dari akun)
   const KADIV = 'Kadiv HRD';
-  const TODAY = '2026-11-27'; // contoh; ganti dengan tanggal dari sistem
+  const TODAY = '2026-12-04'; // contoh; ganti dengan tanggal dari sistem
   const NOW = '09:41';        // contoh; ganti dengan jam dari sistem
   const IPP = '103.28.12.';   // awalan IP kantor (contoh)
 
@@ -70,19 +70,19 @@
   const GEO = ['WFO', 'Dinas Luar', 'Magang']; // mode yang dikunci radius geofence
 
   // Surat Tugas Dinas Luar (dari GA, hanya dibaca di sini)
-  const ST = [{ no: 'ST-0112', emp: 'E08', tgl: '2026-11-27', tujuan: 'Kantor Dinas Pendidikan Jatim', p: [-7.2575, 112.7521], radius: 150 }];
+  const ST = [{ no: 'ST-0112', emp: 'E08', tgl: '2026-12-04', tujuan: 'Kantor Dinas Pendidikan Jatim', p: [-7.2575, 112.7521], radius: 150 }];
 
   // Absensi harian: { id, in, out, p: [lat,lng], ip, dev (kosong = sama dengan perangkat terdaftar), izin }
   const A = (id, i, o, p, ip, dev) => ({ id, in: i, out: o, p, ip: ip || IPP + '10', dev: dev || '' });
   const ATT = {
-    '2026-11-27': [
+    '2026-12-04': [
       A('E01', '07:58', '', O(.0002, .0001)), A('E02', '08:21', '', O(.0003, -.0002), IPP + '9'), A('E03', '08:05', '', O(-.0001, .0003)),
       A('E04', '08:00', '', HOME, '114.125.8.21'), A('E05', '08:10', '', BDG, '36.72.5.30'), A('E06', '07:50', '', O(.0001, .0001)),
       A('E07', '07:41', '', O(.0004, .0002), '36.85.201.7', 'Vivo Y22'), A('E08', '08:03', '', [-7.2572, 112.7523], '114.125.9.3'),
       { id: 'E09', izin: 'Izin sakit (surat dokter)' }, A('E10', '09:05', '', O(-.0002, .0002)),
       { id: 'E11' }, A('E12', '07:55', '', O(.0021, .0014))
     ],
-    '2026-11-26': [
+    '2026-12-03': [
       A('E01', '07:58', '17:02', O(.0002, .0001)), A('E02', '07:59', '17:05', O(.0003, -.0002)), A('E03', '08:02', '', O(-.0001, .0003)),
       A('E04', '08:00', '17:00', HOME, '114.125.8.21'), A('E05', '08:12', '', BDG, '36.72.5.30'), A('E06', '07:45', '17:30', O(.0001, .0001)),
       A('E07', '07:05', '', O(.0004, .0002)), A('E08', '08:00', '17:00', O(.0001, .0002)), A('E09', '08:03', '', O(.0002, .0002)),
@@ -110,27 +110,27 @@
     ]
   };
   const DEV0 = { E01: 'Samsung A54', E02: 'Xiaomi Redmi Note 12', E03: 'iPhone 13', E04: 'Oppo A78', E05: 'iPhone 12', E06: 'Samsung S23', E07: 'Vivo V27', E08: 'Realme 11', E09: 'Samsung A34', E10: 'iPhone SE', E11: 'Xiaomi Poco X5', E12: 'Oppo Reno 8' };
-  const SEED_DEV = {}; Object.keys(EMP).forEach(id => { SEED_DEV[id] = { model: DEV0[id], since: '2026-10-05', last: '2026-11-27T07:5' + (+id.slice(1) % 10) }; });
+  const SEED_DEV = {}; Object.keys(EMP).forEach(id => { SEED_DEV[id] = { model: DEV0[id], since: '2026-10-05', last: '2026-12-04T07:5' + (+id.slice(1) % 10) }; });
 
   const SEED_KET = {
-    'KET-0001': { emp: 'E02', tgl: '2026-11-27', jenis: 'Terlambat', ket: 'Ban motor bocor di Jl. Ahmad Yani, harus ditambal dulu.', lampiran: 'foto_ban_bocor.jpg', in: '08:21', out: '', ip: IPP + '9', dev: 'Xiaomi Redmi Note 12', p: O(.0003, -.0002), at: '2026-11-27T08:30', status: 'menunggu', decision: null, hist: [['2026-11-27T08:30', 'Karyawan mengirim keterangan di LP']] },
-    'KET-0002': { emp: 'E07', tgl: '2026-11-27', jenis: 'Terlambat', ket: 'Jalan Rungkut banjir, harus memutar lewat tol.', lampiran: '', in: '07:41', out: '', ip: '36.85.201.7', dev: 'Vivo Y22', p: O(.0004, .0002), at: '2026-11-27T08:02', status: 'menunggu', decision: null, hist: [['2026-11-27T08:02', 'Karyawan mengirim keterangan di LP']] },
-    'KET-0003': { emp: 'E03', tgl: '2026-11-26', jenis: 'Lupa check-out', ket: 'Rapat dengan klien sampai 17:30, lupa clock-out.', lampiran: '', in: '08:02', out: '', ip: IPP + '10', dev: 'iPhone 13', p: O(-.0001, .0003), at: '2026-11-27T08:10', status: 'menunggu', decision: null, hist: [['2026-11-27T08:10', 'Karyawan mengirim keterangan di LP']] },
-    'KET-0004': { emp: 'E05', tgl: '2026-11-26', jenis: 'Lupa check-out', ket: 'WFA, laptop mati saat jam pulang dan baru sadar keesokan harinya.', lampiran: '', in: '08:12', out: '', ip: '36.72.5.30', dev: 'iPhone 12', p: BDG, at: '2026-11-27T08:40', status: 'menunggu', decision: null, hist: [['2026-11-27T08:40', 'Karyawan mengirim keterangan di LP']] },
-    'KET-0005': { emp: 'E11', tgl: '2026-11-26', jenis: 'Terlambat', ket: 'Mengantar anak ke rumah sakit, surat keterangan RS terlampir.', lampiran: 'surat_rs.pdf', in: '08:30', out: '17:00', ip: IPP + '12', dev: 'Xiaomi Poco X5', p: O(.0001, -.0001), at: '2026-11-26T09:00', status: 'disetujui', decision: { at: '2026-11-26T10:05', by: ME, alasan: 'Surat keterangan RS valid.' }, hist: [['2026-11-26T09:00', 'Karyawan mengirim keterangan di LP'], ['2026-11-26T10:05', `Keterangan disetujui oleh ${ME}. Status menjadi tidak terlambat, jam asli tidak diubah`]] },
-    'KET-0006': { emp: 'E12', tgl: '2026-11-20', jenis: 'Terlambat', ket: 'Kendaraan mogok.', lampiran: '', in: '08:50', out: '17:00', ip: '112.215.3.3', dev: 'Oppo Reno 8', p: [-7.4300, 112.7200], at: '2026-11-20T09:10', status: 'ditolak', decision: { at: '2026-11-20T11:00', by: ME, alasan: 'Koordinat clock-in sekitar 12 km dari kantor dan IP berbeda, alasan tidak sesuai bukti.' }, hist: [['2026-11-20T09:10', 'Karyawan mengirim keterangan di LP'], ['2026-11-20T11:00', `Keterangan ditolak oleh ${ME}. Status tetap terlambat`]] }
+    'KET-0001': { emp: 'E02', tgl: '2026-12-04', jenis: 'Terlambat', ket: 'Ban motor bocor di Jl. Ahmad Yani, harus ditambal dulu.', lampiran: 'foto_ban_bocor.jpg', in: '08:21', out: '', ip: IPP + '9', dev: 'Xiaomi Redmi Note 12', p: O(.0003, -.0002), at: '2026-12-04T08:30', status: 'menunggu', decision: null, hist: [['2026-12-04T08:30', 'Karyawan mengirim keterangan di LP']] },
+    'KET-0002': { emp: 'E07', tgl: '2026-12-04', jenis: 'Terlambat', ket: 'Jalan Rungkut banjir, harus memutar lewat tol.', lampiran: '', in: '07:41', out: '', ip: '36.85.201.7', dev: 'Vivo Y22', p: O(.0004, .0002), at: '2026-12-04T08:02', status: 'menunggu', decision: null, hist: [['2026-12-04T08:02', 'Karyawan mengirim keterangan di LP']] },
+    'KET-0003': { emp: 'E03', tgl: '2026-12-03', jenis: 'Lupa check-out', ket: 'Rapat dengan klien sampai 17:30, lupa clock-out.', lampiran: '', in: '08:02', out: '', ip: IPP + '10', dev: 'iPhone 13', p: O(-.0001, .0003), at: '2026-12-04T08:10', status: 'menunggu', decision: null, hist: [['2026-12-04T08:10', 'Karyawan mengirim keterangan di LP']] },
+    'KET-0004': { emp: 'E05', tgl: '2026-12-03', jenis: 'Lupa check-out', ket: 'WFA, laptop mati saat jam pulang dan baru sadar keesokan harinya.', lampiran: '', in: '08:12', out: '', ip: '36.72.5.30', dev: 'iPhone 12', p: BDG, at: '2026-12-04T08:40', status: 'menunggu', decision: null, hist: [['2026-12-04T08:40', 'Karyawan mengirim keterangan di LP']] },
+    'KET-0005': { emp: 'E11', tgl: '2026-12-03', jenis: 'Terlambat', ket: 'Mengantar anak ke rumah sakit, surat keterangan RS terlampir.', lampiran: 'surat_rs.pdf', in: '08:30', out: '17:00', ip: IPP + '12', dev: 'Xiaomi Poco X5', p: O(.0001, -.0001), at: '2026-12-03T09:00', status: 'disetujui', decision: { at: '2026-12-03T10:05', by: ME, alasan: 'Surat keterangan RS valid.' }, hist: [['2026-12-03T09:00', 'Karyawan mengirim keterangan di LP'], ['2026-12-03T10:05', `Keterangan disetujui oleh ${ME}. Status menjadi tidak terlambat, jam asli tidak diubah`]] },
+    'KET-0006': { emp: 'E12', tgl: '2026-11-27', jenis: 'Terlambat', ket: 'Kendaraan mogok.', lampiran: '', in: '08:50', out: '17:00', ip: '112.215.3.3', dev: 'Oppo Reno 8', p: [-7.4300, 112.7200], at: '2026-11-20T09:10', status: 'ditolak', decision: { at: '2026-11-20T11:00', by: ME, alasan: 'Koordinat clock-in sekitar 12 km dari kantor dan IP berbeda, alasan tidak sesuai bukti.' }, hist: [['2026-11-20T09:10', 'Karyawan mengirim keterangan di LP'], ['2026-11-20T11:00', `Keterangan ditolak oleh ${ME}. Status tetap terlambat`]] }
   };
   const SEED_LOG = [
-    { tgl: '2026-11-27', emp: 'E12', jam: '07:55', jarak: 260, durasi: 'sejak check-in' },
-    { tgl: '2026-11-27', emp: 'E12', jam: '09:10', jarak: 245, durasi: '75 menit' },
-    { tgl: '2026-11-26', emp: 'E09', jam: '13:20', jarak: 180, durasi: '25 menit' },
-    { tgl: '2026-11-25', emp: 'E10', jam: '11:05', jarak: 410, durasi: '40 menit' }
+    { tgl: '2026-12-04', emp: 'E12', jam: '07:55', jarak: 260, durasi: 'sejak check-in' },
+    { tgl: '2026-12-04', emp: 'E12', jam: '09:10', jarak: 245, durasi: '75 menit' },
+    { tgl: '2026-12-03', emp: 'E09', jam: '13:20', jarak: 180, durasi: '25 menit' },
+    { tgl: '2026-12-02', emp: 'E10', jam: '11:05', jarak: 410, durasi: '40 menit' }
   ];
 
   // ---------------- STATE (localStorage, opsional) ----------------
   // live = versi aktif (hasil ACC). work = salinan yang sedang diedit Staff HRD.
   // pkg.status: '' (aktif / draft diturunkan dari perbedaan work vs live) | 'menunggu' | 'revisi'
-  const KEY = 'leap_b08_state_v1';
+  const KEY = 'leap_b08_state_v2';
   let S = null;
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* abaikan */ }
   if (!S || !S.live) S = {
@@ -252,7 +252,7 @@
         <td class="text-nowrap fw-semibold">${a.out || '<span class="text-secondary fw-normal">-</span>'}${r.noOut ? '<div><span class="badge text-bg-danger">Belum check-out</span></div>' : ''}</td>
         <td><span class="badge rounded-pill text-bg-${ST_COLOR[r.st]}">${a.izin ? a.izin : r.st}</span>${r.st === 'Tidak terlambat' ? '<div class="small text-secondary">Dikoreksi, jam asli tetap</div>' : ''}</td>
         <td>${lok}</td><td>${dev}</td><td class="text-end">${aksi}</td></tr>`;
-    }).join('') : `<tr><td colspan="9" class="text-center text-secondary py-4">${(ATT[F.date] || []).length ? 'Tidak ada data yang cocok dengan filter.' : 'Belum ada data contoh untuk tanggal ini (tersedia 26 dan 27 Nov 2026).'}</td></tr>`;
+    }).join('') : `<tr><td colspan="9" class="text-center text-secondary py-4">${(ATT[F.date] || []).length ? 'Tidak ada data yang cocok dengan filter.' : 'Belum ada data contoh untuk tanggal ini (tersedia 3 dan 4 Des 2026).'}</td></tr>`;
   }
 
   // ---------------- 2. VERIFIKASI ----------------
@@ -285,7 +285,7 @@
     k.id = id;
     const e = EMP[k.emp], g = gOf(S.live, e.g), pl = placeOf(k.emp, k.tgl, k.p), d = S.dev[k.emp], fl = flags(k);
     const riwayat = ketList().filter(x => x.emp === k.emp && x.id !== id);
-    const terlambat30 = riwayat.filter(x => x.jenis === 'Terlambat' && x.tgl <= TODAY && x.tgl >= '2026-10-28').length + (k.jenis === 'Terlambat' ? 1 : 0);
+    const terlambat30 = riwayat.filter(x => x.jenis === 'Terlambat' && x.tgl <= TODAY && x.tgl >= '2026-11-05').length + (k.jenis === 'Terlambat' ? 1 : 0);
     const hist = k.hist.slice().sort((a, b) => b[0].localeCompare(a[0]));
     const ipOk = !GEO.includes(e.m) || k.ip.startsWith(IPP);
     const bukti = kv([
@@ -334,34 +334,34 @@
   }
 
   // ---------------- 4. PAKET C-05 (master jam, lokasi, kalender) ----------------
-  const PS = { aktif: ['Aktif (live)', 'success'], draft: ['Draft perubahan', 'warning'], menunggu: ['Menunggu ACC Kadiv HRD', 'secondary'], revisi: ['Perlu revisi', 'danger'] };
+  const PS = { aktif: ['Sedang berlaku', 'success'], draft: ['Draft perubahan', 'warning'], menunggu: ['Menunggu ACC Kadiv HRD', 'secondary'], revisi: ['Perlu revisi', 'danger'] };
   function pkgBar() {
     const st = pkgState(), p = S.pkg, [t, c] = PS[st];
     let body = '';
-    if (st === 'menunggu') body = `<div class="small text-secondary"><i class="bi bi-clock-history me-1"></i>Diajukan ${ft(p.sent)} (pengajuan ke-${p.round}). WA sudah terkirim ke ${KADIV}. Isian terkunci sampai ada keputusan. Versi live tetap berlaku.</div>
-      <div class="rule-box mt-3"><div class="small fw-semibold mb-1"><i class="bi bi-wrench-adjustable me-1"></i>Simulasi prototipe (hapus saat tersambung ke role ${KADIV}, C-05)</div>
+    if (st === 'menunggu') body = `<div class="small text-secondary"><i class="bi bi-clock-history me-1"></i>Diajukan ${ft(p.sent)} (pengajuan ke-${p.round}). WA sudah terkirim ke ${KADIV}. Isian terkunci sampai ada keputusan. Versi yang sedang berlaku tetap dipakai.</div>
+      <div class="rule-box mt-3"><div class="small fw-semibold mb-1"><i class="bi bi-wrench-adjustable me-1"></i>Simulasi prototipe (hapus saat tersambung ke role ${KADIV})</div>
         <input id="pkgAlasan" class="form-control form-control-sm mb-2" placeholder="Alasan jika ditolak (wajib untuk menolak)">
         <div class="d-flex gap-2"><button type="button" class="btn btn-sm btn-success" data-pkg="acc">ACC sebagai Kadiv HRD</button><button type="button" class="btn btn-sm btn-outline-danger" data-pkg="tolak">Tolak</button></div></div>`;
     else {
       if (st === 'revisi') body += `<div class="alert alert-danger small py-2"><b>Ditolak ${esc(p.decision.by)}</b> · ${ft(p.decision.at)}<br>${esc(p.decision.alasan)}<br>Perbaiki isian lalu ajukan ulang.</div>`;
       body += `<div class="d-flex flex-wrap gap-2 align-items-center"><button type="button" class="btn btn-primary btn-sm" data-pkg="submit" ${st === 'aktif' ? 'disabled' : ''}><i class="bi bi-send me-1"></i>${st === 'revisi' ? 'Ajukan ulang' : 'Ajukan ke Kadiv HRD'}</button>
         ${st !== 'aktif' ? '<button type="button" class="btn btn-outline-secondary btn-sm" data-pkg="discard">Buang perubahan</button>' : ''}
-        <span class="small text-secondary">${st === 'aktif' ? 'Tidak ada perubahan. Edit isian di bawah, lalu ajukan.' : 'Perubahan belum berlaku. Absensi masih memakai versi live sampai di-ACC.'}</span></div>`;
+        <span class="small text-secondary">${st === 'aktif' ? 'Tidak ada perubahan. Edit isian di bawah, lalu ajukan.' : 'Perubahan belum berlaku. Absensi masih memakai versi yang sedang berlaku sampai di-ACC.'}</span></div>`;
     }
     const h = p.hist.slice().sort((a, b) => b[0].localeCompare(a[0])).slice(0, 3).map(([w, x]) => `<li><div class="small text-secondary">${ft(w)}</div>${esc(x)}</li>`).join('');
-    return `<div class="card card-info card-outline mb-4"><div class="card-header"><h3 class="card-title">Persetujuan paket master (C-05)</h3><div class="card-tools"><span class="badge text-bg-${c}">${t}</span></div></div>
-      <div class="card-body"><div class="row g-4"><div class="col-lg-8">${body}</div><div class="col-lg-4"><div class="small fw-semibold mb-2">Riwayat paket</div><ul class="tl mb-0">${h}</ul></div></div>
-      <div class="form-text mt-3">Paket ini mencakup master jam kerja, lokasi &amp; geofence, dan kalender libur. Ketiganya disetujui sekaligus oleh ${KADIV}.</div></div></div>`;
+    return `<div class="card card-info card-outline mb-4"><div class="card-header"><h3 class="card-title">Persetujuan pengaturan jam kerja &amp; lokasi</h3><div class="card-tools"><span class="badge text-bg-${c}">${t}</span></div></div>
+      <div class="card-body"><div class="row g-4"><div class="col-lg-8">${body}</div><div class="col-lg-4"><div class="small fw-semibold mb-2">Riwayat pengajuan</div><ul class="tl mb-0">${h}</ul></div></div>
+      <div class="form-text mt-3">Pengajuan ini mencakup master jam kerja, lokasi &amp; geofence, dan kalender libur. Ketiganya disetujui sekaligus oleh ${KADIV}.</div></div></div>`;
   }
   function pkgAct(a) {
     const p = S.pkg;
     if (a === 'submit') {
       if (!dirty() && p.status !== 'revisi') return;
       p.status = 'menunggu'; p.sent = nowISO(); p.round = (p.round || 0) + 1; p.decision = null;
-      p.hist.push([nowISO(), `Paket master diajukan ke ${KADIV} oleh ${ME} (pengajuan ke-${p.round}). Sistem mengirim WA ke ${KADIV}`]);
+      p.hist.push([nowISO(), `Pengajuan pengaturan diajukan ke ${KADIV} oleh ${ME} (pengajuan ke-${p.round}). Sistem mengirim WA ke ${KADIV}`]);
       toast(`Diajukan. WA terkirim ke ${KADIV}`, 'success');
     }
-    if (a === 'discard') { if (!confirm('Buang semua perubahan dan kembali ke versi live?')) return; S.work = clone(S.live); p.status = ''; p.hist.push([nowISO(), `Perubahan dibuang oleh ${ME}`]); toast('Kembali ke versi live', 'secondary'); }
+    if (a === 'discard') { if (!confirm('Buang semua perubahan dan kembali ke versi yang sedang berlaku?')) return; S.work = clone(S.live); p.status = ''; p.hist.push([nowISO(), `Perubahan dibuang oleh ${ME}`]); toast('Kembali ke versi yang sedang berlaku', 'secondary'); }
     if (a === 'acc') {
       S.live = clone(S.work); p.status = ''; p.decision = { at: nowISO(), by: KADIV, alasan: '' };
       p.hist.push([nowISO(), `${KADIV} menyetujui (ACC). Sistem menyimpan dan mengaktifkan master jam, lokasi, dan kalender`]);
@@ -424,7 +424,7 @@
           <div class="col-md-2"><label class="form-label small fw-semibold mb-1" for="nkGrup">Berlaku untuk</label><select id="nkGrup" class="form-select form-select-sm" ${dis()}><option>Semua</option>${m.map(g => `<option>${esc(g.nama)}</option>`).join('')}</select></div>
           <div class="col-md-2"><button type="button" class="btn btn-outline-primary btn-sm w-100" data-act="addCal" ${dis()}><i class="bi bi-plus-lg me-1"></i>Tambah</button></div>
           <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="nkGanti" ${dis()}><label class="form-check-label small" for="nkGanti">Wajib diganti jamnya (khusus Cuti Bersama Internal)</label></div></div>
-        </div><div class="form-text mt-2">Geofence otomatis mati pada hari libur. Rekap tabungan jam kerja dikelola di <a href="B09.html">Perizinan (B-09)</a>.</div></div>
+        </div><div class="form-text mt-2">Geofence otomatis mati pada hari libur. Rekap tabungan jam kerja dikelola di <a href="B09.html">Perizinan</a>.</div></div>
       </div>`;
   }
   function onMasterChange(e) {
@@ -529,22 +529,250 @@
     toast(`Perangkat ${e.n} direset`, 'success'); renderPerangkat();
   }
 
+  // ---------------- 6. REKAP KEHADIRAN & TABUNGAN JAM ----------------
+  // Data harian lama dibuat otomatis (CONTOH, tetap untuk tiap tanggal). Ganti dayStatus() dan ledgerOf() dengan API.
+  // Kategori sama dengan rincian chart di dashboard: tepat, terlambat, cuti, darurat, sakit, alpha.
+  const SK = ['tepat', 'terlambat', 'cuti', 'darurat', 'sakit', 'alpha'];
+  const SL = { tepat: 'Tepat waktu', terlambat: 'Terlambat', cuti: 'Izin / Cuti', darurat: 'Izin darurat', sakit: 'Sakit', alpha: 'Alpha' };
+  const SC = { tepat: 'success', terlambat: 'warning', cuti: 'info', darurat: 'info', sakit: 'info', alpha: 'danger' };
+  // kunci filter (kelompok) -> status penyusunnya
+  const GRP = { hadir: ['tepat', 'terlambat'], izin: ['cuti', 'darurat', 'sakit'], tidak: ['cuti', 'darurat', 'sakit', 'alpha'] };
+  SK.forEach(k => { GRP[k] = [k]; });
+  const BLNF = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const addD = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  const dowOf = d => new Date(d + 'T00:00:00Z').getUTCDay();
+  const mondayOf = d => addD(d, -((dowOf(d) + 6) % 7));
+  const lastOf = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const p2 = n => String(n).padStart(2, '0');
+  const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const r1 = n => Math.round(n * 10) / 10;
+  const pc = (n, t) => (t ? (n / t * 100) : 0).toFixed(1).replace('.', ',') + '%';
+  const jam = n => r1(n).toString().replace('.', ',') + ' jam';
+
+  const memo = {};
+  const libur = (g, d) => S.live.kalender.some(c => c.tgl === d && (c.grup === 'Semua' || c.grup === g.id));
+  // status satu karyawan pada satu tanggal: salah satu SK, atau null (libur / bukan hari kerja / belum terjadi / belum absen)
+  function dayStatus(id, d) {
+    const k = id + d; if (k in memo && d !== TODAY) return memo[k];
+    const g = gOf(S.live, EMP[id].g); let r = null;
+    if (d <= TODAY && g.hari.includes(dowOf(d)) && !libur(g, d)) {
+      if (ATT[d]) {
+        const a = ATT[d].find(x => x.id === id);
+        if (a) {
+          const w = rowOf(a, d).st;
+          if (a.izin) r = /darurat/i.test(a.izin) ? 'darurat' : /sakit/i.test(a.izin) ? 'sakit' : 'cuti';
+          else r = w === 'Terlambat' ? 'terlambat' : w === 'Hadir' || w === 'Tidak terlambat' ? 'tepat' : w === 'Tidak hadir' ? 'alpha' : null;
+        }
+      } else {
+        const x = (hash(id + d) % 10000) / 10000, late = .03 + (hash(id) % 7) / 100, ab = .006 + (hash(id + 'a') % 3) / 250;
+        r = x < ab ? 'alpha' : x < ab + .02 ? 'sakit' : x < ab + .032 ? 'darurat' : x < ab + .042 ? 'cuti' : x < ab + .042 + late ? 'terlambat' : 'tepat';
+      }
+    }
+    if (d !== TODAY) memo[k] = r; return r;
+  }
+
+  // Tabungan & utang jam kerja: dihitung per tahun (1 Jan - 31 Des), direset setiap ganti tahun.
+  // Entri: { tgl, jenis: 'lembur'|'pakai'|'utang'|'lunas', jam, ket }
+  const ledgerMemo = {};
+  function ledgerOf(id, y) {
+    const key = id + y; if (ledgerMemo[key]) return ledgerMemo[key];
+    const out = []; let earn = 0, used = 0, debt = 0, paid = 0;
+    for (let m = 1; m <= 12; m++) {
+      const h = hash(id + y + m), tgl = `${y}-${p2(m)}-${p2(5 + (h % 20))}`;
+      if (tgl > TODAY) break;
+      if (h % 3 === 0) { const j = 1 + (h >>> 3) % 4; earn += j; out.push({ tgl, jenis: 'lembur', jam: j, ket: 'Lembur disetujui Kadiv' }); }
+      if (h % 7 === 0 && earn - used >= 2) { const j = 1 + (h >>> 5) % 2; used += j; out.push({ tgl: addD(tgl, 1), jenis: 'pakai', jam: j, ket: 'Tabungan dipakai (pulang lebih awal)' }); }
+      if (h % 11 === 0) { const j = (h >>> 4) % 2 ? 4 : 8; debt += j; out.push({ tgl: addD(tgl, 2), jenis: 'utang', jam: j, ket: 'Sakit tanpa surat dokter' }); }
+      if (h % 5 === 0 && debt - paid >= 2) { const j = Math.min(debt - paid, 1 + (h >>> 6) % 4); paid += j; out.push({ tgl: addD(tgl, 3), jenis: 'lunas', jam: j, ket: 'Pelunasan utang jam kerja' }); }
+    }
+    S.live.kalender.filter(c => c.ganti && c.tgl.slice(0, 4) === String(y) && c.tgl <= TODAY && (c.grup === 'Semua' || c.grup === EMP[id].g))
+      .forEach(c => out.push({ tgl: c.tgl, jenis: 'utang', jam: 8, ket: `Ganti jam: ${c.nama}` }));
+    return (ledgerMemo[key] = out.sort((a, b) => a.tgl.localeCompare(b.tgl)));
+  }
+  // saldo sampai tanggal "asOf" di dalam tahun yang sama (tahun lain tidak terbawa)
+  function saldo(id, asOf) {
+    const y = +asOf.slice(0, 4), L = ledgerOf(id, y).filter(x => x.tgl <= asOf), s = j => L.filter(x => x.jenis === j).reduce((t, x) => t + x.jam, 0);
+    const earn = s('lembur'), used = s('pakai'), debt = s('utang'), paid = s('lunas');
+    return { earn, used, sisa: Math.max(0, earn - used), debt, paid, sisaUtang: Math.max(0, debt - paid), n: L.length };
+  }
+
+  // ----- periode -----
+  const R = { p: 'bulan', d: TODAY, q: '', div: '', s: '' };
+  const P_LABEL = { hari: 'Harian', minggu: 'Mingguan', bulan: 'Bulanan', tahun: 'Tahunan' };
+  function rangeOf() {
+    const y = +R.d.slice(0, 4), m = +R.d.slice(5, 7);
+    if (R.p === 'hari') return [R.d, R.d];
+    if (R.p === 'minggu') { const s = mondayOf(R.d); return [s, addD(s, 4)]; }
+    if (R.p === 'bulan') return [`${y}-${p2(m)}-01`, `${y}-${p2(m)}-${p2(lastOf(y, m))}`];
+    return [`${y}-01-01`, `${y}-12-31`];
+  }
+  const eachDay = (a, b) => { const o = []; for (let d = a; d <= b; d = addD(d, 1)) o.push(d); return o; };
+  const rangeLabel = () => {
+    const [a, b] = rangeOf(), y = a.slice(0, 4), m = +a.slice(5, 7);
+    if (R.p === 'hari') return `${dayName(a)}, ${fd(a)}${a === TODAY ? ' (hari ini)' : ''}`;
+    if (R.p === 'minggu') return `Minggu ${fd(a)} - ${fd(b)}`;
+    if (R.p === 'bulan') return `${BLNF[m - 1]} ${y}`;
+    return `Tahun ${y} (1 Jan - 31 Des)`;
+  };
+
+  // hitung rekap semua karyawan pada periode
+  function compute() {
+    const [a, b] = rangeOf(), days = eachDay(a, b > TODAY ? TODAY : b), asOf = b > TODAY ? TODAY : b;
+    return Object.keys(EMP).map(id => {
+      const c = { id, e: EMP[id], n: 0, byDay: {} }; SK.forEach(k => { c[k] = 0; });
+      days.forEach(d => { const s = dayStatus(id, d); if (s) { c[s]++; c.n++; c.byDay[d] = s; } });
+      c.hadir = c.tepat + c.terlambat; c.izin = c.cuti + c.darurat + c.sakit; c.tidak = c.izin + c.alpha;
+      c.tab = saldo(id, asOf);
+      return c;
+    });
+  }
+  const hasStatus = (c, key) => GRP[key].some(k => c[k] > 0);
+
+  let rkRows = [];
+  function renderRekap() {
+    const all = compute(), q = R.q.toLowerCase(), [a, b] = rangeOf(), asOf = b > TODAY ? TODAY : b, yr = +asOf.slice(0, 4);
+    rkRows = all.filter(c => (!q || (c.e.n + ' ' + c.e.d).toLowerCase().includes(q)) && (!R.div || c.e.d === R.div) && (!R.s || hasStatus(c, R.s)));
+    const sum = k => rkRows.reduce((t, c) => t + c[k], 0), tot = sum('n');
+    $$('#rkP [data-p]').forEach(x => x.classList.toggle('active', x.dataset.p === R.p));
+    $('#rkDateWrap').classList.toggle('d-none', !['hari', 'minggu'].includes(R.p));
+    $('#rkMon').classList.toggle('d-none', R.p !== 'bulan');
+    $('#rkYear').classList.toggle('d-none', !['bulan', 'tahun'].includes(R.p));
+    $('#rkDate').value = R.d; $('#rkMon').value = +R.d.slice(5, 7); $('#rkYear').value = R.d.slice(0, 4); $('#rkStatus').value = R.s;
+    $('#rkLabel').innerHTML = `<b>${esc(rangeLabel())}</b><span class="text-secondary"> · ${rkRows.length ? sum('n') : 0} hari-orang tercatat${b > TODAY ? ` · data sampai ${fd(TODAY)}` : ''}</span>`;
+
+    const BX = [['hadir', 'Hadir', 'check2-circle', 'primary'], ['terlambat', 'Terlambat', 'alarm', 'warning'], ['izin', 'Izin / Cuti / Sakit', 'envelope-paper', 'info'], ['alpha', 'Alpha', 'x-circle', 'danger']];
+    $('#rkBoxes').innerHTML = BX.map(([k, t, i, c]) => `<div class="col-6 col-xl-3"><a href="#" class="info-box mb-0 text-reset text-decoration-none ${R.s === k ? 'active-filter' : ''}" data-rk="${k}">
+      <span class="info-box-icon text-bg-${c} shadow-sm"><i class="bi bi-${i}"></i></span>
+      <div class="info-box-content"><span class="info-box-text">${t}</span><span class="info-box-number">${sum(k)}<small class="fw-normal text-secondary">${pc(sum(k), tot)} · ${rkRows.filter(r => r[k] > 0).length} orang</small></span></div></a></div>`).join('');
+
+    // tabungan: ringkasan
+    const eoy = `${yr}-12-31`, sisaHari = Math.round((new Date(eoy) - new Date(TODAY)) / 864e5), closed = yr < +TODAY.slice(0, 4);
+    const tT = rkRows.reduce((t, c) => t + c.tab.sisa, 0), tU = rkRows.reduce((t, c) => t + c.tab.sisaUtang, 0);
+    $('#rkTab').innerHTML = `<div class="alert alert-${closed ? 'secondary' : sisaHari <= 60 ? 'warning' : 'light'} border d-flex gap-2 align-items-start small mb-4" role="note"><i class="bi bi-calendar-x fs-5"></i>
+      <div><b>Tabungan dan utang jam kerja dihitung per tahun (1 Jan - 31 Des) dan direset setiap ganti tahun.</b> ${closed
+        ? `Tahun ${yr} sudah ditutup. Angka di bawah adalah <b>sisa saat direset 31 Des ${yr}</b>; saldo tahun berikutnya mulai dari 0.`
+        : `Saldo ${yr} ditampilkan sampai ${fd(asOf)}. Sisa tabungan sebesar <b>${jam(tT)}</b> ${R.div || R.q ? '(sesuai filter) ' : ''}akan direset pada 31 Des ${yr}${sisaHari >= 0 ? ` (${sisaHari} hari lagi)` : ''}. Gunakan atau selesaikan dulu sebelum tanggal itu.`}</div></div>`;
+
+    // tabel
+    const harian = R.p === 'hari';
+    $('#rkHead').innerHTML = harian
+      ? '<tr><th>Karyawan</th><th>Status</th><th class="text-end">Tabungan jam</th><th class="text-end">Utang jam</th></tr>'
+      : `<tr><th>Karyawan</th><th class="text-end">Hari kerja</th>${SK.map(k => `<th class="text-end">${SL[k]}</th>`).join('')}<th class="text-end">% Hadir</th><th class="text-end">Tabungan jam</th><th class="text-end">Utang jam</th></tr>`;
+    const hang = c => !closed && sisaHari <= 60 && c.tab.sisa > 0 ? `<div><span class="badge text-bg-warning">Hangus 31 Des</span></div>` : '';
+    const tabCells = c => `<td class="text-end text-nowrap">${c.tab.sisa ? `<b class="text-success">${jam(c.tab.sisa)}</b>` : '<span class="text-secondary">0</span>'}<div class="small text-secondary">+${r1(c.tab.earn)} / -${r1(c.tab.used)}</div>${hang(c)}</td>
+       <td class="text-end text-nowrap">${c.tab.sisaUtang ? `<b class="text-danger">${jam(c.tab.sisaUtang)}</b>` : '<span class="text-secondary">0</span>'}<div class="small text-secondary">+${r1(c.tab.debt)} / -${r1(c.tab.paid)}</div></td>`;
+    const cols = harian ? 4 : 11;
+    $('#rkBody').innerHTML = rkRows.length ? rkRows.map(c => {
+      const name = `<td><a href="#" class="fw-semibold text-reset" data-rkopen="${c.id}">${esc(c.e.n)} <i class="bi bi-chevron-down small text-secondary"></i></a><div class="small text-secondary">${esc(c.e.d)} · ${c.e.m}</div></td>`;
+      const main = harian
+        ? `${name}<td>${(() => { const s = c.byDay[R.d]; return s ? `<span class="badge rounded-pill text-bg-${SC[s]}">${SL[s]}</span>` : '<span class="text-secondary small">Libur / belum ada data</span>'; })()}</td>${tabCells(c)}`
+        : `${name}<td class="text-end">${c.n}</td>${SK.map(k => `<td class="text-end">${c[k] ? `<b>${c[k]}</b>` : '<span class="text-secondary">0</span>'}<div class="small text-secondary">${pc(c[k], c.n)}</div></td>`).join('')}
+           <td class="text-end"><b class="text-primary">${pc(c.hadir, c.n)}</b></td>${tabCells(c)}`;
+      return `<tr>${main}</tr><tr class="d-none" id="rkd-${c.id}"><td colspan="${cols}" class="bg-body-tertiary">${rkDetail(c, yr, asOf)}</td></tr>`;
+    }).join('') : `<tr><td colspan="${cols}" class="text-center text-secondary py-4">Tidak ada karyawan yang cocok dengan filter.</td></tr>`;
+    $('#rkCount').textContent = `${rkRows.length} dari ${all.length} karyawan`;
+    if (!harian && rkRows.length) $('#rkBody').insertAdjacentHTML('beforeend', `<tr class="table-light fw-semibold"><td>Total / rata-rata</td><td class="text-end">${tot}</td>${SK.map(k => `<td class="text-end">${sum(k)}<div class="small text-secondary fw-normal">${pc(sum(k), tot)}</div></td>`).join('')}<td class="text-end text-primary">${pc(sum('hadir'), tot)}</td><td class="text-end text-success">${jam(tT)}</td><td class="text-end text-danger">${jam(tU)}</td></tr>`);
+  }
+  function rkDetail(c, yr, asOf) {
+    const [a, b] = rangeOf(); let h = '';
+    if (R.p === 'tahun') {
+      h += `<div class="small fw-semibold text-secondary mb-1">Kehadiran per bulan</div><div class="d-flex flex-wrap gap-2 mb-3">` + BLNF.map((n, i) => {
+        const ds = Object.keys(c.byDay).filter(d => +d.slice(5, 7) === i + 1), hd = ds.filter(d => ['tepat', 'terlambat'].includes(c.byDay[d])).length;
+        return `<span class="badge text-bg-light border text-start fw-normal">${n.slice(0, 3)}<br><b>${ds.length ? pc(hd, ds.length) : '-'}</b></span>`;
+      }).join('') + '</div>';
+    } else if (R.p !== 'hari') {
+      h += `<div class="small fw-semibold text-secondary mb-1">Status per hari</div><div class="d-flex flex-wrap gap-1 mb-3">` + eachDay(a, b > TODAY ? TODAY : b).filter(d => ![0, 6].includes(dowOf(d)) || c.byDay[d]).map(d => {
+        const s = c.byDay[d]; return `<span class="badge text-bg-${s ? SC[s] : 'light border text-secondary'}" title="${s ? SL[s] : 'Libur / tidak ada data'}">${+d.slice(8)} ${BLN[+d.slice(5, 7) - 1]}</span>`;
+      }).join('') + '</div>';
+    }
+    const L = ledgerOf(c.id, yr).filter(x => x.tgl <= asOf), LJ = { lembur: ['success', 'Tabungan +'], pakai: ['secondary', 'Dipakai -'], utang: ['danger', 'Utang +'], lunas: ['info', 'Lunas -'] };
+    h += `<div class="small fw-semibold text-secondary mb-1">Riwayat tabungan &amp; utang jam kerja ${yr}</div>` + (L.length ? `<div class="table-responsive"><table class="table table-sm mb-0 bg-transparent"><tbody>${L.map(x => `<tr><td class="text-nowrap">${fd(x.tgl)}</td><td><span class="badge text-bg-${LJ[x.jenis][0]}">${LJ[x.jenis][1]}</span></td><td class="text-nowrap">${jam(x.jam)}</td><td>${esc(x.ket)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="small text-secondary">Belum ada catatan di tahun ini.</div>');
+    return h + '<div class="form-text mt-2">Persetujuan lembur dan pengajuan pemakaian tabungan diproses di <a href="B09.html">Perizinan</a>.</div>';
+  }
+
+  // ----- export Excel (SheetJS dimuat dari CDN; kalau gagal dimuat, jatuh ke CSV) -----
+  function exportRekap() {
+    if (!rkRows.length) return toast('Tidak ada data untuk diexport', 'danger');
+    const [a, b] = rangeOf(), end = b > TODAY ? TODAY : b, yr = +end.slice(0, 4), per = rangeLabel();
+    const sheet1 = [['Rekap Kehadiran', per], [], ['Karyawan', 'Divisi', 'Mode', 'Hari kerja', ...SK.map(k => SL[k]), '% Hadir', '% Terlambat', '% Izin/Cuti/Sakit', '% Alpha', 'Tabungan jam (sisa)', 'Utang jam (sisa)']]
+      .concat(rkRows.map(c => [c.e.n, c.e.d, c.e.m, c.n, ...SK.map(k => c[k]), c.n ? c.hadir / c.n : 0, c.n ? c.terlambat / c.n : 0, c.n ? c.izin / c.n : 0, c.n ? c.alpha / c.n : 0, c.tab.sisa, c.tab.sisaUtang]));
+    const sheet2 = [['Karyawan', 'Divisi', 'Tanggal', 'Hari', 'Status']];
+    rkRows.forEach(c => Object.keys(c.byDay).sort().forEach(d => sheet2.push([c.e.n, c.e.d, d, dayName(d), SL[c.byDay[d]]])));
+    const sheet3 = [[`Tabungan & utang jam kerja ${yr} (sampai ${fd(end)}; direset 31 Des)`], [], ['Karyawan', 'Divisi', 'Tabungan masuk', 'Tabungan dipakai', 'Sisa tabungan', 'Utang timbul', 'Utang dilunasi', 'Sisa utang']]
+      .concat(rkRows.map(c => [c.e.n, c.e.d, c.tab.earn, c.tab.used, c.tab.sisa, c.tab.debt, c.tab.paid, c.tab.sisaUtang]));
+    const sheet4 = [['Karyawan', 'Tanggal', 'Jenis', 'Jam', 'Keterangan']];
+    rkRows.forEach(c => ledgerOf(c.id, yr).filter(x => x.tgl <= end).forEach(x => sheet4.push([c.e.n, x.tgl, { lembur: 'Tabungan masuk', pakai: 'Tabungan dipakai', utang: 'Utang timbul', lunas: 'Utang dilunasi' }[x.jenis], x.jam, x.ket])));
+    const nama = `rekap-absensi_${R.p}_${a}`;
+    if (window.XLSX) {
+      const wb = XLSX.utils.book_new();
+      [['Rekap Kehadiran', sheet1], ['Detail Harian', sheet2], ['Tabungan Jam Kerja', sheet3], ['Riwayat Tabungan', sheet4]].forEach(([n, rows]) => {
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        if (n === 'Rekap Kehadiran') { ws['!cols'] = [{ wch: 22 }, { wch: 16 }, { wch: 11 }, { wch: 10 }, ...Array(12).fill({ wch: 13 })]; for (let r = 3; r < rows.length; r++) ['J', 'K', 'L', 'M'].forEach(col => { const cell = ws[`${col}${r + 1}`]; if (cell) cell.z = '0.0%'; }); } else ws['!cols'] = [{ wch: 22 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 40 }, { wch: 14 }, { wch: 14 }, { wch: 12 }];
+        XLSX.utils.book_append_sheet(wb, ws, n);
+      });
+      XLSX.writeFile(wb, nama + '.xlsx'); toast('File Excel diunduh', 'success');
+    } else {
+      const csv = '﻿' + sheet1.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+      const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); l.download = nama + '.csv'; l.click();
+      toast('Library Excel belum termuat (offline?), diunduh sebagai CSV', 'warning');
+    }
+  }
+
+  // ----- parameter di hash: #rekap?p=bulan&d=2026-12-01&s=terlambat -----
+  function rkFromHash(qs) {
+    const u = new URLSearchParams(qs || '');
+    if (!qs) return;
+    const p = u.get('p'), d = u.get('d'), s = u.get('s');
+    R.p = P_LABEL[p] ? p : R.p; R.d = /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? (d > TODAY ? TODAY : d) : R.d; R.s = s && GRP[s] ? s : ''; R.div = u.get('div') || ''; R.q = '';
+    $('#rkSearch').value = ''; $('#rkDiv').value = R.div;
+  }
+  function rkSync() { history.replaceState(null, '', '#rekap?' + new URLSearchParams({ p: R.p, d: R.d, ...(R.s ? { s: R.s } : {}), ...(R.div ? { div: R.div } : {}) })); renderRekap(); }
+  function rkShift(n) {
+    const y = +R.d.slice(0, 4), m = +R.d.slice(5, 7); let d = R.d;
+    if (R.p === 'hari') { d = addD(R.d, n); while ([0, 6].includes(dowOf(d)) && d <= TODAY) d = addD(d, n); }
+    else if (R.p === 'minggu') d = addD(mondayOf(R.d), 7 * n);
+    else if (R.p === 'bulan') { const t = new Date(Date.UTC(y, m - 1 + n, 1)); d = t.toISOString().slice(0, 10); }
+    else d = `${y + n}-01-01`;
+    R.d = d > TODAY ? TODAY : d < '2025-01-01' ? '2025-01-01' : d; rkSync();
+  }
+  function rkInit() {
+    const bind = (s, ev, fn) => { const el = $(s); if (el) el.addEventListener(ev, fn); };
+    $('#rkMon').innerHTML = BLNF.map((n, i) => `<option value="${i + 1}">${n}</option>`).join('');
+    $('#rkYear').innerHTML = ['2025', '2026'].map(y => `<option>${y}</option>`).join('');
+    $('#rkDate').max = TODAY; $('#rkDate').min = '2025-01-01';
+    $('#rkDiv').innerHTML = '<option value="">Semua divisi</option>' + [...new Set(Object.values(EMP).map(e => e.d))].sort().map(d => `<option>${esc(d)}</option>`).join('');
+    $('#rkStatus').innerHTML = '<option value="">Semua status</option><option value="hadir">Hadir (tepat + terlambat)</option><option value="izin">Izin / Cuti / Sakit</option><option value="tidak">Tidak hadir (izin + alpha)</option>' + SK.map(k => `<option value="${k}">${SL[k]}</option>`).join('');
+    bind('#rkP', 'click', e => { const b = e.target.closest('[data-p]'); if (!b) return; R.p = b.dataset.p; rkSync(); });
+    bind('#rkPrev', 'click', () => rkShift(-1)); bind('#rkNext', 'click', () => rkShift(1));
+    bind('#rkDate', 'change', e => { R.d = e.target.value ? (e.target.value > TODAY ? TODAY : e.target.value) : R.d; rkSync(); });
+    bind('#rkMon', 'change', e => { const y = R.d.slice(0, 4), d = `${y}-${p2(e.target.value)}-01`; R.d = d > TODAY ? TODAY : d; rkSync(); });
+    bind('#rkYear', 'change', e => { const m = R.p === 'bulan' ? R.d.slice(5, 7) : '01', d = `${e.target.value}-${m}-01`; R.d = d > TODAY ? TODAY : d; rkSync(); });
+    bind('#rkSearch', 'input', e => { R.q = e.target.value.trim(); renderRekap(); });
+    bind('#rkDiv', 'change', e => { R.div = e.target.value; rkSync(); });
+    bind('#rkStatus', 'change', e => { R.s = e.target.value; rkSync(); });
+    bind('#rkReset', 'click', () => { Object.assign(R, { p: 'bulan', d: TODAY, q: '', div: '', s: '' }); $('#rkSearch').value = ''; $('#rkDiv').value = ''; rkSync(); });
+    bind('#rkExport', 'click', exportRekap);
+    bind('#rkBoxes', 'click', e => { const b = e.target.closest('[data-rk]'); if (!b) return; e.preventDefault(); R.s = R.s === b.dataset.rk ? '' : b.dataset.rk; rkSync(); });
+    bind('#rkBody', 'click', e => { const o = e.target.closest('[data-rkopen]'); if (!o) return; e.preventDefault(); const r = $('#rkd-' + o.dataset.rkopen); if (r) r.classList.toggle('d-none'); });
+  }
+
   // ---------------- ROUTER (hash) ----------------
   let curId = '';
   function route() {
-    const h = decodeURIComponent(location.hash.slice(1)) || 'monitoring', m = h.match(/^detail-(KET-\d+)$/);
+    const raw = decodeURIComponent(location.hash.slice(1)) || 'monitoring', qi = raw.indexOf('?'), h = qi < 0 ? raw : raw.slice(0, qi), m = h.match(/^detail-(KET-\d+)$/);
+    if (h === 'rekap') rkFromHash(qi < 0 ? '' : raw.slice(qi + 1));
     curId = m && S.ket[m[1]] ? m[1] : '';
-    let key = curId ? 'detail' : ['monitoring', 'verifikasi', 'master', 'lokasi', 'perangkat'].includes(h) ? h : 'monitoring';
+    let key = curId ? 'detail' : ['monitoring', 'rekap', 'verifikasi', 'master', 'lokasi', 'perangkat'].includes(h) ? h : 'monitoring';
     $$('[data-pane]').forEach(p => p.classList.toggle('d-none', p.dataset.pane !== key));
     $$('#b08Tabs .nav-link').forEach(a => a.classList.toggle('active', a.dataset.tabkey === (key === 'detail' ? 'verifikasi' : key)));
-    ({ monitoring: renderMonitoring, verifikasi: renderVerifikasi, detail: () => renderDetail(curId), master: renderMaster, lokasi: renderLokasi, perangkat: renderPerangkat })[key]();
+    ({ monitoring: renderMonitoring, rekap: renderRekap, verifikasi: renderVerifikasi, detail: () => renderDetail(curId), master: renderMaster, lokasi: renderLokasi, perangkat: renderPerangkat })[key]();
     updateBadges(); window.scrollTo(0, 0);
   }
 
   // ---------------- INIT ----------------
   document.addEventListener('DOMContentLoaded', () => {
     const bind = (s, ev, fn) => { const el = $(s); if (el) el.addEventListener(ev, fn); };
-    $('#mDate').value = F.date; $('#mDate').min = '2026-11-26'; $('#mDate').max = TODAY;
+    $('#mDate').value = F.date; $('#mDate').min = '2026-12-03'; $('#mDate').max = TODAY;
     $('#mDiv').innerHTML = '<option value="">Semua divisi</option>' + [...new Set(Object.values(EMP).map(e => e.d))].sort().map(d => `<option>${esc(d)}</option>`).join('');
     $('#mMode').innerHTML = '<option value="">Semua mode</option>' + MODES.map(x => `<option>${x}</option>`).join('');
     $('#mStatus').innerHTML = '<option value="">Semua status</option>' + STATUS_LIST.map(x => `<option>${x}</option>`).join('');
@@ -597,6 +825,7 @@
     });
     bind('#masterRoot', 'change', onMasterChange);
     bind('#lokasiRoot', 'change', onLokasiChange);
+    rkInit();
     window.addEventListener('hashchange', route);
     window.addEventListener('storage', e => { if (e.key === KEY) { try { S = JSON.parse(e.newValue) || S; } catch (x) { /* abaikan */ } route(); } });
     route();
