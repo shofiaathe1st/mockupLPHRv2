@@ -68,7 +68,10 @@
   const pageRole = (document.body && document.body.dataset.role) || (/\/kadiv\//i.test(location.pathname) ? 'kadiv' : 'staff');
   let role = null;
   try { role = localStorage.getItem(RK); } catch (e) { /* abaikan */ }
-  if (!ROLES[role]) { role = pageRole; try { localStorage.setItem(RK, role); } catch (e) { /* abaikan */ } }
+  if (!ROLES[role]) {
+  role = ROLES[pageRole] ? pageRole : 'staff';   // 'shared' bukan role asli, default ke staff
+  try { localStorage.setItem(RK, role); } catch (e) { /* abaikan */ }
+}
 
   // Penjaga: halaman milik role lain -> arahkan ke dashboard role aktif (data-role="shared" = halaman dipakai semua role)
   if (pageRole !== 'shared' && role !== pageRole) { location.replace(url(ROLES[role].home)); return; }
