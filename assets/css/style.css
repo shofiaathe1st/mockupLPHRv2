@@ -1,9 +1,3 @@
-/* =========================================================
-   LEAP SURABAYA - tambahan kecil di atas AdminLTE 4 (LIGHT)
-   Semua warna & layout utama sudah dari AdminLTE/Bootstrap.
-   File ini hanya untuk efek hover dan rincian kehadiran.
-   ========================================================= */
-
 /* ---------- EFEK TIMBUL ---------- */
 .small-box, .info-box, .case-row, .agenda-item {
     transition: transform .25s ease, box-shadow .25s ease, background-color .2s ease;

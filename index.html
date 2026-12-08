@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <title>Dashboard Staff HRD - Leap Surabaya</title>
+  <title>Dashboard - Leap Surabaya</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,10 +16,10 @@
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
-<body class="layout-fixed sidebar-expand-lg sidebar-mini bg-body-tertiary">
+<body data-role="shared" class="layout-fixed sidebar-expand-lg sidebar-mini bg-body-tertiary">
 <div class="app-wrapper">
 
-  <!-- ================= HEADER ================= -->
+  <!-- ================= HEADER (tombol role, daftar role & akun diisi sidebar.js) ================= -->
   <nav class="app-header navbar navbar-expand bg-body">
     <div class="container-fluid">
       <ul class="navbar-nav">
@@ -35,10 +35,7 @@
           <a class="btn role-btn dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
             <i class="bi bi-building"></i> Staff HRD
           </a>
-          <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" href="#">Karyawan</a></li>
-            <li><a class="dropdown-item" href="#">Kadiv Lain</a></li>
-          </ul>
+          <ul class="dropdown-menu dropdown-menu-end"></ul>
         </li>
 
         <!-- Akun -->
@@ -86,8 +83,9 @@
       <div class="container-fluid">
         <div class="row align-items-center">
           <div class="col-sm-7">
-            <h3 class="mb-0">Dashboard HRD</h3>
-            <p class="text-secondary small mb-0">Ringkasan pekerjaan hari ini &middot; <span id="liveDate">Kamis, 19 November 2026</span> &middot; Pukul <span id="liveTime">09:41:00</span> WIB</p>
+            <h3 class="mb-0" id="dashTitle">Dashboard Staff HRD</h3>
+            <p class="text-secondary small mb-0" data-for="staff">Ringkasan pekerjaan hari ini &middot; <span id="liveDate">Selasa, 8 Desember 2026</span> &middot; Pukul <span id="liveTime">09:41:00</span> WIB</p>
+            <p class="text-secondary small mb-0 d-none" data-for="kadiv">Pantau pengajuan karyawan baru, SP ditolak, dan resign bawahan di divisi Anda</p>
           </div>
           <div class="col-sm-5">
             <ol class="breadcrumb float-sm-end mb-0">
@@ -102,6 +100,126 @@
     <div class="app-content">
       <div class="container-fluid">
 
+        <!-- ===== DASHBOARD KADIV (tampil hanya untuk role Kadiv) ===== -->
+        <div data-for="kadiv" class="d-none">
+        <!-- 1. RINGKASAN -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="small-box text-bg-warning h-100 mb-0">
+              <div class="inner"><h3 id="cMenunggu">0</h3><p class="mb-1 fw-semibold">Menunggu approval</p><small>Sedang ditinjau Kadiv HRD (C-01)</small></div>
+              <i class="bi bi-hourglass-split sb-watermark"></i>
+              <span class="badge rounded-pill sb-badge">Diproses</span>
+              <a href="kadiv/D01.html#pengajuan-menunggu" class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover">Lihat detail <i class="bi bi-arrow-right-circle ms-1"></i></a>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="small-box text-bg-danger h-100 mb-0">
+              <div class="inner"><h3 id="cTindak">0</h3><p class="mb-1 fw-semibold">Perlu tindakan Anda</p><small>Revisi atau ditolak</small></div>
+              <i class="bi bi-exclamation-octagon sb-watermark"></i>
+              <span class="badge rounded-pill sb-badge">Perlu tindakan</span>
+              <a href="kadiv/D01.html#pengajuan-tindak" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">Lihat detail <i class="bi bi-arrow-right-circle ms-1"></i></a>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="small-box text-bg-success h-100 mb-0">
+              <div class="inner"><h3 id="cSetuju">0</h3><p class="mb-1 fw-semibold">Disetujui</p><small>Lanjut ke Staff HRD (B-01)</small></div>
+              <i class="bi bi-check2-circle sb-watermark"></i>
+              <span class="badge rounded-pill sb-badge">Aktif</span>
+              <a href="kadiv/D01.html#pengajuan-disetujui" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">Lihat detail <i class="bi bi-arrow-right-circle ms-1"></i></a>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="small-box text-bg-primary h-100 mb-0">
+              <div class="inner"><h3 id="cOrang">0</h3><p class="mb-1 fw-semibold">Orang disetujui</p><small>Total kebutuhan SDM yang disetujui</small></div>
+              <i class="bi bi-people sb-watermark"></i>
+              <span class="badge rounded-pill sb-badge">Total</span>
+              <a href="kadiv/D01.html#pengajuan" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">Semua pengajuan <i class="bi bi-arrow-right-circle ms-1"></i></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. PERLU TINDAKAN + ALUR -->
+        <div class="row g-3 mb-4">
+          <div class="col-lg-8">
+            <div class="card card-danger card-outline h-100 mb-0">
+              <div class="card-header">
+                <h3 class="card-title">Perlu tindakan Anda</h3>
+                <div class="card-tools"><a href="kadiv/D01.html#baru" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Buat pengajuan baru</a></div>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Pengajuan</th><th>Hasil</th><th>Catatan Kadiv HRD</th><th class="text-end">Tindakan</th></tr></thead>
+                    <tbody id="tindakBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card card-info card-outline h-100 mb-0">
+              <div class="card-header"><h3 class="card-title">Alur pengajuan</h3></div>
+              <div class="card-body">
+                <div class="agenda-item"><div class="agenda-date c-success"><b>1</b>D-01</div><div><div class="fw-semibold">Anda mengisi form</div><div class="text-secondary small">Staff HRD, Kadiv HRD &amp; Kepala Leap diberi tahu via WhatsApp</div></div></div>
+                <div class="agenda-item"><div class="agenda-date c-warning"><b>2</b>C-01</div><div><div class="fw-semibold">Approval budget &amp; posisi</div><div class="text-secondary small">Ditinjau Kadiv HRD setelah konsultasi</div></div></div>
+                <div class="agenda-item"><div class="agenda-date c-danger"><b>3</b>Hasil</div><div><div class="fw-semibold">Anda menerima hasil</div><div class="text-secondary small">Disetujui lanjut ke B-01. Revisi atau ditolak: perbaiki &amp; ajukan ulang, atau batalkan</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2b. SP DITOLAK KARYAWAN (D-06) -->
+        <div class="card card-warning card-outline mb-4">
+          <div class="card-header">
+            <h3 class="card-title">SP ditolak karyawan, perlu masukan Anda <span class="badge rounded-pill text-bg-danger ms-1" id="cSp">0</span></h3>
+            <div class="card-tools"><a href="kadiv/D06.html#perlu" class="small text-decoration-none">Lihat semua</a></div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Karyawan</th><th>SP</th><th>Tanggal ditolak</th><th class="text-end">Aksi</th></tr></thead>
+                <tbody id="spBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2c. RESIGN BAWAHAN (D-08) -->
+        <div class="card card-danger card-outline mb-4">
+          <div class="card-header">
+            <h3 class="card-title">Resign bawahan, perlu verifikasi Anda <span class="badge rounded-pill text-bg-danger ms-1" id="cResign">0</span></h3>
+            <div class="card-tools"><a href="kadiv/D08.html#perlu" class="small text-decoration-none">Lihat semua</a></div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Karyawan</th><th>Status kerja</th><th>Rencana last day</th><th class="text-end">Aksi</th></tr></thead>
+                <tbody id="resignBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. PENGAJUAN TERBARU -->
+        <div class="card card-primary card-outline mb-4">
+          <div class="card-header">
+            <h3 class="card-title">Pengajuan terbaru</h3>
+            <div class="card-tools"><a href="kadiv/D01.html#pengajuan" class="small text-decoration-none">Lihat semua</a></div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>ID Pengajuan</th><th>Tanggal</th><th>Posisi</th><th class="text-center">Jumlah SDM</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
+                <tbody id="recentBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        </div>
+
+        <!-- ===== DASHBOARD STAFF HRD (tampil hanya untuk role Staff HRD) ===== -->
+        <div data-for="staff">
         <!-- 1. PRIORITAS (angka = contoh, ganti dengan data asli) -->
         <div class="row g-3 mb-4">
           <div class="col-12 col-sm-6 col-xl-3">
@@ -117,7 +235,7 @@
               <div class="inner"><h3>5</h3><p class="mb-1 fw-semibold">Jatuh tempo dekat</p><small>Kontrak &amp; probation berakhir</small></div>
               <i class="bi bi-calendar-event sb-watermark"></i>
               <span class="badge rounded-pill sb-badge">&le; 7 hari</span>
-              <a href="staff-hrd/B04.html" class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover">Lihat detail <i class="bi bi-arrow-right-circle ms-1"></i></a>
+              <a href="staff-hrd/B04-B05.html" class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover">Lihat detail <i class="bi bi-arrow-right-circle ms-1"></i></a>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-xl-3">
@@ -263,6 +381,7 @@
             </div>
           </div>
         </div>
+        </div>
       </div>
     </div>
   </main>
@@ -279,6 +398,18 @@
 <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/js/adminlte.min.js"></script>
 <script src="assets/js/sidebar.js"></script>
 <script src="assets/js/notif.js"></script>
+<script>
+  // tampilkan dashboard sesuai role aktif (role ditentukan sidebar.js)
+  (function () {
+    var r = window.LEAP_ROLE || 'staff';
+    document.querySelectorAll('[data-for]').forEach(function (e) { e.classList.toggle('d-none', e.dataset.for !== r); });
+    document.getElementById('dashTitle').textContent = r === 'kadiv' ? 'Dashboard Kepala Divisi' : 'Dashboard Staff HRD';
+  })();
+</script>
 <script src="assets/js/main.js"></script>
+<!-- data bersama Kadiv: d1.js (D-01, KadivStore), d6.js (D-06, SpStore), d8.js (D-08, ResignStore). Tidak ada kadiv/index.js, kodenya ada di main.js -->
+<script src="assets/js/kadiv/d1.js"></script>
+<script src="assets/js/kadiv/d6.js"></script>
+<script src="assets/js/kadiv/d8.js"></script>
 </body>
 </html>

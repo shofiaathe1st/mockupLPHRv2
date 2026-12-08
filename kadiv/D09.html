@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>SP untuk Kadiv HRD - Leap Surabaya</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/styles/overlayscrollbars.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="layout-fixed sidebar-expand-lg sidebar-mini bg-body-tertiary" data-role="kadiv">
+<div class="app-wrapper">
+
+  <!-- ================= HEADER (tombol role & sub-profil diisi sidebar.js) ================= -->
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Buka/tutup sidebar"><i class="bi bi-list"></i></a>
+        </li>
+      </ul>
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item dropdown" id="notifMenu"></li>
+
+        <li class="nav-item dropdown me-3">
+          <a class="btn role-btn dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false"><i class="bi bi-building"></i> Kadiv</a>
+          <ul class="dropdown-menu dropdown-menu-end"></ul>
+        </li>
+
+        <li class="nav-item dropdown user-menu">
+          <a class="nav-link user-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+            <span class="user-avatar">JE</span>
+            <span class="user-name d-none d-md-inline">Jennie</span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end profile-card">
+            <div class="profile-top">
+              <span class="profile-avatar">JE</span>
+              <div class="profile-name">Jennie</div>
+              <div class="profile-sub">Kepala Divisi &middot; Finance</div>
+              <div class="profile-sub">Anggota sejak Okt 2026</div>
+            </div>
+            <div class="profile-actions">
+              <a class="btn btn-outline-secondary" href="#">Profil Saya</a>
+              <a class="btn btn-outline-danger" href="#">Keluar</a>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="app-sidebar sidebar-leap shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="../index.html" class="brand-link">
+        <img src="../assets/img/logo.png" alt="Logo Leap" class="brand-image" onerror="this.style.display='none'">
+        <span class="brand-text">Leap Surabaya</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2" aria-label="Menu utama">
+        <ul class="nav sidebar-menu flex-column" role="menu" id="sidebarMenu"></ul>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="app-main">
+
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-sm-7">
+            <h3 class="mb-0">SP untuk Kadiv HRD</h3>
+            <p class="text-secondary small mb-0">Kasus khusus: pengajuan atas permintaan Kepala Leap. Keputusan ada di Kepala Leap, penerbitan oleh Staff HRD.</p>
+          </div>
+          <div class="col-sm-5">
+            <ol class="breadcrumb float-sm-end mb-0">
+              <li class="breadcrumb-item"><a href="../index.html">Home</a></li>
+              <li class="breadcrumb-item active" aria-current="page">SP untuk Kadiv HRD</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid b01-page">
+
+        <ul class="nav nav-tabs leap-tabs mb-4" id="d09Tabs">
+          <li class="nav-item"><a class="nav-link active" href="#proses" data-tabkey="proses"><i class="bi bi-hourglass-split me-1"></i>Dalam proses <span class="badge rounded-pill text-bg-secondary ms-1 d-none" id="tabProsesBadge">0</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="#riwayat" data-tabkey="riwayat"><i class="bi bi-clock-history me-1"></i>Riwayat</a></li>
+          <li class="nav-item"><a class="nav-link" href="#baru" data-tabkey="baru"><i class="bi bi-plus-circle me-1"></i>Buat Pengajuan</a></li>
+        </ul>
+
+        <!-- ===== PANE: DAFTAR ===== -->
+        <div data-pane="daftar">
+          <div class="alert alert-info d-flex gap-2">
+            <i class="bi bi-info-circle fs-5"></i>
+            <div>Halaman ini hanya dipakai jika Kepala Leap meminta Anda mengajukan SP untuk Kadiv HRD. Pengajuan hanya terlihat oleh Anda, Kepala Leap, dan Staff HRD. Untuk SP karyawan biasa, persetujuan ada di Kadiv HRD.</div>
+          </div>
+
+          <div class="row g-4 mb-4" id="boxes"></div>
+
+          <div class="card card-primary card-outline">
+            <div class="card-header">
+              <h3 class="card-title" id="listTitle">Daftar pengajuan</h3>
+              <div class="card-tools"><span class="small text-secondary" id="countInfo"></span></div>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr><th>ID</th><th>Diajukan</th><th>Target</th><th>Pelanggaran</th><th>Status</th><th class="text-end">Aksi</th></tr>
+                  </thead>
+                  <tbody id="tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent small text-secondary">Hanya pengajuan Anda yang tampil. Keputusan setuju atau tidak, nomor surat, kategori, dan masa berlaku adalah wewenang Kepala Leap dan Staff HRD.</div>
+          </div>
+        </div>
+
+        <!-- ===== PANE: DETAIL ===== -->
+        <div data-pane="detail" class="d-none"><div id="detailRoot"></div></div>
+
+        <!-- ===== PANE: FORM ===== -->
+        <div data-pane="form" class="d-none"><div id="formRoot"></div></div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 <a href="#" class="text-decoration-none">Leap Surabaya</a>. Hak cipta dilindungi.
+  </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/js/adminlte.min.js"></script>
+<script src="../assets/js/sidebar.js"></script>
+<script src="../assets/js/notif.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/kadiv/d1.js"></script>
+<script src="../assets/js/kadiv/d9.js"></script>
+</body>
+</html>

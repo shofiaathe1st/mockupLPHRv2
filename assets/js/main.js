@@ -372,3 +372,107 @@ document.addEventListener('DOMContentLoaded', function () {
   renderAll();
   setInterval(tick, 1000);
 })();
+
+// =========================================================
+//  DASHBOARD KADIV (hanya jalan di halaman yang punya #tindakBody, yaitu index.html role Kadiv)
+//  Data pengajuan dari window.KadivStore (assets/js/kadiv/d1.js)
+// =========================================================
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  const K = window.KadivStore;
+  if (!K || !document.getElementById('tindakBody')) return;
+  const { $, esc, fd } = K.util;
+  const badge = s => `<span class="badge rounded-pill text-bg-${K.STATUS[s].c}">${s}</span>`;
+
+  const c = K.counts();
+  $('#cMenunggu').textContent = c.menunggu;
+  $('#cTindak').textContent = c.tindak;
+  $('#cSetuju').textContent = c.disetujui;
+  $('#cOrang').textContent = c.orang;
+
+  const tindak = K.list().filter(x => K.TINDAK.includes(x.status));
+  $('#tindakBody').innerHTML = tindak.length ? tindak.map(x => `
+    <tr>
+      <td><div class="fw-semibold">${esc(x.posisi)}</div><div class="small text-secondary">${x.id} &middot; ${fd(x.tgl)}</div></td>
+      <td>${badge(x.status)}</td>
+      <td class="small" style="max-width:320px">${x.ap ? esc(x.ap.catatan) : '-'}</td>
+      <td class="text-end text-nowrap"><a href="kadiv/D01.html#detail-${x.id}" class="btn btn-sm btn-outline-primary">Tinjau</a>
+        <a href="kadiv/D01.html#ubah-${x.id}" class="btn btn-sm btn-primary">Revisi &amp; ajukan ulang</a></td>
+    </tr>`).join('') : '<tr><td colspan="4" class="text-center text-secondary py-4">Tidak ada pengajuan yang perlu tindakan.</td></tr>';
+
+  $('#recentBody').innerHTML = K.list().slice(0, 5).map(x => `
+    <tr>
+      <td class="fw-semibold">${x.id}</td><td>${fd(x.tgl)}</td><td>${esc(x.posisi)}</td><td class="text-center">${x.jumlah}</td>
+      <td>${badge(x.status)}</td>
+      <td class="text-end"><a href="kadiv/D01.html#detail-${x.id}" class="btn btn-sm btn-outline-primary">Lihat detail</a></td>
+    </tr>`).join('') || '<tr><td colspan="6" class="text-center text-secondary py-4">Belum ada pengajuan.</td></tr>';
+
+  K.syncBadge();
+});
+
+// =========================================================
+//  DASHBOARD KADIV: SP ditolak karyawan (D-06, peran Kadiv Lain = memberi masukan)
+//  Hanya jalan di halaman yang punya #spBody. Data dari window.SpStore (assets/js/kadiv/d6.js)
+// =========================================================
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  const S = window.SpStore, K = window.KadivStore;
+  if (!S || !K || !document.getElementById('spBody')) return;
+  const { esc, fd } = K.util;
+
+  const rows = S.list().filter(x => S.group(x) === 'perlu');
+  document.getElementById('cSp').textContent = rows.length;
+  document.getElementById('spBody').innerHTML = rows.length ? rows.map(x => `
+    <tr>
+      <td><div class="fw-semibold">${esc(x.emp)}</div><div class="small text-secondary">${esc(x.jabatan)}</div></td>
+      <td>${esc(x.kat)}<div class="small text-secondary">${esc(x.no)}</div></td>
+      <td class="text-nowrap">${fd(x.resp.at)}</td>
+      <td class="text-end"><a href="kadiv/D06.html#detail-${x.id}" class="btn btn-sm btn-primary">Beri masukan</a></td>
+    </tr>`).join('') : '<tr><td colspan="4" class="text-center text-secondary py-4">Tidak ada SP yang menunggu masukan Anda.</td></tr>';
+
+  S.syncBadge();
+});
+
+// =========================================================
+//  DASHBOARD KADIV: Resign bawahan (D-08, peran Kadiv Lain = verifikasi tahap 1)
+//  Hanya jalan di halaman yang punya #resignBody. Data dari window.ResignStore (assets/js/kadiv/d8.js)
+// =========================================================
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  const S = window.ResignStore, K = window.KadivStore;
+  if (!S || !K || !document.getElementById('resignBody')) return;
+  const { esc, fd } = K.util;
+
+  const rows = S.list().filter(x => S.group(x) === 'perlu');
+  document.getElementById('cResign').textContent = rows.length;
+  document.getElementById('resignBody').innerHTML = rows.length ? rows.map(x => `
+    <tr>
+      <td><div class="fw-semibold">${esc(x.emp)}</div><div class="small text-secondary">${esc(x.jabatan)}</div></td>
+      <td><span class="badge rounded-pill text-bg-${S.TC[x.tipe]}">${esc(x.tipe)}</span></td>
+      <td class="text-nowrap">${fd(x.rencana)}</td>
+      <td class="text-end"><a href="kadiv/D08.html#detail-${x.id}" class="btn btn-sm btn-primary">Periksa</a></td>
+    </tr>`).join('') : '<tr><td colspan="4" class="text-center text-secondary py-4">Tidak ada resign yang menunggu verifikasi Anda.</td></tr>';
+
+  S.syncBadge();
+});
+
+// =========================================================
+//  DASHBOARD KADIV: SP untuk Kadiv HRD (D-09, peran Kadiv Lain = pengaju)
+//  Hanya jalan di halaman yang punya #spkBody. Data dari window.SpkStore (assets/js/kadiv/d9.js)
+// =========================================================
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  const P = window.SpkStore, K = window.KadivStore;
+  if (!P || !K || !document.getElementById('spkBody')) return;
+  const { esc, fd } = K.util;
+
+  const rows = P.list().filter(x => P.group(x) === 'proses');
+  document.getElementById('cSpk').textContent = rows.length;
+  document.getElementById('spkBody').innerHTML = rows.length ? rows.map(x => `
+    <tr>
+      <td><div class="fw-semibold">${x.id}</div><div class="small text-secondary">untuk ${esc(P.TARGET.nama)}</div></td>
+      <td class="text-nowrap">${fd(x.at)}</td>
+      <td><span class="badge rounded-pill text-bg-${P.ST[x.st][1]}">${P.ST[x.st][0]}</span></td>
+      <td class="text-end"><a href="kadiv/D09.html#detail-${x.id}" class="btn btn-sm btn-outline-primary">Lihat detail</a></td>
+    </tr>`).join('') : '<tr><td colspan="4" class="text-center text-secondary py-4">Tidak ada pengajuan SP untuk Kadiv HRD yang sedang diproses.</td></tr>';
+});
