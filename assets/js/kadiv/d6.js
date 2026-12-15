@@ -1,27 +1,24 @@
-/* assets/js/kadiv/d6.js - DATA bersama (bagian atas) + logika halaman D-06 (bagian bawah). Dashboard juga memuat file ini.
-   D-06 Performance & Surat Peringatan > Diskusi internal jika SP ditolak karyawan. Role: KADIV LAIN (peran C + notifikasi I).
-   Mengikuti flowchart D-06 (+ C-08 dan A-09):
-     1. Karyawan menolak SP & menulis alasan di tab Warning Letter. Sistem kirim WA ke HR & Kadiv Lain, SP ditandai "ditolak"   [I]
-     2. Kadiv Lain diminta pendapat dalam diskusi internal                                                                        [C]
-     3. Kadiv HRD memberi masukan, Staff HRD mengunggah berita acara (B-10), Kepala Leap memutuskan                                [A]
-     4. SP dikonfirmasi berlaku / SP dibatalkan, Kadiv Lain diberi tahu                                                           [I]
-   Kadiv Lain TIDAK menerbitkan, membatalkan, atau merevisi SP. Hanya memberi masukan. Hanya SP karyawan divisinya sendiri yang tampil.
-   Semua data = CONTOH, disimpan di localStorage. Ganti SEED + save/load dengan API.
-   Field SP (nomor, kategori, perihal, masa berlaku) sama dengan B-10 supaya mudah disambungkan. */
+/* assets/js/kadiv/d6.js - D-06 Diskusi internal jika SP ditolak karyawan. Role: KADIV LAIN (peran C + notifikasi I).
+   DATA SP DIBACA DARI STORE B-10 (localStorage 'leap_b10_v1'), jadi sama persis dengan halaman Staff HRD.
+   Yang disimpan D06 sendiri hanya MASUKAN Kadiv Lain ('leap_d06_masukan_v1'). D06 tidak mengubah data SP.
+   Jika B-10 belum pernah dibuka/disimpan, dipakai FALLBACK = salinan PERSIS dua baris seed b10.js yang ditolak karyawan (PSP-0004, PSP-0010).
+   Tidak ada data SP baru di sini. Prototipe: pemilih divisi (akun demo Jennie = Finance tidak punya SP ditolak di B-10).
+   Alur (D-06 + C-08 + B-10): karyawan menolak SP -> WA ke Kadiv & HR [I] -> Kadiv Lain dimintai pendapat [C] ->
+     Kadiv HRD memberi masukan, Staff HRD unggah berita acara (B-10) -> Kepala Leap memutuskan [A] -> SP berlaku / dibatalkan [I].
+   Kadiv Lain TIDAK menerbitkan, membatalkan, atau merevisi SP. Hanya SP karyawan divisinya sendiri yang tampil.
+   Mengganti status SP (unggah berita acara, keputusan Kepala Leap) dilakukan di B-10, bukan di sini. */
 (function () {
   'use strict';
   const K = window.KadivStore;
   if (!K) return;
-  const { esc, fd, ft, nowISO } = K.util;
+  const { fd, nowISO } = K.util;
   const ME = K.ME;
 
-  // Pilihan rekomendasi Kadiv Lain
   const REK = {
     tetap: { t: 'Mendukung SP tetap berlaku', c: 'primary' },
     batal: { t: 'Mendukung SP dibatalkan', c: 'warning' },
     netral: { t: 'Netral / tidak ada masukan khusus', c: 'secondary' }
   };
-  // st: diskusi = ditolak, diskusi internal berjalan | kepala = berita acara sudah ada, menunggu Kepala Leap | berlaku | batal
   const ST = {
     diskusi: ['Diskusi internal berjalan', 'warning'],
     kepala: ['Menunggu keputusan Kepala Leap', 'info'],
@@ -29,77 +26,88 @@
     batal: ['SP dibatalkan', 'secondary']
   };
 
-  const WA = 'Sistem mengirim notifikasi WhatsApp ke Staff HRD, Kadiv HRD, dan Kadiv terkait. SP ditandai ditolak';
+  // Salinan EMP dari b10.js: [nama, divisi, status kerja]. Ubah keduanya bersamaan.
+  const EMP = {
+    E01: ['Andi Prasetyo', 'Business Development', 'Full Time'], E02: ['Siti Aminah', 'Finance', 'Full Time'],
+    E03: ['Budi Santoso', 'Business Development', 'Full Time'], E04: ['Dewi Lestari', 'Finance', 'Part Time'],
+    E05: ['Rizky Pratama', 'Business Development', 'Full Time'], E06: ['Karina', 'Human Resource Department', 'Full Time'],
+    E07: ['Winter', 'Pendidikan', 'Full Time'], E08: ['Giselle', 'General Affair', 'Full Time'],
+    E09: ['Ningning', 'Pendidikan', 'Full Time'], E10: ['Jungwon', 'Pendidikan', 'Magang'],
+    E11: ['James Kurniawan', 'General Affair', 'Full Time'], E12: ['Pharita Putri', 'General Affair', 'Full Time'],
+    E13: ['Yeji Hartono', 'Pendidikan', 'Freelance']
+  };
 
-  // ---------------- SEED (CONTOH) ----------------
-  const SEED = () => [
-    { id: 'PSP-0104', emp: 'Dewi Lestari', jabatan: 'Staf Kasir', divisi: ME.divisi, kat: 'SP1', no: 'SP1/021/HRD/XI/2026',
-      perihal: 'Surat Peringatan Pertama (SP1)', terbit: '2026-11-24', mulai: '2026-11-24', akhir: '2027-05-24', pengaju: ME.nama,
-      alasan: 'Laporan kas harian terlambat disetor 4 kali dalam 2 minggu terakhir meski sudah ditegur lisan.',
-      drive: 'https://drive.google.com/drive/folders/bukti-psp-0104',
-      resp: { at: '2026-12-03T10:15', alasan: 'Laporan sudah saya kirim lewat email pada hari yang sama, tetapi tidak dianggap sebagai bukti setor. Mohon dicek ulang.' },
-      st: 'diskusi', m: null, ba: null, kep: null,
-      hist: [['2026-12-03T10:15', 'Karyawan menolak SP dan menulis alasan di tab Warning Letter'], ['2026-12-03T10:15', WA]] },
-    { id: 'PSP-0098', emp: 'Siti Aminah', jabatan: 'Staf Pajak', divisi: ME.divisi, kat: 'SP1', no: 'SP1/019/HRD/XI/2026',
-      perihal: 'Surat Peringatan Pertama (SP1)', terbit: '2026-11-17', mulai: '2026-11-17', akhir: '2027-05-17', pengaju: ME.nama,
-      alasan: 'Pelaporan e-Faktur terlambat dari tenggat internal sebanyak 3 kali pada Oktober.',
-      drive: 'https://drive.google.com/drive/folders/bukti-psp-0098',
-      resp: { at: '2026-11-25T09:00', alasan: 'Keterlambatan terjadi karena sistem e-Faktur sedang gangguan, bukan kelalaian saya.' },
-      st: 'kepala',
-      m: { rek: 'batal', alasan: 'Gangguan e-Faktur memang terjadi pada tanggal tersebut. Saya mendukung SP dibatalkan dan diganti teguran lisan.', at: '2026-11-27T10:00' },
-      ba: { nama: 'BA_diskusi_PSP-0098.pdf', ringkas: 'Kadiv HRD memberi masukan bahwa gangguan sistem perlu dibuktikan lewat tiket IT. Menunggu keputusan Kepala Leap.', at: '2026-11-30T15:00' }, kep: null,
-      hist: [['2026-11-25T09:00', 'Karyawan menolak SP dan menulis alasan di tab Warning Letter'], ['2026-11-25T09:00', WA], ['2026-11-27T10:00', 'Anda mengirim masukan: Mendukung SP dibatalkan'], ['2026-11-30T15:00', 'Staff HRD mengunggah berita acara diskusi internal (BA_diskusi_PSP-0098.pdf)']] },
-    { id: 'PSP-0089', emp: 'Andi Prasetyo', jabatan: 'Staf Akuntansi', divisi: ME.divisi, kat: 'SP2', no: 'SP2/016/HRD/X/2026',
-      perihal: 'Surat Peringatan Kedua (SP2)', terbit: '2026-10-20', mulai: '2026-10-20', akhir: '2027-04-20', pengaju: ME.nama,
-      alasan: 'Mengubah data jurnal tanpa persetujuan atasan setelah SP1 pada Juli.',
-      drive: 'https://drive.google.com/drive/folders/bukti-psp-0089',
-      resp: { at: '2026-10-22T09:30', alasan: 'Perubahan dilakukan untuk koreksi salah input dan sudah saya laporkan lisan.' },
-      st: 'berlaku',
-      m: { rek: 'tetap', alasan: 'Perubahan jurnal tanpa persetujuan melanggar SOP, dan ini pelanggaran berulang setelah SP1.', at: '2026-10-24T11:00' },
-      ba: { nama: 'BA_diskusi_PSP-0089.pdf', ringkas: 'Diskusi internal menyimpulkan prosedur persetujuan tidak diikuti.', at: '2026-10-28T14:00' }, kep: { hasil: 'berlaku', at: '2026-10-30T10:00' },
-      hist: [['2026-10-22T09:30', 'Karyawan menolak SP dan menulis alasan di tab Warning Letter'], ['2026-10-22T09:30', WA], ['2026-10-24T11:00', 'Anda mengirim masukan: Mendukung SP tetap berlaku'], ['2026-10-28T14:00', 'Staff HRD mengunggah berita acara diskusi internal (BA_diskusi_PSP-0089.pdf)'], ['2026-10-30T10:00', 'Kepala Leap memutuskan SP berlaku. Karyawan dan Anda diberi tahu']] },
-    { id: 'PSP-0072', emp: 'Siti Aminah', jabatan: 'Staf Pajak', divisi: ME.divisi, kat: 'SP1', no: 'SP1/012/HRD/IX/2026',
-      perihal: 'Surat Peringatan Pertama (SP1)', terbit: '2026-09-08', mulai: '2026-09-08', akhir: '2027-03-08', pengaju: ME.nama,
-      alasan: 'Selisih kas kecil tidak dilaporkan dalam 2 hari kerja.',
-      drive: 'https://drive.google.com/drive/folders/bukti-psp-0072',
-      resp: { at: '2026-09-10T08:45', alasan: 'Selisih sudah saya catat di buku bantu dan dilaporkan ke rekan kasir pada hari yang sama.' },
-      st: 'batal',
-      m: { rek: 'netral', alasan: 'Saya tidak melihat langsung kejadiannya, jadi menyerahkan penilaian ke HR.', at: '2026-09-12T10:00' },
-      ba: { nama: 'BA_diskusi_PSP-0072.pdf', ringkas: 'Catatan buku bantu membuktikan selisih sudah dicatat. SP dinilai tidak tepat.', at: '2026-09-16T14:00' }, kep: { hasil: 'batal', at: '2026-09-18T10:00' },
-      hist: [['2026-09-10T08:45', 'Karyawan menolak SP dan menulis alasan di tab Warning Letter'], ['2026-09-10T08:45', WA], ['2026-09-12T10:00', 'Anda mengirim masukan: Netral'], ['2026-09-16T14:00', 'Staff HRD mengunggah berita acara diskusi internal (BA_diskusi_PSP-0072.pdf)'], ['2026-09-18T10:00', 'Kepala Leap membatalkan SP. Karyawan dan Anda diberi tahu']] },
-    // Divisi lain: TIDAK boleh tampil untuk Kadiv Finance
-    { id: 'PSP-0101', emp: 'Winter', jabatan: 'Pengajar', divisi: 'Pendidikan', kat: 'SP2', no: 'SP2/020/HRD/XI/2026',
-      perihal: 'Surat Peringatan Kedua (SP2)', terbit: '2026-11-24', mulai: '2026-11-24', akhir: '2027-05-24', pengaju: 'Momo',
-      alasan: 'Membagikan materi ujian sebelum jadwal.', drive: 'https://drive.google.com/drive/folders/bukti-psp-0101',
-      resp: { at: '2026-11-26T10:30', alasan: 'Materi sudah menjadi bahan latihan terbuka.' }, st: 'diskusi', m: null, ba: null, kep: null,
-      hist: [['2026-11-26T10:30', 'Karyawan menolak SP']] }
-  ];
+  // ---------------- FALLBACK (salinan persis seed b10.js: PSP-0004 dan PSP-0010) ----------------
+  const DRV = n => `https://drive.google.com/drive/folders/bukti-psp-${n}`;
+  const mk = (r, t) => {
+    const h = [[r.at, `${r.kadiv} (Kadiv) mengajukan warning letter dengan bukti link Drive`], [r.at, 'Sistem mengirim WA ke Staff HRD dan Kadiv HRD'],
+      [t.kh, 'Kadiv HRD meninjau bukti dan diskusi internal: penerbitan disetujui'], [t.doc, `Staff HRD menginput nomor ${r.no} dan memilih kategori ${r.kat}`],
+      [t.masa, `Kadiv HRD menetapkan masa berlaku ${fd(r.mulai)} s.d. ${fd(r.akhir)}. Surat tampil di tab Warning Letter karyawan`],
+      [t.resp, `Karyawan menolak surat: ${r.resp.alasan}`]];
+    if (t.ba) h.push([t.ba, `Berita acara diskusi internal diunggah (${r.ba.nama})`]);
+    if (t.kep) h.push([t.kep, r.kep === 'ya' ? 'Kepala Leap memutuskan surat berlaku. Karyawan dan Kadiv diberi tahu' : 'Kepala Leap membatalkan surat. Karyawan dan Kadiv diberi tahu']);
+    return h;
+  };
+  const FALLBACK = () => [
+    [{ id: 'PSP-0004', emp: 'E07', jenis: 'SP', kadiv: 'Momo', alasan: 'Membagikan materi ujian ke peserta sebelum jadwal yang ditentukan.', drive: DRV('0004'), at: '2026-11-20T09:00', st: 'diskusi',
+      no: 'SP2/013/HRD/XI/2026', kat: 'SP2', perihal: 'Surat Peringatan Kedua (SP2)', terbit: '2026-11-24', mulai: '2026-11-24', akhir: '2027-05-24',
+      resp: { hasil: 'ditolak', at: '2026-11-26T10:30', alasan: 'Materi tersebut sudah menjadi bahan latihan terbuka dan tidak ada aturan tertulis yang dilanggar.' }, ba: null, kep: '' },
+      { kh: '2026-11-22T10:00', doc: '2026-11-23T11:00', masa: '2026-11-24T09:00', resp: '2026-11-26T10:30' }],
+    [{ id: 'PSP-0010', emp: 'E12', jenis: 'SP', kadiv: 'Irene', alasan: 'Menolak penugasan lembur yang sudah disepakati.', drive: DRV('0010'), at: '2026-09-28T09:00', st: 'batal',
+      no: 'SP1/011/HRD/X/2026', kat: 'SP1', perihal: 'Surat Peringatan Pertama (SP1)', terbit: '2026-10-05', mulai: '2026-10-05', akhir: '2027-04-05',
+      resp: { hasil: 'ditolak', at: '2026-10-06T09:00', alasan: 'Penugasan lembur belum disetujui tertulis oleh saya.' },
+      ba: { nama: 'BA_diskusi_PSP-0010.pdf', ringkas: 'Penugasan lembur ternyata belum ada persetujuan tertulis. Kadiv HRD menyarankan SP dibatalkan.', at: '2026-10-09T15:00', by: 'Coba Akun' }, kep: 'tidak' },
+      { kh: '2026-10-02T10:00', doc: '2026-10-04T09:00', masa: '2026-10-05T09:00', resp: '2026-10-06T09:00', ba: '2026-10-09T15:00', kep: '2026-10-12T10:00' }]
+  ].map(([r, t]) => Object.assign(r, { hist: mk(r, t) }));
 
-  // ---------------- STATE ----------------
-  const KEY = 'leap_kadiv_d06_v1';
-  let items = null;
-  try { items = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* abaikan */ }
-  if (!Array.isArray(items)) items = SEED();
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) { /* abaikan */ } };
-  const mine = () => items.filter(x => x.divisi === ME.divisi);   // hanya divisi sendiri
+  const readReq = () => {
+    try { const s = JSON.parse(localStorage.getItem('leap_b10_v1')); if (s && Array.isArray(s.req)) return s.req; } catch (e) { /* abaikan */ }
+    return FALLBACK();
+  };
 
-  // Kelompok dari sudut pandang Kadiv Lain: perlu masukan | proses (masukan terkirim) | final
+  // ---------------- MASUKAN KADIV LAIN (satu-satunya data milik D06) ----------------
+  const MK = 'leap_d06_masukan_v1';
+  const SEED_M = {   // contoh masukan Kadiv Lain untuk SP yang sudah final (PSP-0004 sengaja kosong = perlu masukan)
+    'PSP-0010': { rek: 'batal', alasan: 'Penugasan lembur memang belum ada persetujuan tertulis. Saya mendukung SP dibatalkan.', at: '2026-10-08T10:00' }
+  };
+  const readM = () => { try { const m = JSON.parse(localStorage.getItem(MK)); if (m && typeof m === 'object') return m; } catch (e) { /* abaikan */ } return SEED_M; };
+  const writeM = m => { try { localStorage.setItem(MK, JSON.stringify(m)); } catch (e) { /* abaikan */ } };
+
+  // ---------------- TURUNAN ----------------
+  const view = r => {
+    const e = EMP[r.emp] || ['(tidak dikenal)', '', ''], m = readM()[r.id] || null, hist = r.hist.slice();
+    if (m) hist.push([m.at, `Anda mengirim masukan: ${REK[m.rek].t}`]);
+    hist.sort((a, b) => a[0].localeCompare(b[0]));
+    const fin = r.st === 'berlaku' || r.st === 'batal';
+    return Object.assign({}, r, { emp: e[0], divisi: e[1], jabatan: e[2], pengaju: r.kadiv, m, hist, kepAt: fin ? r.hist[r.hist.length - 1][0] : '' });
+  };
+  // SP yang ditolak karyawan (dari store B-10), dibatasi ke satu divisi
+  const DIV_ALL = ['Business Development', 'Finance', 'General Affair', 'Pendidikan'];
+  const DK = 'leap_d06_div_v1';
+  const rejected = () => readReq().filter(r => r.jenis === 'SP' && r.resp && r.resp.hasil === 'ditolak' && ST[r.st]).map(view);
+  // Prototipe: divisi yang dilihat. Default = divisi akun (Finance) kalau punya data, kalau tidak divisi pertama yang punya SP ditolak.
+  const divisi = () => {
+    let d = null; try { d = localStorage.getItem(DK); } catch (e) { /* abaikan */ }
+    if (d && DIV_ALL.includes(d)) return d;
+    const has = rejected().map(x => x.divisi);
+    return has.includes(ME.divisi) ? ME.divisi : (has[0] || ME.divisi);
+  };
+  const mine = () => rejected().filter(x => x.divisi === divisi());
   const group = x => (x.st === 'berlaku' || x.st === 'batal' ? 'final' : x.m ? 'proses' : 'perlu');
 
   const Store = {
-    REK, ST, group,
+    REK, ST, group, DIV_ALL, divisi,
+    setDivisi(d) { try { localStorage.setItem(DK, d); } catch (e) { /* abaikan */ } },
     list: () => mine().sort((a, b) => b.resp.at.localeCompare(a.resp.at)),
     get: id => mine().find(x => x.id === id),
-    save,
-    log(x, text) { x.hist.push([nowISO(), text]); },
+    setMasukan(id, m) { const all = readM(); all[id] = m; writeM(all); },
     counts() {
       const l = mine(), c = g => l.filter(x => group(x) === g).length;
       return { perlu: c('perlu'), proses: c('proses'), final: c('final'),
         berlaku: l.filter(x => x.st === 'berlaku').length, batal: l.filter(x => x.st === 'batal').length, total: l.length };
     },
-    // angka di menu sidebar = SP yang menunggu masukan Kadiv Lain
     syncBadge() { if (window.setNavBadge) window.setNavBadge('D06.html', Store.counts().perlu); },
-    reset() { items = SEED(); save(); }
+    reset() { try { localStorage.removeItem(MK); } catch (e) { /* abaikan */ } }
   };
   window.SpStore = Store;
 })();
@@ -111,13 +119,13 @@
   if (!K || !S) return;
   const { $, $$, esc, fd, ft, kv, toast, nowISO } = K.util;
   if (!$('#d06Tabs')) return;   // file ini juga dimuat dashboard (hanya butuh data)
-  const ME = K.ME;
   const badge = (t, c) => `<span class="badge rounded-pill text-bg-${c}">${esc(t)}</span>`;
   const stBadge = x => badge(S.ST[x.st][0], S.ST[x.st][1]);
   const kat = x => badge(x.kat, x.kat === 'SP1' ? 'warning' : x.kat === 'SP2' ? 'danger' : 'dark');
   const rekBadge = m => badge(S.REK[m.rek].t, S.REK[m.rek].c);
   const notify = (role, ic, c, t, d, h) => { if (window.pushNotif) window.pushNotif({ ic, c, t, d, h }, role); };
   const sisaHari = x => Math.round((Date.parse(x.akhir + 'T00:00:00Z') - Date.parse(nowISO().slice(0, 10) + 'T00:00:00Z')) / 864e5);
+  const group = S.group;
 
   // ---------------- 1. DAFTAR ----------------
   const F = { tab: 'perlu' };
@@ -134,8 +142,7 @@
     $('#tabPerluBadge').textContent = c.perlu; $('#tabPerluBadge').classList.toggle('d-none', !c.perlu);
     $$('#d06Tabs .nav-link').forEach(a => a.classList.toggle('active', a.dataset.tabkey === F.tab));
     const rows = all.filter(x => (F.tab === 'riwayat' ? group(x) === 'final' : group(x) === F.tab));
-    const title = { perlu: 'SP ditolak, menunggu masukan Anda', proses: 'Masukan terkirim, menunggu keputusan', riwayat: 'Riwayat SP yang sudah diputuskan' }[F.tab];
-    $('#listTitle').textContent = title;
+    $('#listTitle').textContent = { perlu: 'SP ditolak, menunggu masukan Anda', proses: 'Masukan terkirim, menunggu keputusan', riwayat: 'Riwayat SP yang sudah diputuskan' }[F.tab];
     $('#countInfo').textContent = `${rows.length} SP`;
     $('#tbody').innerHTML = rows.length ? rows.map(x => `<tr>
       <td><div class="fw-semibold">${esc(x.no)}</div><div class="small text-secondary">${x.id}</div></td>
@@ -147,7 +154,6 @@
     </tr>`).join('') : `<tr><td colspan="6" class="text-center text-secondary py-4">${{ perlu: 'Tidak ada SP yang menunggu masukan Anda.', proses: 'Belum ada masukan yang menunggu keputusan.', riwayat: 'Belum ada SP yang selesai diputuskan.' }[F.tab]}</td></tr>`;
     S.syncBadge();
   }
-  const group = S.group;
 
   // ---------------- 2. DETAIL ----------------
   const BANNER = {
@@ -168,25 +174,15 @@
       <button type="button" class="btn btn-primary mt-3" data-send><i class="bi bi-send me-1"></i>${m ? 'Perbarui masukan' : 'Kirim masukan'}</button></div></div>`;
   }
   function panelHasil(x) {
-    if (x.st === 'berlaku' || x.st === 'batal') {
-      const ya = x.st === 'berlaku';
-      return `<div class="alert alert-${ya ? 'dark' : 'secondary'} d-flex gap-2 align-items-start"><i class="bi bi-${ya ? 'shield-exclamation' : 'slash-circle'} fs-5"></i>
-        <div><b>${ya ? 'SP dikonfirmasi berlaku' : 'SP dibatalkan'}</b> oleh Kepala Leap · ${ft(x.kep.at)}.<div class="small">${ya ? `Masa berlaku ${fd(x.mulai)} s.d. ${fd(x.akhir)} tetap jalan.` : 'SP tidak lagi berlaku. Karyawan sudah diberi tahu.'} Halaman ini hanya bisa dibaca.</div></div></div>`;
-    }
-    return '';
+    if (x.st !== 'berlaku' && x.st !== 'batal') return '';
+    const ya = x.st === 'berlaku';
+    return `<div class="alert alert-${ya ? 'dark' : 'secondary'} d-flex gap-2 align-items-start"><i class="bi bi-${ya ? 'shield-exclamation' : 'slash-circle'} fs-5"></i>
+      <div><b>${ya ? 'SP dikonfirmasi berlaku' : 'SP dibatalkan'}</b> oleh Kepala Leap · ${ft(x.kepAt)}.<div class="small">${ya ? `Masa berlaku ${fd(x.mulai)} s.d. ${fd(x.akhir)} tetap jalan.` : 'SP tidak lagi berlaku. Karyawan sudah diberi tahu.'} Halaman ini hanya bisa dibaca.</div></div></div>`;
   }
   function renderDetail(id) {
     const x = S.get(id), root = $('#detailRoot');
     if (!x) { root.innerHTML = '<div class="alert alert-warning">SP tidak ditemukan. <a href="#perlu">Kembali ke daftar</a></div>'; return; }
-    const g = group(x), bn = BANNER[g];
-    const sisa = sisaHari(x);
-    const demo = x.st === 'diskusi' ? `<div class="card card-secondary card-outline mt-4"><div class="card-header"><h3 class="card-title">Simulasi (hanya untuk demo)</h3></div><div class="card-body">
-        <div class="small text-secondary mb-2">Di sistem asli Staff HRD mengunggah berita acara di B-10. Tombol ini hanya mencoba tampilan tahap berikutnya.</div>
-        <button type="button" class="btn btn-sm btn-outline-primary" data-sim="ba">Staff HRD unggah berita acara</button></div></div>`
-      : x.st === 'kepala' ? `<div class="card card-secondary card-outline mt-4"><div class="card-header"><h3 class="card-title">Simulasi keputusan Kepala Leap (hanya untuk demo)</h3></div><div class="card-body">
-        <div class="small text-secondary mb-2">Di sistem asli keputusan dibuat Kepala Leap. Kadiv Lain tidak punya tombol ini.</div>
-        <button type="button" class="btn btn-sm btn-dark me-1" data-sim="berlaku">SP berlaku</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-sim="batal">SP dibatalkan</button></div></div>` : '';
+    const g = group(x), bn = BANNER[g], sisa = sisaHari(x);
     const ba = x.ba ? `<div class="card card-info card-outline mb-0"><div class="card-header"><h3 class="card-title">Berita acara diskusi internal</h3></div><div class="card-body">
         <div class="small"><i class="bi bi-paperclip me-1"></i><b>${esc(x.ba.nama)}</b> · diunggah Staff HRD, ${ft(x.ba.at)}</div><div class="small mt-2" style="white-space:pre-wrap">${esc(x.ba.ringkas)}</div></div></div>` : '';
     root.innerHTML = `
@@ -199,7 +195,7 @@
           <div class="card card-primary card-outline mb-0"><div class="card-header"><h3 class="card-title">Surat peringatan</h3></div><div class="card-body">
             ${kv([['Nomor surat', esc(x.no)], ['Tingkat', kat(x)], ['Perihal', esc(x.perihal)], ['Tanggal terbit', fd(x.terbit)],
               ['Masa berlaku', `${fd(x.mulai)} s.d. ${fd(x.akhir)}<div class="small text-secondary">${sisa >= 0 ? `sisa ${sisa} hari` : `berakhir ${-sisa} hari lalu`}</div>`],
-              ['Karyawan', `${esc(x.emp)}<div class="small text-secondary">${esc(x.jabatan)} · ${esc(x.divisi)}</div>`], ['Diajukan oleh', `${esc(x.pengaju)} (Kadiv)`]])}</div></div>
+              ['Karyawan', `${esc(x.emp)}<div class="small text-secondary">${esc(x.divisi)} · ${esc(x.jabatan)}</div>`], ['Diajukan oleh', `${esc(x.pengaju)} (Kadiv)`]])}</div></div>
           <div class="card card-info card-outline mb-0"><div class="card-header"><h3 class="card-title">Riwayat</h3></div><div class="card-body"><ul class="tl">${x.hist.slice().reverse().map(([t, s]) => `<li><div class="small text-secondary">${ft(t)}</div>${esc(s)}</li>`).join('')}</ul></div></div>
         </div>
         <div class="col-lg-8 d-flex flex-column gap-4">
@@ -210,7 +206,8 @@
           ${ba}
           ${panelMasukan(x)}
         </div>
-      </div>${demo}`;
+      </div>
+      <div class="small text-secondary mt-3"><i class="bi bi-info-circle me-1"></i>Status SP, berita acara, dan keputusan Kepala Leap diproses di B-10 (Staff HRD). Halaman ini hanya menampilkan dan menerima masukan Anda.</div>`;
   }
 
   function send() {
@@ -219,27 +216,10 @@
     if (!rek) return toast('Pilih rekomendasi dulu', 'danger');
     if (alasan.length < 10) { $('#inAlasan').classList.add('is-invalid'); return toast('Tulis pertimbangan minimal 10 karakter', 'danger'); }
     const baru = !x.m;
-    x.m = { rek: rek.value, alasan, at: nowISO() };
-    S.log(x, `Anda ${baru ? 'mengirim' : 'memperbarui'} masukan: ${S.REK[rek.value].t}`);
-    S.save(); S.syncBadge();
+    S.setMasukan(id, { rek: rek.value, alasan, at: nowISO() });
+    S.syncBadge();
     notify('staff-hrd', 'chat-square-text', 'info', 'Masukan Kadiv masuk', `${x.no} · ${x.emp} · ${S.REK[rek.value].t}`, `staff-hrd/B10.html#detail-${x.id}`);
     renderDetail(id); toast(baru ? 'Masukan terkirim' : 'Masukan diperbarui', 'success');
-  }
-
-  function simulate(s) {
-    const id = location.hash.slice(1).replace('detail-', ''), x = S.get(id); if (!x) return;
-    if (s === 'ba') {
-      x.ba = { nama: `BA_diskusi_${x.id}.pdf`, ringkas: 'Kadiv HRD memberi masukan dalam diskusi internal. Menunggu keputusan Kepala Leap.', at: nowISO() };
-      x.st = 'kepala'; S.log(x, `Staff HRD mengunggah berita acara diskusi internal (${x.ba.nama})`);
-      toast('Berita acara diunggah (simulasi)', 'secondary');
-    } else {
-      x.st = s; x.kep = { hasil: s, at: nowISO() };
-      S.log(x, s === 'berlaku' ? 'Kepala Leap memutuskan SP berlaku. Karyawan dan Anda diberi tahu' : 'Kepala Leap membatalkan SP. Karyawan dan Anda diberi tahu');
-      notify('kadiv', s === 'berlaku' ? 'shield-exclamation' : 'x-circle', s === 'berlaku' ? 'success' : 'secondary',
-        s === 'berlaku' ? 'Keputusan final: SP berlaku' : 'Keputusan final: SP dibatalkan', `${x.emp} · ${x.kat} (${x.no})`, `kadiv/D06.html#detail-${x.id}`);
-      toast(s === 'berlaku' ? 'SP dikonfirmasi berlaku' : 'SP dibatalkan', 'success');
-    }
-    S.save(); S.syncBadge(); renderDetail(id);
   }
 
   // ---------------- ROUTER (hash) ----------------
@@ -253,13 +233,16 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    $('#boxes').insertAdjacentHTML('beforebegin', '<div class="d-flex flex-wrap align-items-center gap-2 mb-3 small text-secondary"><i class="bi bi-wrench-adjustable"></i>Prototipe: lihat sebagai Kadiv divisi <select id="demoDiv" class="form-select form-select-sm w-auto"></select><span>(di sistem asli otomatis mengikuti akun yang login)</span></div>');
+    const sel = $('#demoDiv');
+    sel.innerHTML = S.DIV_ALL.map(d => `<option>${esc(d)}</option>`).join('');
+    sel.value = S.divisi();
+    sel.addEventListener('change', () => { S.setDivisi(sel.value); location.hash = '#perlu'; route(); });
     const root = $('#detailRoot');
-    root.addEventListener('click', e => {
-      if (e.target.closest('[data-send]')) return send();
-      const s = e.target.closest('[data-sim]'); if (s) simulate(s.dataset.sim);
-    });
+    root.addEventListener('click', e => { if (e.target.closest('[data-send]')) send(); });
     root.addEventListener('input', e => e.target.classList.remove('is-invalid'));
     window.addEventListener('hashchange', route);
+    window.addEventListener('storage', e => { if (['leap_b10_v1', 'leap_d06_masukan_v1', 'leap_d06_div_v1'].includes(e.key)) route(); });
     route();
   });
 })();

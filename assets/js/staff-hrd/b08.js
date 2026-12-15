@@ -86,7 +86,7 @@
       A('E01', '07:58', '17:02', O(.0002, .0001)), A('E02', '07:59', '17:05', O(.0003, -.0002)), A('E03', '08:02', '', O(-.0001, .0003)),
       A('E04', '08:00', '17:00', HOME, '114.125.8.21'), A('E05', '08:12', '', BDG, '36.72.5.30'), A('E06', '07:45', '17:30', O(.0001, .0001)),
       A('E07', '07:05', '', O(.0004, .0002)), A('E08', '08:00', '17:00', O(.0001, .0002)), A('E09', '08:03', '', O(.0002, .0002)),
-      A('E10', '09:00', '16:30', O(-.0002, .0002)), A('E11', '08:30', '17:00', O(.0001, -.0001)), A('E12', '07:58', '17:01', O(.0002, .0003))
+      { id: 'E10' }, A('E11', '08:30', '17:00', O(.0001, -.0001)), A('E12', '07:58', '17:01', O(.0002, .0003))
     ]
   };
 
@@ -102,6 +102,7 @@
       { id: 'L1', nama: 'Kantor LEAP Rungkut', lat: OFF[0], lng: OFF[1], radius: 100, aktif: true },
       { id: 'L2', nama: 'Kampus LEAP Sidoarjo', lat: -7.4478, lng: 112.7183, radius: 150, aktif: true }
     ],
+    tabungan: { asOf: '2026-11-30', sisa: 64, utang: 20 },
     assign: { G1: 'L1', G2: 'L1', G3: 'L1', G4: 'L1', G5: 'L1' },
     kalender: [
       { tgl: '2026-12-11', nama: 'Cuti Bersama BOS', jenis: 'Libur Khusus / Cuti Bersama Internal', grup: 'Semua', ganti: true },
@@ -115,13 +116,14 @@
   const SEED_KET = {
     'KET-0001': { emp: 'E02', tgl: '2026-12-04', jenis: 'Terlambat', ket: 'Ban motor bocor di Jl. Ahmad Yani, harus ditambal dulu.', lampiran: 'foto_ban_bocor.jpg', in: '08:21', out: '', ip: IPP + '9', dev: 'Xiaomi Redmi Note 12', p: O(.0003, -.0002), at: '2026-12-04T08:30', status: 'menunggu', decision: null, hist: [['2026-12-04T08:30', 'Karyawan mengirim keterangan di LP']] },
     'KET-0002': { emp: 'E07', tgl: '2026-12-04', jenis: 'Terlambat', ket: 'Jalan Rungkut banjir, harus memutar lewat tol.', lampiran: '', in: '07:41', out: '', ip: '36.85.201.7', dev: 'Vivo Y22', p: O(.0004, .0002), at: '2026-12-04T08:02', status: 'menunggu', decision: null, hist: [['2026-12-04T08:02', 'Karyawan mengirim keterangan di LP']] },
-    'KET-0003': { emp: 'E03', tgl: '2026-12-03', jenis: 'Lupa check-out', ket: 'Rapat dengan klien sampai 17:30, lupa clock-out.', lampiran: '', in: '08:02', out: '', ip: IPP + '10', dev: 'iPhone 13', p: O(-.0001, .0003), at: '2026-12-04T08:10', status: 'menunggu', decision: null, hist: [['2026-12-04T08:10', 'Karyawan mengirim keterangan di LP']] },
-    'KET-0004': { emp: 'E05', tgl: '2026-12-03', jenis: 'Lupa check-out', ket: 'WFA, laptop mati saat jam pulang dan baru sadar keesokan harinya.', lampiran: '', in: '08:12', out: '', ip: '36.72.5.30', dev: 'iPhone 12', p: BDG, at: '2026-12-04T08:40', status: 'menunggu', decision: null, hist: [['2026-12-04T08:40', 'Karyawan mengirim keterangan di LP']] },
+    'KET-0003': { emp: 'E03', tgl: '2026-12-03', jenis: 'Lupa clock-out', ket: 'Rapat dengan klien sampai 17:30, lupa clock-out.', lampiran: '', in: '08:02', out: '', ip: IPP + '10', dev: 'iPhone 13', p: O(-.0001, .0003), at: '2026-12-04T08:10', status: 'menunggu', decision: null, hist: [['2026-12-04T08:10', 'Karyawan mengirim keterangan di LP']] },
+    'KET-0004': { emp: 'E05', tgl: '2026-12-03', jenis: 'Lupa clock-out', ket: 'WFA, laptop mati saat jam pulang dan baru sadar keesokan harinya.', lampiran: '', in: '08:12', out: '', ip: '36.72.5.30', dev: 'iPhone 12', p: BDG, at: '2026-12-04T08:40', status: 'menunggu', decision: null, hist: [['2026-12-04T08:40', 'Karyawan mengirim keterangan di LP']] },
     'KET-0005': { emp: 'E11', tgl: '2026-12-03', jenis: 'Terlambat', ket: 'Mengantar anak ke rumah sakit, surat keterangan RS terlampir.', lampiran: 'surat_rs.pdf', in: '08:30', out: '17:00', ip: IPP + '12', dev: 'Xiaomi Poco X5', p: O(.0001, -.0001), at: '2026-12-03T09:00', status: 'disetujui', decision: { at: '2026-12-03T10:05', by: ME, alasan: 'Surat keterangan RS valid.' }, hist: [['2026-12-03T09:00', 'Karyawan mengirim keterangan di LP'], ['2026-12-03T10:05', `Keterangan disetujui oleh ${ME}. Status menjadi tidak terlambat, jam asli tidak diubah`]] },
+    'KET-0007': { emp: 'E10', tgl: '2026-12-03', jenis: 'Lupa clock-in', ket: 'Sudah di kantor sejak pagi mengikuti briefing, lupa clock-in. Bisa dikonfirmasi ke PIC magang.', lampiran: '', in: '', out: '', ip: '', dev: '', p: null, at: '2026-12-04T08:20', status: 'menunggu', decision: null, hist: [['2026-12-04T08:20', 'Karyawan mengirim keterangan di LP']] },
     'KET-0006': { emp: 'E12', tgl: '2026-11-27', jenis: 'Terlambat', ket: 'Kendaraan mogok.', lampiran: '', in: '08:50', out: '17:00', ip: '112.215.3.3', dev: 'Oppo Reno 8', p: [-7.4300, 112.7200], at: '2026-11-20T09:10', status: 'ditolak', decision: { at: '2026-11-20T11:00', by: ME, alasan: 'Koordinat clock-in sekitar 12 km dari kantor dan IP berbeda, alasan tidak sesuai bukti.' }, hist: [['2026-11-20T09:10', 'Karyawan mengirim keterangan di LP'], ['2026-11-20T11:00', `Keterangan ditolak oleh ${ME}. Status tetap terlambat`]] }
   };
   const SEED_LOG = [
-    { tgl: '2026-12-04', emp: 'E12', jam: '07:55', jarak: 260, durasi: 'sejak check-in' },
+    { tgl: '2026-12-04', emp: 'E12', jam: '07:55', jarak: 260, durasi: 'sejak clock-in' },
     { tgl: '2026-12-04', emp: 'E12', jam: '09:10', jarak: 245, durasi: '75 menit' },
     { tgl: '2026-12-03', emp: 'E09', jam: '13:20', jarak: 180, durasi: '25 menit' },
     { tgl: '2026-12-02', emp: 'E10', jam: '11:05', jarak: 410, durasi: '40 menit' }
@@ -130,7 +132,7 @@
   // ---------------- STATE (localStorage, opsional) ----------------
   // live = versi aktif (hasil ACC). work = salinan yang sedang diedit Staff HRD.
   // pkg.status: '' (aktif / draft diturunkan dari perbedaan work vs live) | 'menunggu' | 'revisi'
-  const KEY = 'leap_b08_state_v2';
+  const KEY = 'leap_b08_state_v4';
   let S = null;
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* abaikan */ }
   if (!S || !S.live) S = {
@@ -163,12 +165,15 @@
     const l = S.live.lokasi.find(x => x.id === S.live.assign[e.g]);
     return l ? { nama: l.nama, p: [l.lat, l.lng], radius: l.radius } : null;
   }
-  function placeOf(id, tgl, p) {
+  // jam = jam rekaman (HH:MM). Geofence tidak dinilai bila rekaman di luar jam kerja (+/- window) atau pada hari libur.
+  function placeOf(id, tgl, p, jam) {
     const loc = lokasiOf(id, tgl);
-    if (!p) return { loc, jarak: null, luar: false };
-    if (!loc) return { loc: null, jarak: null, luar: false };
+    if (!p) return { loc, jarak: null, luar: false, off: false };
+    if (!loc) return { loc: null, jarak: null, luar: false, off: false };
+    const g = gOf(S.live, EMP[id].g);
+    const off = !!jam && (libur(g, tgl) || mm(jam) < mm(g.mulai) - g.window || mm(jam) > mm(g.selesai) + g.window);
     const jarak = haversine(p[0], p[1], loc.p[0], loc.p[1]);
-    return { loc, jarak, luar: jarak > loc.radius };
+    return { loc, jarak, luar: !off && jarak > loc.radius, off };
   }
   const ketList = () => Object.keys(S.ket).map(id => ({ id, ...S.ket[id] }));
   const ketOf = (emp, tgl) => ketList().filter(k => k.emp === emp && k.tgl === tgl);
@@ -176,31 +181,34 @@
 
   // Satu baris monitoring
   function rowOf(a, tgl) {
-    const e = EMP[a.id], g = gOf(S.live, e.g), place = placeOf(a.id, tgl, a.p), ks = ketOf(a.id, tgl);
+    const e = EMP[a.id], g = gOf(S.live, e.g), place = placeOf(a.id, tgl, a.p, a.in), ks = ketOf(a.id, tgl);
     const past = tgl < TODAY, ok = k => k.status === 'disetujui';
     const late = !!a.in && !g.flex && mm(a.in) > mm(g.mulai) + g.window;
     const lateOk = late && ks.some(k => ok(k) && k.jenis === 'Terlambat');
-    const outOk = ks.some(k => ok(k) && k.jenis === 'Lupa check-out');
+    const inOk = !a.in && !a.izin && ks.some(k => ok(k) && k.jenis === 'Lupa clock-in');
+    const outOk = ks.some(k => ok(k) && k.jenis === 'Lupa clock-out');
     const noOut = !!a.in && !a.out && !a.izin && !outOk && (past || mm(NOW) > mm(g.selesai));
     let st;
     if (a.izin) st = 'Izin';
+    else if (!a.in && inOk) st = 'Hadir (dikoreksi)';
     else if (!a.in) st = past || mm(NOW) > mm(g.mulai) + g.window ? (past ? 'Tidak hadir' : 'Belum absen') : 'Belum waktunya';
     else if (lateOk) st = 'Tidak terlambat';
     else if (late) st = 'Terlambat';
     else st = 'Hadir';
     const devPakai = a.dev || devOf(a.id);
-    return { a, e, g, place, ks, st, late, noOut, hadir: !!a.in, devPakai, devOk: !!a.in && devPakai === devOf(a.id), luar: place.luar, id: a.id };
+    return { a, e, g, place, ks, st, late, noOut, hadir: !!a.in || inOk, devPakai, devOk: !!a.in && devPakai === devOf(a.id), luar: place.luar, id: a.id };
   }
-  const ST_COLOR = { Hadir: 'success', 'Tidak terlambat': 'success', Terlambat: 'warning', Izin: 'info', 'Tidak hadir': 'danger', 'Belum absen': 'secondary', 'Belum waktunya': 'secondary' };
-  const STATUS_LIST = ['Hadir', 'Tidak terlambat', 'Terlambat', 'Izin', 'Tidak hadir', 'Belum absen'];
+  const ST_COLOR = { Hadir: 'success', 'Tidak terlambat': 'success', 'Hadir (dikoreksi)': 'success', Terlambat: 'warning', Izin: 'info', 'Tidak hadir': 'danger', 'Belum absen': 'secondary', 'Belum waktunya': 'secondary' };
+  const STATUS_LIST = ['Hadir', 'Hadir (dikoreksi)', 'Tidak terlambat', 'Terlambat', 'Izin', 'Tidak hadir', 'Belum absen'];
 
   // Penanda otomatis pada keterangan
   function flags(k) {
+    if (!k.in) return [['Tidak ada rekaman clock-in', 'secondary']];
     const f = [], e = EMP[k.emp], d = S.dev[k.emp];
     if (GEO.includes(e.m) && !k.ip.startsWith(IPP)) f.push(['IP berbeda', 'warning']);
     if (d.model && k.dev !== d.model) f.push(['Perangkat tidak terdaftar', 'danger']);
     if (!d.model) f.push(['Perangkat belum terdaftar', 'warning']);
-    const pl = placeOf(k.emp, k.tgl, k.p);
+    const pl = placeOf(k.emp, k.tgl, k.p, k.in);
     if (pl.luar) f.push(['Di luar radius', 'danger']);
     return f.length ? f : [['Tidak ada kejanggalan', 'success']];
   }
@@ -219,7 +227,7 @@
   const BOXES = [
     ['', 'Hadir', 'check2-circle', 'primary', r => r.hadir, 'hadir'],
     ['terlambat', 'Terlambat', 'alarm', 'warning', r => r.st === 'Terlambat', 'terlambat'],
-    ['noout', 'Belum check-out', 'box-arrow-right', 'danger', r => r.noOut, 'noout'],
+    ['noout', 'Belum clock-out', 'box-arrow-right', 'danger', r => r.noOut, 'noout'],
     ['luar', 'Di luar radius', 'geo-alt', 'info', r => r.luar, 'luar']
   ];
   function renderMonitoring() {
@@ -232,15 +240,13 @@
     $('#monBoxes').innerHTML = BOXES.map(([, t, i, c, fn, key]) => `<div class="col-6 col-xl"><a href="#" class="info-box mb-0 text-reset text-decoration-none ${boxKey === key ? 'active-filter' : ''}" data-box="${key}">
         <span class="info-box-icon text-bg-${c} shadow-sm"><i class="bi bi-${i}"></i></span>
         <div class="info-box-content"><span class="info-box-text">${t}</span><span class="info-box-number">${all.filter(fn).length}</span></div></a></div>`).join('')
-      + `<div class="col-6 col-xl"><a href="#verifikasi" class="info-box mb-0 text-reset text-decoration-none">
-        <span class="info-box-icon text-bg-primary shadow-sm"><i class="bi bi-patch-check"></i></span>
-        <div class="info-box-content"><span class="info-box-text">Perlu verifikasi</span><span class="info-box-number">${pending().length}</span></div></a></div>`;
+    ;
     $('#monTitle').textContent = `Kehadiran ${dayName(F.date)}, ${fd(F.date)}${F.date === TODAY ? ' (hari ini)' : ''}`;
     $('#monCount').textContent = `${rows.length} dari ${all.length} karyawan`;
     $('#monBody').innerHTML = rows.length ? rows.map(r => {
       const a = r.a, pl = r.place, ks = r.ks[0];
       const lok = !a.p ? '<span class="text-secondary">-</span>' : pl.loc
-        ? `<span class="badge rounded-pill text-bg-${pl.luar ? 'danger' : 'success'}">${pl.luar ? 'Di luar radius' : 'Dalam radius'}</span><div class="small text-secondary text-nowrap">${fm(pl.jarak)} dari ${esc(pl.loc.nama)}</div><div class="small">${mapA(a.p, 'Lihat peta')}</div>`
+        ? `${pl.off ? '<span class="badge rounded-pill text-bg-secondary">Geofence nonaktif</span>' : `<span class="badge rounded-pill text-bg-${pl.luar ? 'danger' : 'success'}">${pl.luar ? 'Di luar radius' : 'Dalam radius'}</span>`}<div class="small text-secondary text-nowrap">${fm(pl.jarak)} dari ${esc(pl.loc.nama)}</div><div class="small">${mapA(a.p, 'Lihat peta')}</div>`
         : `<span class="badge rounded-pill text-bg-secondary">Tanpa geofence</span><div class="small">${mapA(a.p, 'Lihat peta')}</div>`;
       const dev = !a.in ? '<span class="text-secondary">-</span>' : r.devOk ? `<span class="small">${esc(r.devPakai)}</span><div><span class="badge text-bg-success">Terdaftar</span></div>` : `<span class="small">${esc(r.devPakai)}</span><div><span class="badge text-bg-danger">Tidak cocok</span></div>`;
       const aksi = ks ? `<a href="#detail-${ks.id}" class="btn btn-sm btn-outline-primary text-nowrap">${ks.status === 'menunggu' ? 'Verifikasi' : 'Lihat keterangan'}</a>` : '<span class="text-secondary">-</span>';
@@ -249,8 +255,8 @@
         <td><span class="badge rounded-pill text-bg-secondary text-nowrap">${r.e.m}</span></td>
         <td class="text-nowrap">${r.g.mulai} - ${r.g.selesai}<div class="small text-secondary">${esc(r.g.tipe)}</div></td>
         <td class="text-nowrap fw-semibold">${a.in || '<span class="text-secondary fw-normal">-</span>'}</td>
-        <td class="text-nowrap fw-semibold">${a.out || '<span class="text-secondary fw-normal">-</span>'}${r.noOut ? '<div><span class="badge text-bg-danger">Belum check-out</span></div>' : ''}</td>
-        <td><span class="badge rounded-pill text-bg-${ST_COLOR[r.st]}">${a.izin ? a.izin : r.st}</span>${r.st === 'Tidak terlambat' ? '<div class="small text-secondary">Dikoreksi, jam asli tetap</div>' : ''}</td>
+        <td class="text-nowrap fw-semibold">${a.out || '<span class="text-secondary fw-normal">-</span>'}${r.noOut ? '<div><span class="badge text-bg-danger">Belum clock-out</span></div>' : ''}</td>
+        <td><span class="badge rounded-pill text-bg-${ST_COLOR[r.st]}">${a.izin ? a.izin : r.st}</span>${r.st === 'Tidak terlambat' ? '<div class="small text-secondary">Dikoreksi, jam asli tetap</div>' : r.st === 'Hadir (dikoreksi)' ? '<div class="small text-secondary">Dikoreksi, clock-in tetap kosong</div>' : ''}</td>
         <td>${lok}</td><td>${dev}</td><td class="text-end">${aksi}</td></tr>`;
     }).join('') : `<tr><td colspan="9" class="text-center text-secondary py-4">${(ATT[F.date] || []).length ? 'Tidak ada data yang cocok dengan filter.' : 'Belum ada data contoh untuk tanggal ini (tersedia 3 dan 4 Des 2026).'}</td></tr>`;
   }
@@ -268,9 +274,9 @@
     $('#ketCount').textContent = `${rows.length} keterangan`;
     $('#ketBody').innerHTML = rows.length ? rows.map(k => {
       const e = EMP[k.emp], g = gOf(S.live, e.g);
-      const jv = k.jenis === 'Terlambat' ? `Masuk ${g.mulai} → asli <b>${k.in}</b><div class="small text-secondary">terlambat ${Math.max(0, mm(k.in) - mm(g.mulai))} menit</div>` : `Pulang ${g.selesai} → asli <b>kosong</b><div class="small text-secondary">masuk ${k.in}</div>`;
+      const jv = k.jenis === 'Lupa clock-in' ? `Masuk ${g.mulai} → asli <b>kosong</b><div class="small text-secondary">tidak ada rekaman clock-in</div>` : k.jenis === 'Terlambat' ? `Masuk ${g.mulai} → asli <b>${k.in}</b><div class="small text-secondary">terlambat ${Math.max(0, mm(k.in) - mm(g.mulai))} menit</div>` : `Pulang ${g.selesai} → asli <b>kosong</b><div class="small text-secondary">masuk ${k.in}</div>`;
       return `<tr><td><div class="fw-semibold">${esc(e.n)}</div><div class="small text-secondary">${esc(e.d)} · ${e.m}</div></td>
-        <td class="text-nowrap">${fd(k.tgl)}</td><td><span class="badge rounded-pill text-bg-${k.jenis === 'Terlambat' ? 'warning' : 'info'}">${k.jenis}</span></td>
+        <td class="text-nowrap">${fd(k.tgl)}</td><td><span class="badge rounded-pill text-bg-${k.jenis === 'Terlambat' ? 'warning' : k.jenis === 'Lupa clock-in' ? 'danger' : 'info'}">${k.jenis}</span></td>
         <td class="text-nowrap">${jv}</td><td style="min-width:200px">${flagBadges(k)}</td>
         <td><span class="badge rounded-pill text-bg-${KC[k.status]}">${KT[k.status]}</span></td>
         <td class="text-end"><a href="#detail-${k.id}" class="btn btn-sm ${k.status === 'menunggu' ? 'btn-primary' : 'btn-outline-primary'}">${k.status === 'menunggu' ? 'Verifikasi' : 'Detail'}</a></td></tr>`;
@@ -283,24 +289,33 @@
     const k = S.ket[id], root = $('#detailRoot');
     if (!k) { root.innerHTML = '<div class="alert alert-warning">Keterangan tidak ditemukan. <a href="#verifikasi">Kembali ke daftar</a></div>'; return; }
     k.id = id;
-    const e = EMP[k.emp], g = gOf(S.live, e.g), pl = placeOf(k.emp, k.tgl, k.p), d = S.dev[k.emp], fl = flags(k);
+    const e = EMP[k.emp], g = gOf(S.live, e.g), pl = placeOf(k.emp, k.tgl, k.p, k.in), d = S.dev[k.emp], fl = flags(k);
     const riwayat = ketList().filter(x => x.emp === k.emp && x.id !== id);
     const terlambat30 = riwayat.filter(x => x.jenis === 'Terlambat' && x.tgl <= TODAY && x.tgl >= '2026-11-05').length + (k.jenis === 'Terlambat' ? 1 : 0);
     const hist = k.hist.slice().sort((a, b) => b[0].localeCompare(a[0]));
     const ipOk = !GEO.includes(e.m) || k.ip.startsWith(IPP);
-    const bukti = kv([
-      ['Jam asli', k.jenis === 'Terlambat' ? `<b>${k.in}</b> (jadwal ${g.mulai}, toleransi ${g.window} menit, selisih ${Math.max(0, mm(k.in) - mm(g.mulai))} menit)` : `Masuk ${k.in}, <b>belum check-out</b> (jadwal pulang ${g.selesai})`],
-      ['IP', `${esc(k.ip)} ${ipOk ? '<span class="badge text-bg-success">Sesuai</span>' : '<span class="badge text-bg-warning">Berbeda dari IP kantor</span>'}`],
-      ['Perangkat', `${esc(k.dev)} ${d.model ? (k.dev === d.model ? '<span class="badge text-bg-success">Terdaftar</span>' : `<span class="badge text-bg-danger">Tidak cocok</span><div class="small text-secondary">Terkunci: ${esc(d.model)}</div>`) : '<span class="badge text-bg-warning">Belum terdaftar</span>'}`],
-      ['Koordinat', `${k.p[0]}, ${k.p[1]} (${mapA(k.p, 'Buka peta')})`],
-      ['Jarak', pl.loc ? `${fm(pl.jarak)} dari ${esc(pl.loc.nama)} (radius ${pl.loc.radius} m) ${pl.luar ? '<span class="badge text-bg-danger">Di luar radius</span>' : '<span class="badge text-bg-success">Dalam radius</span>'}` : `Mode ${e.m}: tidak dikunci radius, GPS hanya direkam`]
-    ]);
+    const ic = { ok: ['check-circle-fill', 'success'], warn: ['exclamation-triangle-fill', 'warning'], bad: ['x-circle-fill', 'danger'], na: ['dash-circle', 'secondary'] };
+    const cek = !k.in ? [] : [
+      ['IP', esc(k.ip), !GEO.includes(e.m) ? 'na' : ipOk ? 'ok' : 'warn',
+        !GEO.includes(e.m) ? `Mode ${e.m}: IP tidak dinilai.` : ipOk ? 'Sama dengan jaringan kantor.' : 'Bukan jaringan kantor. Tanyakan apakah karyawan memang bukan di kantor saat clock-in.'],
+      ['Perangkat', esc(k.dev), !d.model ? 'warn' : k.dev === d.model ? 'ok' : 'bad',
+        !d.model ? 'Belum ada perangkat terdaftar untuk akun ini.' : k.dev === d.model ? 'Sama dengan perangkat yang terkunci di akun.' : `Beda dengan perangkat terkunci (${esc(d.model)}). Jika karyawan memang ganti HP, reset di tab <a href="#perangkat">Perangkat &amp; Anomali</a>; jika tidak, curigai absen titipan.`],
+      ['Koordinat', `${k.p[0]}, ${k.p[1]} (${mapA(k.p, 'buka peta')})`, !pl.loc || pl.off ? 'na' : pl.luar ? 'bad' : 'ok',
+        !pl.loc ? `Mode ${e.m}: tidak dikunci radius, GPS hanya direkam.` : pl.off ? 'Clock-in di luar jam kerja atau pada hari libur: geofence nonaktif, GPS hanya direkam.' : `${fm(pl.jarak)} dari ${esc(pl.loc.nama)} (radius ${pl.loc.radius} m). ${pl.luar ? 'Di luar radius kantor.' : 'Di dalam radius.'}`]
+    ];
+    const nBad = cek.filter(c => c[2] === 'bad' || c[2] === 'warn').length;
+    const rekom = nBad ? `<div class="alert alert-warning small py-2 mb-3"><b>${nBad} pemeriksaan perlu perhatian.</b> Bandingkan dengan keterangan karyawan. Kalau alasannya tidak menjelaskan kejanggalan, minta klarifikasi atau tolak, lalu catat dasarnya di alasan keputusan.</div>`
+      : '<div class="alert alert-success small py-2 mb-3"><b>Semua pemeriksaan sesuai.</b> Putuskan berdasarkan masuk akal tidaknya keterangan dan lampirannya.</div>';
+    let bukti = `<ol class="small text-secondary ps-3 mb-3"><li>Baca keterangan dan lampiran karyawan.</li><li>Periksa tiga bukti rekaman sistem di bawah ini. Sistem merekamnya otomatis saat clock-in, Staff HRD hanya menilai.</li><li>Putuskan di kartu <b>Keputusan Staff HRD</b>: setujui atau tolak, dengan alasan.</li></ol>`
+      + kv([['Jam asli', k.jenis === 'Lupa clock-in' ? `Jadwal masuk ${g.mulai}, <b>tidak ada rekaman clock-in</b>` : k.jenis === 'Terlambat' ? `<b>${k.in}</b> (jadwal ${g.mulai}, toleransi ${g.window} menit, selisih ${Math.max(0, mm(k.in) - mm(g.mulai))} menit)` : `Masuk ${k.in}, <b>belum clock-out</b> (jadwal pulang ${g.selesai})`]])
+      + `<div class="table-responsive mt-2"><table class="table table-sm align-middle mb-3"><thead><tr><th style="width:2rem"></th><th>Pemeriksaan</th><th>Hasil rekaman</th><th>Artinya</th></tr></thead><tbody>${cek.map(([n, v, st, t]) => `<tr><td><i class="bi bi-${ic[st][0]} text-${ic[st][1]}"></i></td><td class="fw-semibold">${n}</td><td>${v}</td><td class="small">${t}</td></tr>`).join('')}</tbody></table></div>` + rekom;
+    if (!k.in) bukti = bukti.slice(0, bukti.indexOf('<div class="table-responsive')) + '<div class="alert alert-secondary small py-2 mb-3"><b>Tidak ada IP, perangkat, atau koordinat</b> karena karyawan tidak clock-in. Konfirmasi dulu ke PIC atau atasan langsung (mis. lewat WhatsApp), lalu putuskan dan catat hasil konfirmasinya di alasan.</div>';
     let keputusan;
     if (k.status === 'menunggu') {
       keputusan = `<label class="form-label small fw-semibold" for="inAlasan">Alasan keputusan (wajib jika menolak)</label>
         <textarea id="inAlasan" class="form-control mb-3" rows="2" placeholder="Catat dasar keputusan, misalnya bukti yang diperiksa"></textarea>
         <div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-success" data-act="setuju"><i class="bi bi-check2 me-1"></i>Setujui</button><button type="button" class="btn btn-outline-danger" data-act="tolak"><i class="bi bi-x-lg me-1"></i>Tolak</button></div>
-        <div class="form-text">${k.jenis === 'Terlambat' ? 'Setujui: status menjadi "tidak terlambat". Jam asli tidak diubah.' : 'Setujui: baris tidak lagi dihitung "belum check-out". Jam check-out tetap kosong.'} Tolak: status tetap. Karyawan menerima notifikasi.</div>`;
+        <div class="form-text">${k.jenis === 'Terlambat' ? 'Setujui: status menjadi "tidak terlambat". Jam asli tidak diubah.' : k.jenis === 'Lupa clock-in' ? 'Setujui: status menjadi "hadir (dikoreksi)". Jam clock-in tetap kosong.' : 'Setujui: baris tidak lagi dihitung "belum clock-out". Jam clock-out tetap kosong.'} Tolak: status tetap. Karyawan menerima notifikasi.</div>`;
     } else {
       keputusan = `<div class="${k.status === 'disetujui' ? 'text-success' : 'text-danger'}"><i class="bi bi-${k.status === 'disetujui' ? 'check-circle-fill' : 'x-circle-fill'} me-1"></i>${KT[k.status]} oleh ${esc(k.decision.by)} · ${ft(k.decision.at)}</div>
         <div class="small mt-1">Alasan: ${esc(k.decision.alasan || '-')}</div>`;
@@ -308,7 +323,7 @@
     root.innerHTML = `
       <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
         <a href="#verifikasi" class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
-        <span class="fs-5 fw-semibold">${esc(e.n)}</span><span class="badge rounded-pill text-bg-${k.jenis === 'Terlambat' ? 'warning' : 'info'}">${k.jenis}</span><span class="badge rounded-pill text-bg-${KC[k.status]}">${KT[k.status]}</span><span class="small text-secondary">${id}</span>
+        <span class="fs-5 fw-semibold">${esc(e.n)}</span><span class="badge rounded-pill text-bg-${k.jenis === 'Terlambat' ? 'warning' : k.jenis === 'Lupa clock-in' ? 'danger' : 'info'}">${k.jenis}</span><span class="badge rounded-pill text-bg-${KC[k.status]}">${KT[k.status]}</span><span class="small text-secondary">${id}</span>
       </div>
       <div class="row g-4">
         <div class="col-lg-4 d-flex flex-column gap-4">
@@ -317,7 +332,7 @@
         </div>
         <div class="col-lg-8 d-flex flex-column gap-4">
           ${card('warning', 'Keterangan karyawan', `<p class="mb-2">${esc(k.ket)}</p><div class="small text-secondary">Lampiran: ${k.lampiran ? `<i class="bi bi-paperclip"></i> ${esc(k.lampiran)}` : 'tidak ada'}</div>`)}
-          ${card('secondary', 'Bukti sistem (rekaman otomatis)', `<div class="mb-3">${flagBadges(k)}</div>${bukti}`)}
+          ${card('secondary', 'Pemeriksaan bukti sistem', bukti)}
           ${riwayat.length ? card('info', 'Keterangan lain dari karyawan ini', `<ul class="list-unstyled mb-0 small">${riwayat.map(x => `<li class="py-1 border-bottom"><a href="#detail-${x.id}">${fd(x.tgl)} · ${x.jenis}</a> <span class="badge rounded-pill text-bg-${KC[x.status]}">${KT[x.status]}</span></li>`).join('')}</ul>`) : ''}
           ${card('success', 'Keputusan Staff HRD', keputusan)}
         </div>
@@ -327,7 +342,7 @@
     const k = S.ket[id], e = EMP[k.emp], alasan = ($('#inAlasan').value || '').trim();
     if (!ok && !alasan) { $('#inAlasan').classList.add('is-invalid'); return toast('Isi alasan penolakan dulu', 'danger'); }
     k.status = ok ? 'disetujui' : 'ditolak'; k.decision = { at: nowISO(), by: ME, alasan };
-    k.hist.push([nowISO(), ok ? `Keterangan disetujui oleh ${ME}. ${k.jenis === 'Terlambat' ? 'Status menjadi tidak terlambat, jam asli tidak diubah' : 'Tidak lagi dihitung belum check-out, jam asli tidak diubah'}` : `Keterangan ditolak oleh ${ME}: ${alasan}. Status tetap`]);
+    k.hist.push([nowISO(), ok ? `Keterangan disetujui oleh ${ME}. ${k.jenis === 'Terlambat' ? 'Status menjadi tidak terlambat, jam asli tidak diubah' : k.jenis === 'Lupa clock-in' ? 'Status menjadi hadir (dikoreksi), clock-in tetap kosong' : 'Tidak lagi dihitung belum clock-out, jam asli tidak diubah'}` : `Keterangan ditolak oleh ${ME}: ${alasan}. Status tetap`]);
     save(); notify(ok ? 'check2-circle' : 'x-circle', ok ? 'success' : 'danger', ok ? 'Keterangan absensi disetujui' : 'Keterangan absensi ditolak', `${e.n} · ${fd(k.tgl)} · ${k.jenis}`, `B08.html#detail-${id}`);
     toast(ok ? `Disetujui. Notifikasi dikirim ke ${e.n}` : `Ditolak. Notifikasi dikirim ke ${e.n}`, ok ? 'success' : 'secondary');
     updateBadges(); renderDetail(id);
@@ -351,7 +366,7 @@
     const h = p.hist.slice().sort((a, b) => b[0].localeCompare(a[0])).slice(0, 3).map(([w, x]) => `<li><div class="small text-secondary">${ft(w)}</div>${esc(x)}</li>`).join('');
     return `<div class="card card-info card-outline mb-4"><div class="card-header"><h3 class="card-title">Persetujuan pengaturan jam kerja &amp; lokasi</h3><div class="card-tools"><span class="badge text-bg-${c}">${t}</span></div></div>
       <div class="card-body"><div class="row g-4"><div class="col-lg-8">${body}</div><div class="col-lg-4"><div class="small fw-semibold mb-2">Riwayat pengajuan</div><ul class="tl mb-0">${h}</ul></div></div>
-      <div class="form-text mt-3">Pengajuan ini mencakup master jam kerja, lokasi &amp; geofence, dan kalender libur. Ketiganya disetujui sekaligus oleh ${KADIV}.</div></div></div>`;
+      <div class="form-text mt-3">Pengajuan ini mencakup master jam kerja, lokasi &amp; geofence, kalender libur, dan rekap tabungan jam kerja. Semuanya disetujui sekaligus oleh ${KADIV}.</div></div></div>`;
   }
   function pkgAct(a) {
     const p = S.pkg;
@@ -385,7 +400,16 @@
   const JL = ['Libur Nasional', 'Libur Khusus / Cuti Bersama Internal'];
   function renderMaster() {
     const m = S.work.master, cal = S.work.kalender.slice().sort((a, b) => a.tgl.localeCompare(b.tgl));
+    const tb = S.work.tabungan, tl = S.live.tabungan, tbBaru = tabSnapshot(), tbBeda = JSON.stringify(tb) !== JSON.stringify(tl);
     $('#masterRoot').innerHTML = pkgBar() + `
+      <div class="card card-success card-outline mb-4"><div class="card-header"><h3 class="card-title">Rekap tabungan jam kerja</h3><div class="card-tools">${tbBeda ? '<span class="badge text-bg-warning">Ikut diajukan</span>' : '<span class="badge text-bg-success">Sudah di-ACC</span>'}</div></div>
+        <div class="card-body"><div class="row g-3 align-items-center">
+          <div class="col-lg-8"><dl class="kv mb-0"><dt>Rekap di-ACC ${KADIV}</dt><dd>per ${fd(tl.asOf)} · tabungan <b>${jam(tl.sisa)}</b> · utang <b>${jam(tl.utang)}</b></dd>
+            <dt>Rekap terbaru</dt><dd>per ${fd(tbBaru.asOf)} · tabungan <b>${jam(tbBaru.sisa)}</b> · utang <b>${jam(tbBaru.utang)}</b></dd></dl></div>
+          <div class="col-lg-4 text-lg-end"><button type="button" class="btn btn-outline-primary btn-sm" data-act="addTab" ${dis()} ${tb.asOf === tbBaru.asOf && tb.sisa === tbBaru.sisa && tb.utang === tbBaru.utang ? 'disabled' : ''}><i class="bi bi-plus-lg me-1"></i>Sertakan rekap terbaru</button>
+            <div class="small mt-2"><a href="#rekap?p=tahun&d=${TODAY}">Lihat rincian per karyawan</a></div></div>
+        </div><div class="form-text mt-2">Tabungan dan utang direset 31 Des setiap tahun. Rekap ini ikut diajukan bersama master jam kerja dan kalender libur.</div></div></div>
+
       <div class="card card-warning card-outline mb-4"><div class="card-header"><h3 class="card-title">Master jam kerja per grup / shift</h3><div class="card-tools small text-secondary">${m.length} grup</div></div>
         <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
           <thead class="table-light"><tr><th>Grup / shift</th><th>Tipe kerja</th><th>Mulai</th><th>Selesai</th><th>Hari kerja</th><th>Window ± (menit)</th><th>Fleksibel</th><th>Karyawan</th><th class="text-end">Aksi</th></tr></thead>
@@ -406,7 +430,7 @@
           <div class="col-md-2"><label class="form-label small fw-semibold mb-1" for="ngSelesai">Selesai</label><input id="ngSelesai" type="time" class="form-control form-control-sm" value="17:00" ${dis()}></div>
           <div class="col-md-2"><button type="button" class="btn btn-outline-primary btn-sm w-100" data-act="addGrup" ${dis()}><i class="bi bi-plus-lg me-1"></i>Tambah grup</button></div>
         </div>
-        <div class="form-text mt-2">Window check-in dibuka ${S.work.master[0] ? S.work.master[0].window : 15} menit sebelum sampai sesudah jam mulai. Lewat dari itu dihitung terlambat, kecuali grup fleksibel (freelance dan magang, hanya menghitung kehadiran fisik). WFA dihitung mandiri oleh karyawan agar memenuhi 8 jam per hari.</div></div>
+        <div class="form-text mt-2">Window clock-in dibuka ${S.work.master[0] ? S.work.master[0].window : 15} menit sebelum sampai sesudah jam mulai. Lewat dari itu dihitung terlambat, kecuali grup fleksibel (freelance dan magang, hanya menghitung kehadiran fisik). WFA dihitung mandiri oleh karyawan agar memenuhi 8 jam per hari.</div></div>
       </div>
 
       <div class="card card-success card-outline mb-0"><div class="card-header"><h3 class="card-title">Kalender libur</h3><div class="card-tools small text-secondary">${cal.length} hari libur</div></div>
@@ -444,7 +468,6 @@
   // ---------------- 6. LOKASI & GEOFENCE ----------------
   function renderLokasi() {
     const L = S.work.lokasi, m = S.work.master;
-    const dl = ST.filter(s => s.tgl === TODAY);
     $('#lokasiRoot').innerHTML = pkgBar() + `
       <div class="card card-primary card-outline mb-4"><div class="card-header"><h3 class="card-title">Lokasi kantor / penugasan resmi (geofence)</h3><div class="card-tools small text-secondary">${L.length} lokasi</div></div>
         <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
@@ -471,16 +494,8 @@
         <div class="col-lg-6"><div class="card card-warning card-outline h-100 mb-0"><div class="card-header"><h3 class="card-title">Lokasi WFO per grup</h3></div><div class="card-body">
           <table class="table table-sm align-middle mb-0"><thead class="table-light"><tr><th>Grup / shift</th><th>Lokasi</th></tr></thead>
           <tbody>${m.map(g => `<tr><td>${esc(g.nama)}</td><td><select class="form-select form-select-sm" data-assign="${g.id}" ${dis()}>${L.filter(l => l.aktif || l.id === S.work.assign[g.id]).map(l => `<option value="${l.id}" ${l.id === S.work.assign[g.id] ? 'selected' : ''}>${esc(l.nama)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div></div></div>
-        <div class="col-lg-6"><div class="card card-info card-outline h-100 mb-0"><div class="card-header"><h3 class="card-title">Aturan per mode kerja</h3></div><div class="card-body p-0">
-          <table class="table table-sm align-middle mb-0"><thead class="table-light"><tr><th>Mode</th><th>Yang berlaku</th></tr></thead><tbody>
-            <tr><td><b>WFO</b></td><td>Dikunci radius lokasi kantor / penugasan terdaftar</td></tr>
-            <tr><td><b>WFH, WFA</b></td><td>Tanpa radius, GPS direkam saat clock-in/out. WFA dihitung mandiri (target 8 jam per hari)</td></tr>
-            <tr><td><b>Dinas Luar</b></td><td>Dikunci ke koordinat tujuan di Surat Tugas (GA) pada hari H</td></tr>
-            <tr><td><b>Magang</b></td><td>Fleksibel seperti freelance, hanya kehadiran fisik</td></tr></tbody></table></div></div></div>
-      </div>
-      <div class="card card-secondary card-outline mt-4 mb-0"><div class="card-header"><h3 class="card-title">Dinas luar hari ini</h3><div class="card-tools small text-secondary">Dari Surat Tugas, hanya dibaca</div></div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
-        <thead class="table-light"><tr><th>Surat Tugas</th><th>Karyawan</th><th>Tujuan</th><th>Koordinat</th><th>Radius</th></tr></thead>
-        <tbody>${dl.map(s => `<tr><td>${s.no}</td><td>${esc(EMP[s.emp].n)}</td><td>${esc(s.tujuan)}</td><td>${mapA(s.p, s.p.join(', '))}</td><td>${s.radius} m</td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-secondary py-3">Tidak ada dinas luar hari ini.</td></tr>'}</tbody></table></div></div></div>`;
+        <div class="col-lg-6"><div class="rule-box h-100 small"><b>Aturan per mode kerja</b><ul class="mb-0 mt-1 ps-3"><li>WFO: dikunci radius lokasi di atas.</li><li>WFH dan WFA: tanpa radius, GPS hanya direkam.</li><li>Dinas Luar: dikunci ke koordinat Surat Tugas (dari GA), tidak diatur di sini.</li><li>Magang: fleksibel, hanya kehadiran fisik.</li></ul></div></div>
+      </div>`;
   }
   function onLokasiChange(e) {
     if (!editable()) return;
@@ -561,7 +576,7 @@
         if (a) {
           const w = rowOf(a, d).st;
           if (a.izin) r = /darurat/i.test(a.izin) ? 'darurat' : /sakit/i.test(a.izin) ? 'sakit' : 'cuti';
-          else r = w === 'Terlambat' ? 'terlambat' : w === 'Hadir' || w === 'Tidak terlambat' ? 'tepat' : w === 'Tidak hadir' ? 'alpha' : null;
+          else r = w === 'Terlambat' ? 'terlambat' : w === 'Hadir' || w === 'Tidak terlambat' || w === 'Hadir (dikoreksi)' ? 'tepat' : w === 'Tidak hadir' ? 'alpha' : null;
         }
       } else {
         const x = (hash(id + d) % 10000) / 10000, late = .03 + (hash(id) % 7) / 100, ab = .006 + (hash(id + 'a') % 3) / 250;
@@ -596,6 +611,11 @@
     return { earn, used, sisa: Math.max(0, earn - used), debt, paid, sisaUtang: Math.max(0, debt - paid), n: L.length };
   }
 
+  // snapshot rekap tabungan & utang jam kerja seluruh karyawan (yang ikut diajukan ke Kadiv HRD)
+  function tabSnapshot() {
+    const ids = Object.keys(EMP), t = f => r1(ids.reduce((n, id) => n + saldo(id, TODAY)[f], 0));
+    return { asOf: TODAY, sisa: t('sisa'), utang: t('sisaUtang') };
+  }
   // ----- periode -----
   const R = { p: 'bulan', d: TODAY, q: '', div: '', s: '' };
   const P_LABEL = { hari: 'Harian', minggu: 'Mingguan', bulan: 'Bulanan', tahun: 'Tahunan' };
@@ -637,21 +657,22 @@
     $('#rkDateWrap').classList.toggle('d-none', !['hari', 'minggu'].includes(R.p));
     $('#rkMon').classList.toggle('d-none', R.p !== 'bulan');
     $('#rkYear').classList.toggle('d-none', !['bulan', 'tahun'].includes(R.p));
-    $('#rkDate').value = R.d; $('#rkMon').value = +R.d.slice(5, 7); $('#rkYear').value = R.d.slice(0, 4); $('#rkStatus').value = R.s;
+    $('#rkDate').value = R.d; $('#rkMon').value = +R.d.slice(5, 7); $('#rkYear').value = R.d.slice(0, 4);
     $('#rkLabel').innerHTML = `<b>${esc(rangeLabel())}</b><span class="text-secondary"> · ${rkRows.length ? sum('n') : 0} hari-orang tercatat${b > TODAY ? ` · data sampai ${fd(TODAY)}` : ''}</span>`;
 
-    const BX = [['hadir', 'Hadir', 'check2-circle', 'primary'], ['terlambat', 'Terlambat', 'alarm', 'warning'], ['izin', 'Izin / Cuti / Sakit', 'envelope-paper', 'info'], ['alpha', 'Alpha', 'x-circle', 'danger']];
-    $('#rkBoxes').innerHTML = BX.map(([k, t, i, c]) => `<div class="col-6 col-xl-3"><a href="#" class="info-box mb-0 text-reset text-decoration-none ${R.s === k ? 'active-filter' : ''}" data-rk="${k}">
+    const BX = [['hadir', 'Hadir', 'check2-circle', 'primary'], ['tepat', 'Tepat waktu', 'clock', 'success'], ['terlambat', 'Terlambat', 'alarm', 'warning'], ['cuti', 'Izin / Cuti', 'envelope-paper', 'info'],
+      ['darurat', 'Izin darurat', 'exclamation-circle', 'info'], ['sakit', 'Sakit', 'bandaid', 'info'], ['alpha', 'Alpha', 'x-circle', 'danger']];
+    $('#rkBoxes').innerHTML = BX.map(([k, t, i, c]) => `<div class="col-6 col-md-4 col-xl"><a href="#" class="info-box mb-0 text-reset text-decoration-none ${R.s === k ? 'active-filter' : ''}" data-rk="${k}" title="Klik untuk menampilkan hanya karyawan dengan status ini">
       <span class="info-box-icon text-bg-${c} shadow-sm"><i class="bi bi-${i}"></i></span>
       <div class="info-box-content"><span class="info-box-text">${t}</span><span class="info-box-number">${sum(k)}<small class="fw-normal text-secondary">${pc(sum(k), tot)} · ${rkRows.filter(r => r[k] > 0).length} orang</small></span></div></a></div>`).join('');
+    if (R.s && !BX.some(x => x[0] === R.s)) $('#rkLabel').insertAdjacentHTML('beforeend', ` <a href="#" class="badge text-bg-primary text-decoration-none ms-1" data-rkclear="1">Filter: ${R.s === 'tidak' ? 'Tidak hadir (izin + alpha)' : SL[R.s] || R.s} <i class="bi bi-x-lg"></i></a>`);
 
     // tabungan: ringkasan
     const eoy = `${yr}-12-31`, sisaHari = Math.round((new Date(eoy) - new Date(TODAY)) / 864e5), closed = yr < +TODAY.slice(0, 4);
     const tT = rkRows.reduce((t, c) => t + c.tab.sisa, 0), tU = rkRows.reduce((t, c) => t + c.tab.sisaUtang, 0);
-    $('#rkTab').innerHTML = `<div class="alert alert-${closed ? 'secondary' : sisaHari <= 60 ? 'warning' : 'light'} border d-flex gap-2 align-items-start small mb-4" role="note"><i class="bi bi-calendar-x fs-5"></i>
-      <div><b>Tabungan dan utang jam kerja dihitung per tahun (1 Jan - 31 Des) dan direset setiap ganti tahun.</b> ${closed
-        ? `Tahun ${yr} sudah ditutup. Angka di bawah adalah <b>sisa saat direset 31 Des ${yr}</b>; saldo tahun berikutnya mulai dari 0.`
-        : `Saldo ${yr} ditampilkan sampai ${fd(asOf)}. Sisa tabungan sebesar <b>${jam(tT)}</b> ${R.div || R.q ? '(sesuai filter) ' : ''}akan direset pada 31 Des ${yr}${sisaHari >= 0 ? ` (${sisaHari} hari lagi)` : ''}. Gunakan atau selesaikan dulu sebelum tanggal itu.`}</div></div>`;
+    $('#rkTab').innerHTML = `<div class="small text-secondary mb-3"><i class="bi bi-calendar-x me-1"></i>Tabungan dan utang jam kerja dihitung per tahun dan direset 31 Des. Rekap resmi terakhir di-ACC ${KADIV}: per ${fd(S.live.tabungan.asOf)}. ${closed
+      ? `Tahun ${yr} sudah ditutup: angka = sisa saat direset.`
+      : `Saldo sampai ${fd(asOf)}. Sisa tabungan <b class="text-body">${jam(tT)}</b> hangus 31 Des ${yr}${sisaHari >= 0 ? ` (${sisaHari} hari lagi)` : ''}.`}</div>`;
 
     // tabel
     const harian = R.p === 'hari';
@@ -741,7 +762,6 @@
     $('#rkYear').innerHTML = ['2025', '2026'].map(y => `<option>${y}</option>`).join('');
     $('#rkDate').max = TODAY; $('#rkDate').min = '2025-01-01';
     $('#rkDiv').innerHTML = '<option value="">Semua divisi</option>' + [...new Set(Object.values(EMP).map(e => e.d))].sort().map(d => `<option>${esc(d)}</option>`).join('');
-    $('#rkStatus').innerHTML = '<option value="">Semua status</option><option value="hadir">Hadir (tepat + terlambat)</option><option value="izin">Izin / Cuti / Sakit</option><option value="tidak">Tidak hadir (izin + alpha)</option>' + SK.map(k => `<option value="${k}">${SL[k]}</option>`).join('');
     bind('#rkP', 'click', e => { const b = e.target.closest('[data-p]'); if (!b) return; R.p = b.dataset.p; rkSync(); });
     bind('#rkPrev', 'click', () => rkShift(-1)); bind('#rkNext', 'click', () => rkShift(1));
     bind('#rkDate', 'change', e => { R.d = e.target.value ? (e.target.value > TODAY ? TODAY : e.target.value) : R.d; rkSync(); });
@@ -749,9 +769,9 @@
     bind('#rkYear', 'change', e => { const m = R.p === 'bulan' ? R.d.slice(5, 7) : '01', d = `${e.target.value}-${m}-01`; R.d = d > TODAY ? TODAY : d; rkSync(); });
     bind('#rkSearch', 'input', e => { R.q = e.target.value.trim(); renderRekap(); });
     bind('#rkDiv', 'change', e => { R.div = e.target.value; rkSync(); });
-    bind('#rkStatus', 'change', e => { R.s = e.target.value; rkSync(); });
     bind('#rkReset', 'click', () => { Object.assign(R, { p: 'bulan', d: TODAY, q: '', div: '', s: '' }); $('#rkSearch').value = ''; $('#rkDiv').value = ''; rkSync(); });
     bind('#rkExport', 'click', exportRekap);
+    bind('#rkLabel', 'click', e => { if (!e.target.closest('[data-rkclear]')) return; e.preventDefault(); R.s = ''; rkSync(); });
     bind('#rkBoxes', 'click', e => { const b = e.target.closest('[data-rk]'); if (!b) return; e.preventDefault(); R.s = R.s === b.dataset.rk ? '' : b.dataset.rk; rkSync(); });
     bind('#rkBody', 'click', e => { const o = e.target.closest('[data-rkopen]'); if (!o) return; e.preventDefault(); const r = $('#rkd-' + o.dataset.rkopen); if (r) r.classList.toggle('d-none'); });
   }
@@ -798,6 +818,7 @@
         if (dc) { S.work.kalender.splice(+dc.dataset.delcal, 1); save(); return renderMaster(); }
         if (dl) { S.work.lokasi = S.work.lokasi.filter(l => l.id !== dl.dataset.dell); save(); return renderLokasi(); }
         if (!a) return;
+        if (a.dataset.act === 'addTab') { S.work.tabungan = tabSnapshot(); save(); toast('Rekap tabungan terbaru disertakan, silakan ajukan ke Kadiv', 'success'); return renderMaster(); }
         if (a.dataset.act === 'addGrup') {
           const nama = $('#ngNama').value.trim().replace(/\s+/g, ' '), mu = $('#ngMulai').value, se = $('#ngSelesai').value;
           if (!nama) { $('#ngNama').classList.add('is-invalid'); return toast('Isi nama grup dulu', 'danger'); }

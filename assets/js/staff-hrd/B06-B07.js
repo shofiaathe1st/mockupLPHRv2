@@ -7,8 +7,9 @@
      3. Reminder 1 bulan sebelum berakhir; Staff HRD hanya mengirim reminder
      4. Karyawan memutuskan lanjut? Iya -> B-05 | Tidak -> A-11
    Export data (B-07):
-     - Data lengkap: Export ke Excel. Belum lengkap: kirim notifikasi ke karyawan
-     - Export Semua, Verifikasi Manual, riwayat export (preview/download)
+     1. Staff HRD memilih karyawan aktif & tab data, lalu menekan ekspor ke Excel
+     2. Sistem membuat file & notifikasi verifikasi
+     3. Data lengkap? Tidak: karyawan melengkapi via LP, ekspor ulang | Iya: unduh untuk dapodik/rekap
    Data contoh di bawah, ganti dengan API.
    ========================================================= */
 (function () {
@@ -138,7 +139,9 @@
   }
 
   const EX = read(KEY_EX, {}); // EX[id] = [{ tanggal, tipe, status }]
-  const riwayatOf = id => EX[id] || [];
+  const STX = { verifikasi: ['Perlu diverifikasi', 'warning'], kurang: ['Menunggu karyawan', 'secondary'], lengkap: ['Siap diunduh', 'info'], diunduh: ['Sudah diunduh', 'success'] };
+  const riwayatOf = id => (EX[id] || []).map(r => { if (!STX[r.status]) { r.status = 'diunduh'; } if (!r.tabs) { r.tabs = TABS.map(t => t[0]); } return r; });
+  const terakhir = id => riwayatOf(id)[0];
 
   let DB = [];
   const save = () => {
@@ -205,6 +208,25 @@
       notify({ t: 'Reminder kontrak', d: `${esc(k.nama)} · ${esc(c.nomor)} berakhir ${fd(c.berakhir)}`, h: `B06-B07.html#detail-${k.id}`, ic: 'alarm', c: 'warning' });
       c.diingatkan = true;
     });
+    // Nomor kontrak sudah terbit di B-05 dan belum diinput: beri tahu Staff HRD sekali per karyawan
+    let sudah = {}; try { sudah = JSON.parse(localStorage.getItem('leap_b06_notif_v1')) || {}; } catch (e) { /* abaikan */ }
+    DB.filter(k => k.noB05 && !k.kontrak.length && !sudah[k.id]).forEach(k => {
+      notify({ t: 'Perlu input nomor kontrak', d: `${esc(k.nama)} lolos probation. Input nomor ${esc(k.noB05)} dan tanggal kontrak`, h: `B06-B07.html#detail-${k.id}`, ic: 'file-earmark-plus', c: 'primary' });
+      sudah[k.id] = 1;
+    });
+    try { localStorage.setItem('leap_b06_notif_v1', JSON.stringify(sudah)); } catch (e) { /* abaikan */ }
+    // Keputusan karyawan (ditulis halaman karyawan ke field keputusan): beri tahu Staff HRD sekali
+    DB.forEach(k => {
+      const c = kontrakAktif(k);
+      if (!c || !c.keputusan || c.keputusanNotif) return;
+      const lanjut = c.keputusan === 'lanjut';
+      k.histori.push({ w: now(), t: `Karyawan memilih ${lanjut ? 'lanjut' : 'tidak lanjut'}`, d: `${c.nomor} · ${lanjut ? 'diteruskan ke B-05' : 'diteruskan ke A-11, info dikirim ke karyawan'}` });
+      if (!lanjut) c.infoKaryawan = { at: now() };
+      notify(lanjut
+        ? { t: 'Kontrak dilanjutkan, proses ke B-05', d: `${esc(k.nama)} · ${esc(c.nomor)}. Lanjut perpanjangan/promosi PKWT di B-05`, h: k.asal && k.asal.includes('detail-LP-') ? k.asal : 'B04-B05.html', ic: 'check2-circle', c: 'success' }
+        : { t: 'Kontrak tidak dilanjutkan, ke A-11', d: `${esc(k.nama)} · ${esc(c.nomor)}. Info sudah dikirim ke karyawan, pemutusan kontrak diurus karyawan sendiri`, h: `B06-B07.html#detail-${k.id}`, ic: 'x-circle', c: 'danger' });
+      c.keputusanNotif = true;
+    });
     save();
   }
 
@@ -212,9 +234,7 @@
 
   const badge = (t, c) => `<span class="badge rounded-pill text-bg-${c}">${t}</span>`;
   const badgeData = k => (kelengkapan(k).lengkap ? badge('Lengkap', 'success') : badge('Belum', 'danger'));
-  const tombolData = k => (kelengkapan(k).lengkap
-    ? `<button type="button" class="btn btn-sm btn-success" data-export="${k.id}"><i class="bi bi-file-earmark-excel me-1"></i>Export</button>`
-    : `<button type="button" class="btn btn-sm btn-warning" data-notif="${k.id}"><i class="bi bi-person-lines-fill me-1"></i>Minta Lengkapi</button>`);
+  const tombolData = k => `<a class="btn btn-sm btn-success" href="#detail-${k.id}" data-ke-export><i class="bi bi-file-earmark-excel me-1"></i>Export</a>`;
   const byId = id => DB.find(k => k.id === id);
 
   /* ---------- DAFTAR ---------- */
@@ -260,9 +280,9 @@
   function renderRiwayat() {
     const all = DB.flatMap(k => riwayatOf(k.id).map(h => ({ ...h, k }))).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
     $('riwayatRoot').innerHTML = all.length ? `<div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Tanggal</th><th>Nama Karyawan</th><th>LEAP ID</th><th>Status</th><th class="text-end">Aksi</th></tr></thead><tbody>${
-      all.map(h => `<tr><td class="text-nowrap">${fw(h.tanggal)}</td><td class="fw-semibold">${esc(h.k.nama)}</td><td>${esc(h.k.id)}</td><td>${badge(h.status, 'success')}</td>
+      all.map(h => `<tr><td class="text-nowrap">${fw(h.tanggal)}</td><td class="fw-semibold">${esc(h.k.nama)}</td><td>${esc(h.k.id)}</td><td>${badge(...STX[h.status])}</td>
         <td><div class="b06-aksi"><button type="button" class="btn btn-sm btn-outline-secondary" data-preview="${h.k.id}" data-tgl="${h.tanggal}"><i class="bi bi-eye me-1"></i>Preview</button>
-        <button type="button" class="btn btn-sm btn-outline-primary" data-download="${h.k.id}"><i class="bi bi-download me-1"></i>Download</button></div></td></tr>`).join('')
+        ${['lengkap', 'diunduh'].includes(h.status) ? `<button type="button" class="btn btn-sm btn-outline-primary" data-unduh="${h.k.id}"><i class="bi bi-download me-1"></i>Unduh</button>` : `<a class="btn btn-sm btn-outline-primary" href="#detail-${h.k.id}">Buka</a>`}</div></td></tr>`).join('')
     }</tbody></table></div>` : '<div class="text-center text-secondary py-4"><i class="bi bi-inbox fs-2"></i><p class="mb-0">Belum ada riwayat export individual</p></div>';
   }
 
@@ -297,10 +317,10 @@
         <div class="small mb-2">${r ? `Reminder dikirim ${fw(r.at)} oleh ${esc(r.by)}` : 'Reminder belum dikirim ke karyawan.'}</div>
         <button type="button" class="btn btn-primary btn-sm" data-ingatkan><i class="bi bi-bell me-1"></i>${r ? 'Kirim ulang reminder' : 'Kirim reminder'}</button></div>`;
     } else if (c.keputusan === 'lanjut') {
-      aksi = `<div class="alert alert-success mt-3 mb-0">Karyawan memilih lanjut: proses ke B-05 (perpanjangan/promosi PKWT).
-        <a class="alert-link ms-1" href="${k.asal && k.asal.includes('detail-LP-') ? k.asal : 'B04-B05.html'}">Buka B-05</a></div>`;
+      aksi = `<div class="alert alert-success mt-3 mb-0"><div class="fw-semibold">Karyawan memilih lanjut</div><div class="small mb-2">Proses perpanjangan/promosi PKWT di B-05. Nomor kontrak baru bisa diinput di bawah.</div>
+        <a class="btn btn-success btn-sm" href="${k.asal && k.asal.includes('detail-LP-') ? k.asal : 'B04-B05.html'}">Ke B-05</a></div>`;
     } else if (c.keputusan === 'berhenti') {
-      aksi = `<div class="alert alert-danger mt-3 mb-0">Karyawan memilih tidak lanjut: diteruskan ke A-11 (Pemutusan Kontrak).</div>`;
+      aksi = `<div class="alert alert-danger mt-3 mb-0"><div class="fw-semibold">Karyawan memilih tidak lanjut</div><div class="small">Diteruskan ke A-11 (Pemutusan Kontrak). ${c.infoKaryawan ? `Info dikirim ke karyawan ${fw(c.infoKaryawan.at)}; ` : 'Info dikirim ke karyawan; '}pemutusan kontrak diurus karyawan sendiri. Tidak ada input nomor kontrak baru.</div></div>`;
     }
     return `
       <div class="card card-success card-outline mb-0">
@@ -322,6 +342,39 @@
 
   let tab = 'pribadi';
 
+  // Alur B-07: pilih tab -> ekspor -> verifikasi -> data lengkap? Tidak: karyawan lengkapi, ekspor ulang | Iya: unduh
+  function formExport(label, dipilih) {
+    return `<div class="small fw-semibold mb-2">Pilih tab data yang diekspor</div>
+      <div class="d-flex flex-wrap gap-3 mb-3">${TABS.map(([t, l]) => `<div class="form-check"><input class="form-check-input pilih-tab" type="checkbox" value="${t}" id="pt-${t}"${dipilih.includes(t) ? ' checked' : ''}><label class="form-check-label" for="pt-${t}">${l}</label></div>`).join('')}</div>
+      <button type="button" class="btn btn-success" data-aksi="ekspor"><i class="bi bi-file-earmark-excel me-1"></i>${label}</button>`;
+  }
+  function isiFile(k, tabsPilih) {
+    const tabs = dataTab(k);
+    return `<div class="table-responsive border rounded" style="max-height: 320px; overflow: auto"><table class="table table-sm align-middle mb-0"><thead class="table-light"><tr><th>Kategori</th><th>Field</th><th>Isi Data</th><th>Status</th></tr></thead><tbody>${
+      tabsPilih.map(t => tabs[t].map((f, i) => `<tr><td>${i ? '' : `<strong>${LABEL[t]}</strong>`}</td><td>${f.name}</td><td>${esc(f.value || '-')}</td><td>${f.value ? badge('Terisi', 'success') : f.wajib ? badge('Kosong', 'danger') : '-'}</td></tr>`).join('')).join('')
+    }</tbody></table></div>`;
+  }
+  function prosesExport(k) {
+    const r = terakhir(k.id), semua = TABS.map(t => t[0]);
+    if (!r) return formExport('Ekspor ke Excel', semua);
+    if (r.status === 'verifikasi') {
+      const kosong = r.tabs.reduce((n, t) => n + dataTab(k)[t].filter(f => f.wajib && !f.value).length, 0);
+      return `<div class="small text-secondary mb-2"><i class="bi bi-file-earmark-excel text-success me-1"></i>${esc(namaFile(k))} · dibuat ${fw(r.tanggal)}. Notifikasi verifikasi sudah dikirim.</div>
+        ${isiFile(k, r.tabs)}
+        <div class="alert alert-warning mt-3 mb-0"><div class="fw-semibold">Data lengkap?</div>
+          <div class="small mb-2">${kosong ? `${kosong} field wajib di file ini masih kosong.` : 'Semua field wajib di file ini terisi.'}</div>
+          <button type="button" class="btn btn-sm btn-success me-2" data-aksi="iya">Iya</button><button type="button" class="btn btn-sm btn-outline-danger" data-aksi="tidak">Tidak</button></div>`;
+    }
+    if (r.status === 'lengkap') return `<div class="alert alert-success">Data lengkap. File siap diunduh untuk dapodik/rekap.</div>
+      <button type="button" class="btn btn-success" data-aksi="unduh"><i class="bi bi-download me-1"></i>Unduh file Excel</button>`;
+    if (r.status === 'kurang') return `<div class="alert alert-warning"><div class="fw-semibold"><i class="bi bi-hourglass-split me-1"></i>Menunggu karyawan melengkapi data diri via LP</div>
+        <div class="small">${r.notifAt ? `Permintaan dikirim ${fw(r.notifAt)}${r.notifDeadline ? ` · batas ${fw(r.notifDeadline)}` : ''}` : 'Permintaan belum dikirim ke karyawan.'}</div></div>
+      <button type="button" class="btn btn-sm btn-outline-primary mb-3" data-notif="${k.id}"><i class="bi bi-person-lines-fill me-1"></i>${r.notifAt ? 'Kirim ulang permintaan' : 'Kirim permintaan'}</button>
+      <hr>${formExport('Ekspor ulang', r.tabs)}`;
+    return `<div class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2"><span><i class="bi bi-check-circle-fill me-1"></i>Selesai. Diunduh ${fw(r.unduhAt || r.tanggal)}</span>
+        <button type="button" class="btn btn-sm btn-outline-success" data-aksi="unduh">Unduh lagi</button></div><hr>${formExport('Ekspor lagi', r.tabs)}`;
+  }
+
   function renderDetail(k) {
     const c = kontrakAktif(k), d = kelengkapan(k);
     const card = (warna, judul, isi) => `<div class="card card-${warna} card-outline mb-0"><div class="card-header"><h3 class="card-title">${judul}</h3></div><div class="card-body">${isi}</div></div>`;
@@ -330,8 +383,8 @@
         <a href="#" class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
         <span class="fs-5 fw-semibold">${esc(k.nama)}</span>${badgeStatus(k)}<span class="small text-secondary">${esc(k.id)}</span>
         <span class="ms-auto d-flex flex-wrap align-items-center gap-2">
-          <span class="small text-${d.lengkap ? 'success' : 'danger'}">${d.lengkap ? 'Data lengkap, siap diexport.' : `${d.kosong} field belum diisi. Karyawan perlu melengkapi via LP.`}</span>
-          ${tombolData(k)}
+          <span class="small text-${d.lengkap ? 'success' : 'danger'}">${d.lengkap ? 'Semua field wajib terisi.' : `${d.kosong} field belum diisi.`}</span>
+          <button type="button" class="btn btn-sm btn-success" data-ke-export><i class="bi bi-file-earmark-excel me-1"></i>Export</button>
         </span>
       </div>
       <div class="row g-4">
@@ -356,6 +409,7 @@
               `<li class="nav-item"><button type="button" class="nav-link${id === tab ? ' active' : ''}" data-tab="${id}">${label} <small class="text-secondary">(${d.results[id].filled}/${d.results[id].total})</small></button></li>`).join('')}</ul>
             <div>${isiTab(k)}</div>
           </div></div>
+          <div id="exportCard">${card('success', 'Export ke Excel', prosesExport(k))}</div>
         </div>
       </div>`;
   }
@@ -407,7 +461,7 @@
   const namaFile = k => `Data_${k.nama.replace(/\s/g, '_')}_${k.id}.xlsx`;
   const modal = id => bootstrap.Modal.getOrCreateInstance($(id));
 
-  function generateExcelFile(karyawanList, fileName) {
+  function generateExcelFile(karyawanList, fileName, tabsPilih = TABS.map(t => t[0])) {
     if (!window.XLSX) { toast('Pustaka Excel gagal dimuat. Cek koneksi internet.', 'danger'); return false; }
     const wb = XLSX.utils.book_new();
     karyawanList.forEach(k => {
@@ -418,7 +472,7 @@
         .forEach(([label, value]) => data.push([label, ':', value]));
       data.push([]);
       const tabs = dataTab(k);
-      [['pribadi', 'DATA PRIBADI'], ['keluarga', 'DATA KELUARGA'], ['pendidikan', 'PENDIDIKAN TERAKHIR'], ['sertifikat', 'SERTIFIKAT']].forEach(([t, label]) => {
+      [['pribadi', 'DATA PRIBADI'], ['keluarga', 'DATA KELUARGA'], ['pendidikan', 'PENDIDIKAN TERAKHIR'], ['sertifikat', 'SERTIFIKAT']].filter(([t]) => tabsPilih.includes(t)).forEach(([t, label]) => {
         judul(`--- ${label} ---`);
         tabs[t].forEach(f => data.push([f.name, ':', f.value || (f.wajib ? '(Belum diisi)' : '-')]));
         data.push([]);
@@ -433,28 +487,46 @@
     return true;
   }
 
-  function exportIndividual(k) {
-    if (!kelengkapan(k).lengkap || !generateExcelFile([k], namaFile(k))) return;
-    (EX[k.id] || (EX[k.id] = [])).unshift({ tanggal: now(), tipe: 'Individual', status: 'Berhasil' });
-    try { localStorage.setItem(KEY_EX, JSON.stringify(EX)); } catch (e) { /* abaikan */ }
-    toast(`File Excel untuk ${k.nama} berhasil dibuat (format surat).`);
+  const simpanEx = () => { try { localStorage.setItem(KEY_EX, JSON.stringify(EX)); } catch (e) { /* abaikan */ } };
+
+  // 1. Staff HRD menekan ekspor: sistem menyusun data & membuat file, lalu mengirim notifikasi verifikasi
+  function ekspor(k) {
+    const tabs = [...document.querySelectorAll('.pilih-tab')].filter(c => c.checked).map(c => c.value);
+    if (!tabs.length) { toast('Pilih minimal satu tab data', 'danger'); return; }
+    (EX[k.id] || (EX[k.id] = [])).unshift({ tanggal: now(), tipe: 'Individual', status: 'verifikasi', tabs });
+    simpanEx();
+    toast(`File Excel ${k.nama} dibuat. Silakan verifikasi.`);
+    notify({ t: 'File Excel siap diverifikasi', d: `${esc(k.nama)} · ${esc(namaFile(k))}. Cek isinya lalu tentukan data lengkap atau belum`, h: `B06-B07.html#detail-${k.id}`, ic: 'file-earmark-excel', c: 'success' });
     route();
   }
 
-  function exportSemua() {
-    if (generateExcelFile(DB, `Data_Semua_Karyawan_${now().slice(0, 10)}.xlsx`)) toast(`File Excel semua karyawan (${DB.length} sheet) berhasil dibuat.`);
+  // 2. Verifikasi: Data lengkap? Iya -> bisa diunduh | Tidak -> minta karyawan melengkapi lewat LP
+  function verifikasi(k, lengkap) {
+    const r = terakhir(k.id);
+    if (!r || r.status !== 'verifikasi') return;
+    r.status = lengkap ? 'lengkap' : 'kurang';
+    simpanEx(); route();
+    if (!lengkap) openNotifModal(k);
+  }
+
+  // 3. Iya: Staff HRD mengunduh file untuk dapodik/rekap
+  function unduh(k) {
+    const r = terakhir(k.id);
+    if (!r || !['lengkap', 'diunduh'].includes(r.status)) return;
+    if (!generateExcelFile([k], namaFile(k), r.tabs)) return;
+    if (r.status === 'lengkap') { r.status = 'diunduh'; r.unduhAt = now(); simpanEx(); route(); }
+    toast('Mengunduh file...');
   }
 
   function previewExport(k, tanggal) {
-    $('previewFileName').textContent = `${namaFile(k)} (${fw(tanggal)})`;
-    const tabs = dataTab(k);
-    $('previewContent').innerHTML = `<div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead class="table-light"><tr><th>Kategori</th><th>Field</th><th>Isi Data</th><th>Status</th></tr></thead><tbody>${
-      TABS.map(([t]) => tabs[t].map((f, i) => `<tr><td>${i ? '' : `<strong>${LABEL[t]}</strong>`}</td><td>${f.name}</td><td>${esc(f.value || '-')}</td><td>${f.value ? badge('Terisi', 'success') : f.wajib ? badge('Kosong', 'danger') : '-'}</td></tr>`).join('')).join('')
-    }</tbody></table></div><div class="mt-3 p-2 bg-body-tertiary rounded small"><strong>Karyawan:</strong> ${esc(k.nama)} (${esc(k.id)}) | <strong>Tanggal Export:</strong> ${fw(tanggal)}</div>`;
-    $('previewDownloadBtn').onclick = () => download(k);
+    const r = riwayatOf(k.id).find(x => x.tanggal === tanggal) || terakhir(k.id);
+    $('previewFileName').textContent = `${namaFile(k)} (${fw(r.tanggal)})`;
+    $('previewContent').innerHTML = `${isiFile(k, r.tabs)}<div class="mt-3 p-2 bg-body-tertiary rounded small"><strong>Karyawan:</strong> ${esc(k.nama)} (${esc(k.id)}) | <strong>Status:</strong> ${STX[r.status][0]}</div>`;
+    const ok = ['lengkap', 'diunduh'].includes(r.status) && r === terakhir(k.id);
+    $('previewDownloadBtn').classList.toggle('d-none', !ok);
+    $('previewDownloadBtn').onclick = () => unduh(k);
     modal('previewModal').show();
   }
-  const download = k => { if (generateExcelFile([k], namaFile(k))) toast('Mengunduh file...'); };
 
   /* ---------- NOTIFIKASI & VERIFIKASI (B-07) ---------- */
   let notifId = null;
@@ -489,26 +561,10 @@
     if (new Date(deadline) < new Date()) { toast('Deadline tidak boleh di masa lalu!', 'danger'); return; }
     const tgl = new Date(deadline).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     modal('notifModal').hide();
+    const r = terakhir(k.id); if (r && r.status === 'kurang') { r.notifAt = now(); r.notifDeadline = deadline; simpanEx(); route(); }
     toast(`Permintaan melengkapi data (${prioritas.toUpperCase()}) terkirim ke ${k.nama}. Deadline: ${tgl}.${pesan ? ` Pesan: "${pesan.substring(0, 50)}${pesan.length > 50 ? '...' : ''}"` : ''}`, 'warning');
   }
 
-  function verifikasiManual() {
-    const belum = DB.filter(k => !kelengkapan(k).lengkap);
-    if (!belum.length) { toast('Semua karyawan datanya sudah lengkap!'); return; }
-    $('verifikasiSubtitle').textContent = `Ditemukan ${belum.length} karyawan dengan data belum lengkap`;
-    $('verifikasiModalBody').innerHTML = `<div class="alert alert-warning mb-3 small"><i class="bi bi-exclamation-triangle me-1"></i> Ditemukan <strong>${belum.length} karyawan</strong> yang datanya belum lengkap.</div>
-      <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>LEAP ID</th><th>Nama</th><th>Divisi</th><th>Status</th><th>Kelengkapan</th><th class="text-end">Aksi</th></tr></thead><tbody>${belum.map(k => {
-        const r = kelengkapan(k);
-        return `<tr><td class="text-nowrap">${esc(k.id)}</td><td>${esc(k.nama)}</td><td>${esc(k.divisi)}</td><td>${badgeStatus(k)}</td>
-          <td><div class="progress b06-bar"><div class="progress-bar bg-warning" style="width: ${r.percentage}%"></div></div><small class="text-nowrap"><b>${r.percentage}%</b> (${r.filled}/${r.total})</small></td>
-          <td><div class="b06-aksi"><button type="button" class="btn btn-sm btn-outline-primary" data-lihat="${k.id}">Detail</button><button type="button" class="btn btn-sm btn-warning" data-notif="${k.id}">Minta Lengkapi</button></div></td></tr>`;
-      }).join('')}</tbody></table></div>`;
-    $('verifikasiNotifBtn').onclick = () => {
-      modal('verifikasiModal').hide();
-      toast(`Permintaan melengkapi data terkirim ke ${belum.length} karyawan yang datanya belum lengkap.`, 'warning');
-    };
-    modal('verifikasiModal').show();
-  }
 
   /* ---------- ROUTING & EVENT ---------- */
   const current = () => DB.find(k => `#detail-${k.id}` === location.hash);
@@ -540,16 +596,21 @@
   });
   // tombol export / notifikasi / preview / download dipakai di daftar, detail, dan popup
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-export], [data-notif], [data-preview], [data-download], [data-lihat], [data-page]');
+    const b = e.target.closest('[data-notif], [data-preview], [data-unduh], [data-aksi], [data-ke-export], [data-page]');
     if (!b) return;
     const d = b.dataset;
     if (d.page) { P.page = +d.page; renderList(); return; }
-    if (b.closest('#verifikasiModal')) modal('verifikasiModal').hide();
-    if (d.export) exportIndividual(byId(d.export));
     if (d.notif) openNotifModal(byId(d.notif));
     if (d.preview) previewExport(byId(d.preview), d.tgl);
-    if (d.download) download(byId(d.download));
-    if (d.lihat) location.hash = `detail-${d.lihat}`;
+    if (d.unduh) unduh(byId(d.unduh));
+    if (b.hasAttribute('data-ke-export')) { const t = () => { const el = $('exportCard'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; if (current()) t(); else setTimeout(t, 120); }
+    if (d.aksi) {
+      const k = current(); if (!k) return;
+      if (d.aksi === 'ekspor') ekspor(k);
+      if (d.aksi === 'iya') verifikasi(k, true);
+      if (d.aksi === 'tidak') verifikasi(k, false);
+      if (d.aksi === 'unduh') unduh(k);
+    }
   });
   window.addEventListener('hashchange', () => { tab = 'pribadi'; route(); window.scrollTo(0, 0); });
 
@@ -560,11 +621,15 @@
   $('fReset').addEventListener('click', () => { ['fSearch', 'fStatus', 'fKet', 'fDiv'].forEach(id => { $(id).value = ''; }); saring(); });
   document.querySelectorAll('[data-sort]').forEach(th => th.addEventListener('click', () => { P.asc = P.sort === th.dataset.sort ? !P.asc : true; P.sort = th.dataset.sort; renderList(); }));
   document.querySelectorAll('[data-filter]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); $('fKet').value = el.dataset.filter; saring(); }));
-  $('btnExportSemua').addEventListener('click', exportSemua);
-  $('btnVerifikasi').addEventListener('click', verifikasiManual);
   $('notifPesan').addEventListener('input', pesanPreview);
   $('notifKirim').addEventListener('click', sendNotif);
   // data B-04 berubah di tab lain
+  // kontrak/keputusan ditulis dari halaman lain (karyawan)
+  window.addEventListener('storage', e => {
+    if (e.key !== KEY) return;
+    Object.keys(S).forEach(id => delete S[id]); Object.assign(S, read(KEY, SEED));
+    DB = susun(); cekReminder(); route();
+  });
   window.addEventListener('storage', e => { if (['leap_contracts_v1', 'leap_onb_idok_v1', 'leap_b03_state_v4'].includes(e.key)) { DB = susun(); route(); } });
 
   DB = susun();

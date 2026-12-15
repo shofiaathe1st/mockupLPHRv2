@@ -49,14 +49,19 @@
     { id: 'ONB-0003', nama: 'Pharita Putri', posisi: 'Admin Jaringan', divisi: 'General Affair', wa: '081234567822', leap: 'LEAP-26-0140', mulai: '2026-12-01' },
     { id: 'ONB-0004', nama: 'James Kurniawan', posisi: 'Kurir', divisi: 'General Affair', wa: '081234567811', leap: 'LEAP-26-0131', mulai: '2026-11-24' }
   ].map(n => ({ jenis: 'Training', ...n })).concat([
-    { id: 'KP-0012', jenis: 'Kontrak pertama', nama: 'Roronoa Zoro', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567831', leap: 'LEAP-26-0112', mulai: '2026-12-01', prob: { kh: 'belum' } },
-    { id: 'KP-0013', jenis: 'Kontrak pertama', nama: 'Nami', posisi: 'Staff Marketing', divisi: 'Marketing', wa: '081234567832', leap: 'LEAP-26-0113', mulai: '2026-12-01', prob: { kh: 'belum' } },
-    { id: 'KP-0010', jenis: 'Kontrak pertama', nama: 'Monkey D. Luffy', posisi: 'Staff Penagihan', divisi: 'Keuangan', wa: '081234567833', leap: 'LEAP-26-0110', mulai: '2026-12-01', prob: { kh: 'lolos' } },
-    { id: 'KP-0007', jenis: 'Kontrak pertama', nama: 'Tony Tony Chopper', posisi: 'Staff Purchasing', divisi: 'Logistik', wa: '081234567834', leap: 'LEAP-26-0107', mulai: '2026-11-01', prob: { kh: 'lolos' } },
-    { id: 'KP-0005', jenis: 'Kontrak pertama', nama: 'Nico Robin', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567835', leap: 'LEAP-26-0105', mulai: '2026-09-01', prob: { kh: 'lolos' } },
-    { id: 'KP-0004', jenis: 'Kontrak pertama', nama: 'Franky', posisi: 'Staff Penagihan', divisi: 'Keuangan', wa: '081234567836', leap: 'LEAP-26-0104', mulai: '2026-09-01', prob: { kh: 'tidak' } },
-    { id: 'PP-0005', jenis: 'Perpanjangan', nama: 'Nico Robin', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567835', leap: 'LEAP-26-0105', mulai: '2026-12-03', due: '2026-12-02' },
-    { id: 'PP-0002', jenis: 'Perpanjangan', nama: 'Brook', posisi: 'Staff Marketing', divisi: 'Marketing', wa: '081234567837', leap: 'LEAP-26-0102', mulai: '2026-12-01', due: '2026-11-30' }
+    { id: 'KP-0012', jenis: 'Kontrak pertama', nama: 'Roronoa Zoro', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567831', leap: 'LEAP-26-0112', mulai: '2026-12-01', prob: { kl: 'lolos', tglKl: '2026-12-10T09:00', kh: 'belum' } },
+    { id: 'KP-0013', jenis: 'Kontrak pertama', nama: 'Nami', posisi: 'Staff Marketing', divisi: 'Marketing', wa: '081234567832', leap: 'LEAP-26-0113', mulai: '2026-12-01', prob: { kl: 'lolos', tglKl: '2026-12-09T14:00', kh: 'belum' } },
+    { id: 'KP-0010', jenis: 'Kontrak pertama', nama: 'Monkey D. Luffy', posisi: 'Staff Penagihan', divisi: 'Keuangan', wa: '081234567833', leap: 'LEAP-26-0110', mulai: '2026-12-01', prob: { kl: 'lolos', tglKl: '2026-12-08T10:00', kh: 'lolos', tglKh: '2026-12-10T15:00' } },
+    { id: 'KP-0007', jenis: 'Kontrak pertama', nama: 'Tony Tony Chopper', posisi: 'Staff Purchasing', divisi: 'Logistik', wa: '081234567834', leap: 'LEAP-26-0107', mulai: '2026-11-01', prob: { kl: 'lolos', tglKl: '2026-10-25T10:00', kh: 'lolos', tglKh: '2026-10-26T14:00' } },
+    { id: 'KP-0005', jenis: 'Kontrak pertama', nama: 'Nico Robin', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567835', leap: 'LEAP-26-0105', mulai: '2026-09-01', prob: { kl: 'lolos', tglKl: '2026-08-28T10:00', kh: 'lolos', tglKh: '2026-08-29T14:00' } },
+    { id: 'KP-0004', jenis: 'Kontrak pertama', nama: 'Franky', posisi: 'Staff Penagihan', divisi: 'Keuangan', wa: '081234567836', leap: 'LEAP-26-0104', mulai: '2026-09-01', prob: { kl: 'tidak', tglKl: '2026-08-28T11:00', kh: 'tidak', tglKh: '2026-08-29T15:00' } },
+    { id: 'PP-0005', jenis: 'Perpanjangan', nama: 'Nico Robin', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567835', leap: 'LEAP-26-0105', mulai: '2026-12-16', due: '2026-12-15' },
+    { id: 'PP-0002', jenis: 'Perpanjangan', nama: 'Brook', posisi: 'Staff Marketing', divisi: 'Marketing', wa: '081234567837', leap: 'LEAP-26-0102', mulai: '2026-12-19', due: '2026-12-18' },
+    { id: 'PP-0008', jenis: 'Perpanjangan', nama: 'Usopp', posisi: 'Staff IT Support', divisi: 'IT', wa: '081234567838', leap: 'LEAP-26-0108', mulai: '2026-12-17', due: '2026-12-16' },
+    { id: 'PP-0009', jenis: 'Perpanjangan', nama: 'Sanji', posisi: 'Staff Gudang', divisi: 'Logistik', wa: '081234567839', leap: 'LEAP-26-0109', mulai: '2026-12-24', due: '2026-12-23' },
+    { id: 'PP-0011', jenis: 'Perpanjangan', nama: 'Carrot', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567840', leap: 'LEAP-26-0111', mulai: '2026-12-15', due: '2026-12-14' },
+    { id: 'PP-0012', jenis: 'Perpanjangan', nama: 'Jinbe', posisi: 'Staff Gudang', divisi: 'Logistik', wa: '081234567841', leap: 'LEAP-26-0103', mulai: '2027-01-01', due: '2026-12-31' },
+    { id: 'PP-0014', jenis: 'Perpanjangan', nama: 'Yamato', posisi: 'Staff Marketing', divisi: 'Marketing', wa: '081234567842', leap: 'LEAP-26-0114', mulai: '2026-06-01', due: '2026-05-31' }
   ]);
   const dueOf = n => n.due || n.mulai;
 
@@ -85,11 +90,20 @@
       decision: { res: 'tolak', at: '2026-10-28T09:00', by: KADIV, alasan: 'Nomor kontrak sudah dipakai karyawan lain.' },
       hist: [['2026-10-27T10:00', AJU('PKWT/LEAP/2026/045', 0, 1)], ['2026-10-28T09:00', 'Kadiv HRD menolak: Nomor kontrak sudah dipakai karyawan lain.']] },
     'KP-0005': { jenis: 'PKWT', no: 'PKWT/LEAP/2026/091', sent: '2026-08-29T10:00', round: 1, revisi: 0, dl: true,
-      decision: { res: 'acc', at: '2026-08-30T09:00', by: KADIV, alasan: '' }, mulai: '2026-09-01', akhir: '2026-12-02',
-      issued: { no: 'PKWT/LEAP/2026/091', mulai: '2026-09-01', akhir: '2026-12-02', at: '2026-08-30T10:00', by: 'Karina' },
+      decision: { res: 'acc', at: '2026-08-30T09:00', by: KADIV, alasan: '' }, mulai: '2026-09-01', akhir: '2026-12-15',
+      issued: { no: 'PKWT/LEAP/2026/091', mulai: '2026-09-01', akhir: '2026-12-15', at: '2026-08-30T10:00', by: 'Karina' },
       hist: [['2026-08-29T10:00', AJU('PKWT/LEAP/2026/091', 0, 1)], ['2026-08-30T09:00', 'Kadiv HRD menyetujui (ACC)'], ['2026-08-30T10:00', 'Nomor kontrak diterbitkan oleh Karina. Sistem mengirim notifikasi ke karyawan baru']] },
-    'PP-0002': { jenis: 'PBJ', no: 'PBJ/LEAP/2026/130', sent: '2026-11-25T10:00', round: 1, revisi: 0, mulai: '2026-12-01', akhir: '2027-11-30',
-      hist: [['2026-11-25T10:00', AJU('PBJ/LEAP/2026/130', 0, 1)]] }
+    'PP-0002': { jenis: 'PBJ', no: 'PBJ/LEAP/2026/130', sent: '2026-11-25T10:00', round: 1, revisi: 0, mulai: '2026-12-19', akhir: '2027-12-18',
+      hist: [['2026-11-25T10:00', AJU('PBJ/LEAP/2026/130', 0, 1)]] },
+    'PP-0011': { jenis: 'PKWT', no: 'PKWT/LEAP/2026/140', sent: '2026-12-10T10:00', round: 1, revisi: 1, mulai: '2026-12-15', akhir: '2027-12-14',
+      decision: { res: 'tolak', at: '2026-12-11T09:00', by: KADIV, alasan: 'Tanggal berakhir tidak sesuai kesepakatan.' },
+      hist: [['2026-12-10T10:00', AJU('PKWT/LEAP/2026/140', 0, 1)], ['2026-12-11T09:00', 'Kadiv HRD menolak: Tanggal berakhir tidak sesuai kesepakatan.']] },
+    'PP-0012': { jenis: 'PBJ', no: 'PBJ/LEAP/2026/150', sent: '2026-12-12T10:00', round: 1, revisi: 0, mulai: '2027-01-01', akhir: '2027-12-31',
+      hist: [['2026-12-12T10:00', AJU('PBJ/LEAP/2026/150', 0, 1)]] },
+    'PP-0014': { jenis: 'PKWT', no: 'PKWT/LEAP/2026/110', sent: '2026-05-28T10:00', round: 1, revisi: 0, mulai: '2026-06-01', akhir: '2026-11-30',
+      decision: { res: 'acc', at: '2026-05-29T09:00', by: KADIV, alasan: '' },
+      issued: { no: 'PKWT/LEAP/2026/110', mulai: '2026-06-01', akhir: '2026-11-30', at: '2026-05-29T09:00', by: 'Sistem' },
+      hist: [['2026-05-28T10:00', AJU('PKWT/LEAP/2026/110', 0, 1)], ['2026-05-29T09:00', 'Kadiv HRD menyetujui (ACC)'], ['2026-05-29T09:00', 'Sistem mencatat nomor kontrak ke histori dan mengirim notifikasi ke karyawan dan pihak terkait']] }
   };
 
   const KEY = 'leap_b04_state_v2';
@@ -159,13 +173,13 @@
   ];
   // Riwayat = yang sudah selesai (nomor tercatat / tidak lolos probation). Yang masih berjalan tampil di tab sesuai jenisnya.
   const inTab = (t, n) => (isDone(n.id) ? t === 'riwayat' : t === (n.jenis === 'Perpanjangan' ? 'perpanjangan' : 'nomor'));
-  const F = { q: '', tahap: '', tab: 'nomor' };
+  const F = { q: '', from: '', to: '', tab: 'nomor' };
   function renderList() {
     updateBadges();
     const q = F.q.toLowerCase(), all = list();
     $('#tabs').innerHTML = TABS.map(([k, t, i]) => `<li class="nav-item"><a class="nav-link ${F.tab === k ? 'active' : ''}" href="#" data-tab="${k}"><i class="bi bi-${i} me-1"></i>${t}</a></li>`).join('');
     $('#listTitle').textContent = TABS.find(t => t[0] === F.tab)[3];
-    const rows = all.filter(n => inTab(F.tab, n) && (!F.tahap || stage(n.id) === F.tahap)
+    const rows = all.filter(n => inTab(F.tab, n) && (!F.from || dueOf(n) >= F.from) && (!F.to || dueOf(n) <= F.to)
       && (!q || [n.nama, leapOf(n), n.posisi, n.divisi, S[n.id].no].join(' ').toLowerCase().includes(q)));
     $('#countInfo').textContent = `${rows.length} nomor kontrak`;
     $('#tbody').innerHTML = rows.length ? rows.map(n => { const st = stage(n.id), s = S[n.id]; return `
@@ -189,19 +203,27 @@
     const s = S[id], st = stage(id), d = s.decision, di = dueInfo(n), isTr = n.jenis === 'Training';
     const rejected = !!d && d.res === 'tolak', accepted = !!d && d.res === 'acc';
     const editable = !s.issued && (!s.sent || rejected), ro = editable ? '' : 'readonly';
-    const hist = (isTr ? [[st3(id).idOk, 'LEAP ID sudah divalidasi. Nomor kontrak training bisa diproses']] : []).concat(s.hist).sort((a, b) => b[0].localeCompare(a[0]));
+    const info = n.prob ? [n.prob.tglKl && [n.prob.tglKl, `Evaluasi probation masuk: pengajuan ${n.prob.kl === 'lolos' ? 'lolos' : 'tidak lolos'} dari Kadiv Lain. Sistem mengirim notifikasi WA dan LP ke HRD`],
+      n.prob.tglKh && [n.prob.tglKh, `Kadiv HRD memutuskan ${n.prob.kh === 'lolos' ? 'lolos' : 'tidak lolos'} probation${n.prob.kh === 'tidak' ? '. Sistem mencatat dan mengirim notifikasi' : ''}`]].filter(Boolean) : [];
+    const hist = (isTr ? [[st3(id).idOk, 'LEAP ID sudah divalidasi. Nomor kontrak training bisa diproses']] : []).concat(info, s.hist).sort((a, b) => b[0].localeCompare(a[0]));
 
     // 0. Evaluasi probation (khusus Kontrak pertama)
     const kh = n.prob && n.prob.kh;
+    const pb = n.prob || {};
+    const hasil = v => (v === 'lolos' ? '<span class="text-success fw-semibold">Lolos</span>' : v === 'tidak' ? '<span class="text-danger fw-semibold">Tidak lolos</span>' : '<span class="text-secondary">Belum ada</span>');
     const c0 = n.prob ? `<div class="card card-secondary card-outline mb-0"><div class="card-header"><h3 class="card-title">Evaluasi probation</h3><div class="card-tools">${kh === 'lolos' ? '<span class="badge text-bg-success">Lolos</span>' : kh === 'tidak' ? '<span class="badge text-bg-secondary">Tidak lolos</span>' : '<span class="badge text-bg-info">Menunggu keputusan</span>'}</div></div><div class="card-body">
-      <button type="button" class="btn btn-sm ${s.dl ? 'btn-outline-secondary' : 'btn-outline-primary'}" data-act="unduh"><i class="bi bi-download me-1"></i>${s.dl ? 'Unduh lagi' : 'Unduh data evaluasi'}</button>
-      <div class="small text-secondary mt-2">${kh === 'belum' ? 'Keputusan probation sedang diproses. Langkah nomor kontrak terbuka setelah dinyatakan lolos.' : kh === 'tidak' ? 'Karyawan tidak lolos probation. Tidak ada nomor kontrak yang perlu diproses.' : 'Probation dinyatakan lolos. Lanjutkan ke input nomor kontrak.'}</div></div></div>` : '';
+      ${kv([['Pengajuan', `${hasil(pb.kl)} <span class="small text-secondary">dari Kadiv Lain${pb.tglKl ? ' · ' + ft(pb.tglKl) : ''}</span>`],
+        ['Keputusan', kh === 'belum' ? '<span class="text-secondary">Menunggu keputusan Kadiv HRD</span>' : `${hasil(kh)} <span class="small text-secondary">oleh Kadiv HRD${pb.tglKh ? ' · ' + ft(pb.tglKh) : ''}</span>`]])}
+      <button type="button" class="btn btn-sm mt-3 ${s.dl ? 'btn-outline-secondary' : 'btn-outline-primary'}" data-act="unduh"><i class="bi bi-download me-1"></i>${s.dl ? 'Unduh lagi' : 'Unduh data evaluasi'}</button>
+      <div class="small text-secondary mt-2">${kh === 'belum' ? 'Langkah nomor kontrak terbuka setelah dinyatakan lolos.' : kh === 'tidak' ? 'Sistem sudah mencatat dan mengirim notifikasi. Tidak ada nomor kontrak yang perlu diproses.' : 'Dinyatakan lolos. Lanjutkan ke input nomor kontrak.'}</div></div></div>` : '';
 
     // 1. Input nomor & ajukan ACC
     const c1 = `<div class="card card-warning card-outline mb-0">${stepHead(1, rejected ? 'Revisi nomor kontrak' : 'Input nomor kontrak & ajukan ACC', !!s.sent && !rejected)}<div class="card-body">
       ${rejected ? `<div class="alert alert-danger small py-2"><b>Ditolak Kadiv HRD</b> · ${ft(d.at)}<br>${esc(d.alasan)}<br>Perbaiki nomor di bawah, lalu ajukan ulang.</div>` : ''}
       <div class="row g-3">
-        <div class="col-12"><label class="form-label small fw-semibold" for="inNo">Nomor kontrak (input manual)</label>
+        ${isTr ? '' : `<div class="col-md-4"><label class="form-label small fw-semibold" for="inJenis">Jenis nomor kontrak</label>
+          <select id="inJenis" data-f="jenis" class="form-select" ${editable ? '' : 'disabled'}><option ${s.jenis === 'PBJ' ? '' : 'selected'}>PKWT</option><option ${s.jenis === 'PBJ' ? 'selected' : ''}>PBJ</option></select></div>`}
+        <div class="${isTr ? 'col-12' : 'col-md-8'}"><label class="form-label small fw-semibold" for="inNo">Nomor kontrak (input manual)</label>
           <input id="inNo" data-f="no" class="form-control" maxlength="40" placeholder="KT-0000/HRD/XI/2026" value="${esc(s.no)}" ${ro}></div>
         ${isTr ? '' : `<div class="col-md-6"><label class="form-label small fw-semibold" for="inMulai">Tanggal mulai nomor kontrak</label><input id="inMulai" data-f="mulai" type="date" class="form-control" value="${esc(s.mulai || n.mulai)}" ${ro}></div>
         <div class="col-md-6"><label class="form-label small fw-semibold" for="inAkhir">Tanggal berakhir nomor kontrak</label><input id="inAkhir" data-f="akhir" type="date" class="form-control" value="${esc(s.akhir)}" ${ro}></div>`}
@@ -273,7 +295,7 @@
       if (bad.length) { bad.forEach(b => $(b).classList.add('is-invalid')); return toast(isTr ? 'Isi nomor kontrak' : 'Lengkapi nomor kontrak dan periode', 'danger'); }
       if (noTaken(no, id)) { $('#inNo').classList.add('is-invalid'); return toast('Nomor kontrak sudah dipakai nomor kontrak lain', 'danger'); }
       s.no = no; s.sent = nowISO(); s.round++; s.decision = null;
-      if (!isTr) { s.jenis = n.jenis === 'Perpanjangan' ? 'PBJ' : 'PKWT'; s.mulai = s.mulai || n.mulai; }
+      if (!isTr) { s.jenis = s.jenis || 'PKWT'; s.mulai = s.mulai || n.mulai; }
       log(id, `Nomor kontrak ${no} diajukan ke Kadiv HRD oleh ${ME} (pengajuan ke-${s.round}). Sistem mengirim WA ke Kadiv HRD`);
       toast('Diajukan. WA terkirim ke Kadiv HRD', 'success');
     }
@@ -316,10 +338,10 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     const bind = (s, ev, fn) => { const el = $(s); if (el) el.addEventListener(ev, fn); };
-    $('#fTahap').innerHTML = '<option value="">Semua tahap</option>' + ST.map(t => `<option>${esc(t)}</option>`).join('');
     bind('#fSearch', 'input', e => { F.q = e.target.value.trim(); renderList(); });
-    bind('#fTahap', 'change', e => { F.tahap = e.target.value; renderList(); });
-    bind('#fReset', 'click', () => { Object.assign(F, { q: '', tahap: '' }); $('#fSearch').value = ''; $('#fTahap').value = ''; renderList(); });
+    bind('#fFrom', 'change', e => { F.from = e.target.value; renderList(); });
+    bind('#fTo', 'change', e => { F.to = e.target.value; renderList(); });
+    bind('#fReset', 'click', () => { Object.assign(F, { q: '', from: '', to: '' }); $('#fSearch').value = ''; $('#fFrom').value = ''; $('#fTo').value = ''; renderList(); });
     bind('#tabs', 'click', e => { const t = e.target.closest('[data-tab]'); if (t) { e.preventDefault(); F.tab = t.dataset.tab; renderList(); } });
     bind('#tbody', 'click', e => {
       const b = e.target.closest('[data-unduh]'); if (!b) return;
@@ -335,4 +357,4 @@
     window.addEventListener('hashchange', route);
     route();
   });
-})(); 
+})();

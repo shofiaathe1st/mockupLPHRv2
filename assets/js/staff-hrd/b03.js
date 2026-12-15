@@ -1,13 +1,12 @@
 /* =========================================================
    B-03 Onboarding & Training - Staff HRD (AdminLTE 4)
    Alur (flowchart B-03, lane Staff HRD):
-     1. Sistem terbitkan 1 LEAP ID + notifikasi ke IT & GA -> Staff HRD validasi ID
+     1. Sistem terbitkan 1 LEAP ID -> Staff HRD validasi ID
         (salah = sistem terbitkan ulang)
      2. Tunggu kontrak training (B-04)
      3. Materi orientasi (video organisasi + petunjuk LP per role) diisi SEKALI di tab
         "Materi", per karyawan tinggal dikirim (tenggat H-1)
      4. Karyawan absen hari pertama -> Staff HRD sesi pengenalan & pengumuman -> Selesai
-        (Selesai juga menunggu IT & GA beres)
    Semua data di bawah = CONTOH. Ganti NEW / SEED / LIB dengan data asli (API).
    ========================================================= */
 (function () {
@@ -23,6 +22,13 @@
   const nowISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   const day = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
   const ME = 'Coba Akun';
+
+  // Kalau ada error JavaScript di halaman ini, tampilkan di layar supaya tidak gagal diam-diam.
+  window.addEventListener('error', e => {
+    if (!/b03\.js/.test(e.filename || '')) return;
+    const box = document.querySelector('.app-content');
+    if (box) box.insertAdjacentHTML('afterbegin', `<div class="alert alert-danger m-3"><b>Halaman Onboarding gagal dimuat.</b> ${String(e.message).replace(/</g, '&lt;')} (baris ${e.lineno})</div>`);
+  });
 
   document.addEventListener('DOMContentLoaded', () => {
     const w = $('.sidebar-wrapper');
@@ -54,7 +60,7 @@
     'ONB-0004': mk('KT-0041/HRD/XI/2026', '2026-11-24', '2027-02-23', '2026-11-11T14:00', '2026-11-12T10:00', '2026-11-12T11:00')
   };
   const SEED_I = { 'ONB-0002': '2026-11-19T09:00', 'ONB-0003': '2026-11-21T08:40', 'ONB-0004': '2026-11-11T09:00' };
-  const read = (key, seed) => { try { let v = JSON.parse(localStorage.getItem(key)); if (!v) localStorage.setItem(key, JSON.stringify(v = seed)); return v; } catch (e) { return JSON.parse(JSON.stringify(seed)); } };
+  const read = (key, seed) => { try { let v = JSON.parse(localStorage.getItem(key)); if (v == null) localStorage.setItem(key, JSON.stringify(v = seed)); return v && typeof v === 'object' && !Array.isArray(v) ? v : JSON.parse(JSON.stringify(seed)); } catch (e) { return JSON.parse(JSON.stringify(seed)); } };
   const write = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* abaikan */ } };
   const ONB = {
     NEW, KC, KI,
@@ -64,12 +70,11 @@
     setIdOk: (id, t) => { const k = read(KI, SEED_I); if (k[id] !== t) { k[id] = t; write(KI, k); } }
   };
   NEW.forEach(n => { n.role = 'Training ' + n.divisi; }); // role di LP selama onboarding = Training per divisi
-  // kontrak (B-04), it/ga (tim IT & GA), profil/absen (karyawan di LP) = diisi pihak lain. Staff HRD hanya membaca.
+  // kontrak (B-04), profil/absen (karyawan di LP) = diisi pihak lain. Staff HRD hanya membaca.
   const SEED = {
-    'ONB-0002': { idOk: '2026-11-19T09:00', it: '2026-11-20T14:00', hist: [['2026-11-19T09:00', 'LEAP ID divalidasi benar oleh Karina']] },
+    'ONB-0002': { idOk: '2026-11-19T09:00', hist: [['2026-11-19T09:00', 'LEAP ID divalidasi benar oleh Karina']] },
     'ONB-0003': { idOk: '2026-11-21T08:40', hist: [['2026-11-21T08:40', 'LEAP ID divalidasi benar oleh Karina']] },
-    'ONB-0004': { idOk: '2026-11-11T09:00', it: '2026-11-12T15:00', ga: { laptop: 'pribadi', idcard: true, seragam: false, note: '', at: '2026-11-13T09:00' },
-      pub: '2026-11-13T11:00', materi: { umum: 'https://www.youtube.com/watch?v=orientasi-leap', pos: 'https://drive.google.com/file/jobdesk-kurir', lp: { nama: 'Panduan_Training_General_Affair.pdf' } },
+    'ONB-0004': { idOk: '2026-11-11T09:00', pub: '2026-11-13T11:00', materi: { umum: 'https://www.youtube.com/watch?v=orientasi-leap', pos: 'https://drive.google.com/file/jobdesk-kurir', lp: { nama: 'Panduan_Training_General_Affair.pdf' } },
       profil: '2026-11-23T16:00', absen: '2026-11-24T07:52',
       hist: [['2026-11-11T09:00', 'LEAP ID divalidasi benar oleh Karina'], ['2026-11-13T11:00', 'Materi orientasi dikirim ke karyawan baru oleh Karina'], ['2026-11-23T16:00', 'Karyawan melengkapi profil (H-1)'], ['2026-11-24T07:52', 'Karyawan absen hari pertama di LP']] }
   };
@@ -79,10 +84,16 @@
     lp: {} }; // lp[role] = { nama, size, at } (file PDF panduan LP)
 
   const KEY = 'leap_b03_state_v4', KL = 'leap_b03_lib_v5';
-  const blank = () => ({ idOk: null, leap: null, wait: null, kontrak: null, it: null, ga: null, materi: null, pub: null, profil: null, absen: null, intro: false, umum: false, done: null, hist: [] });
+  const blank = () => ({ idOk: null, leap: null, wait: null, kontrak: null, materi: null, pub: null, profil: null, absen: null, intro: false, umum: false, done: null, hist: [] });
   let raw = null, LIB = null;
   try { raw = JSON.parse(localStorage.getItem(KEY)); LIB = JSON.parse(localStorage.getItem(KL)); } catch (e) { /* abaikan */ }
-  LIB = LIB || JSON.parse(JSON.stringify(LIB_SEED));
+  // Data lama di browser bisa berbentuk beda: pastikan bentuknya benar supaya halaman tidak error.
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = null;
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  LIB = isObj(LIB) ? LIB : {};
+  if (!isObj(LIB.umum)) LIB.umum = JSON.parse(JSON.stringify(LIB_SEED.umum));
+  if (!isObj(LIB.pos)) LIB.pos = {};
+  if (!isObj(LIB.lp)) LIB.lp = {};
   const S = {};
   NEW.forEach(n => { S[n.id] = Object.assign(blank(), raw && raw[n.id] ? raw[n.id] : JSON.parse(JSON.stringify(SEED[n.id] || {}))); if (!Array.isArray(S[n.id].hist)) S[n.id].hist = []; });
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KL, JSON.stringify(LIB)); } catch (e) { /* abaikan */ } };
@@ -95,8 +106,9 @@
   }
   const leapOf = n => S[n.id].leap || n.leap;
   const stage = id => { const s = S[id]; return s.done ? ST[4] : !s.idOk ? ST[0] : !s.kontrak ? ST[1] : !s.pub ? ST[2] : ST[3]; };
-  // kelompok untuk kotak ringkasan: aksi = giliran Staff HRD, tunggu = menunggu karyawan absen hari pertama
-  const grp = id => { const st = stage(id); return st === ST[4] ? 'selesai' : st === ST[3] && !S[id].absen ? 'tunggu' : 'aksi'; };
+  // kelompok untuk kotak ringkasan & angka sidebar: aksi = tugas yang dikerjakan di halaman Onboarding ini.
+  // Tahap nomor kontrak dikerjakan di halaman Nomor Kontrak (angkanya dihitung di sana), jadi di sini hanya 'menunggu'.
+  const grp = id => { const st = stage(id); return st === ST[4] ? 'selesai' : st === ST[1] || (st === ST[3] && !S[id].absen) ? 'tunggu' : 'aksi'; };
   const progress = id => { const s = S[id]; return [s.idOk, s.kontrak, s.pub, s.absen, s.done].filter(Boolean).length; };
   const log = (id, t) => S[id].hist.push([nowISO(), t]);
   const needCount = () => NEW.filter(n => grp(n.id) === 'aksi').length;
@@ -198,7 +210,7 @@
     if (!n) { root.innerHTML = '<div class="alert alert-warning">Karyawan tidak ditemukan. <a href="#daftar">Kembali ke daftar</a></div>'; return; }
     const s = S[id], st = stage(id), chk = idChecks(n), chkOk = chk.every(x => x[0]), kr = s.kontrakRec;
     const KS = { ajukan: 'Menunggu ACC Kadiv HRD', revisi: 'Perlu revisi', acc: 'Disetujui, belum diterbitkan', terbit: 'Diterbitkan' };
-    const hist = [[n.diterima + 'T08:00', 'Pelamar dinyatakan diterima. Sistem menerbitkan LEAP ID dan memberi tahu tim IT dan GA']].concat(s.kontrak ? [[s.kontrak.at, `Nomor kontrak training diterbitkan: ${s.kontrak.no}`]] : [], s.hist).sort((a, b) => b[0].localeCompare(a[0]));
+    const hist = [[n.diterima + 'T08:00', 'Pelamar dinyatakan diterima. Sistem menerbitkan LEAP ID']].concat(s.kontrak ? [[s.kontrak.at, `Nomor kontrak training diterbitkan: ${s.kontrak.no}`]] : [], s.hist).sort((a, b) => b[0].localeCompare(a[0]));
     const idle = t => `<div class="small text-secondary"><i class="bi bi-lock me-1"></i>${t}</div>`;
     const ok = t => `<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>${t}</span>`;
     const card = (c, t, body) => `<div class="card card-${c} card-outline mb-0"><div class="card-header"><h3 class="card-title">${t}</h3></div><div class="card-body">${body}</div></div>`;
@@ -237,22 +249,13 @@
     // 4. Hari pertama: sesi pengenalan & pengumuman
     const c4 = card('success', '4. Hari pertama & penyambutan', !s.pub ? idle('Terbuka setelah materi dikirim.') : `
       <ul class="list-unstyled mb-3">${row(!!s.absen, 'Karyawan absen hari pertama di LP', s.absen ? ft(s.absen) : `Belum absen. Mulai kerja ${fd(n.mulai)}`)}</ul>
-      ${!s.absen ? '' : `
+      ${!s.absen ? '<div class="small text-secondary"><i class="bi bi-hourglass-split me-1"></i>Menunggu karyawan absen di hari pertama. Setelah itu, di sini kamu mengisi sesi pengenalan tim, menayangkan pengumuman penyambutan, lalu menyelesaikan onboarding.</div>' : `
       <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="chkIntro" ${s.intro ? 'checked' : ''} ${s.done ? 'disabled' : ''}><label class="form-check-label" for="chkIntro">Sesi pengenalan tim/kolega (±20 menit) sudah dilaksanakan</label></div>
       <label class="form-label small fw-semibold" for="inUmum">Pengumuman penyambutan di dashboard LP</label>
       <textarea id="inUmum" class="form-control mb-2" rows="2" ${s.umum ? 'readonly' : ''}>${esc(s.umumTxt || `Selamat bergabung, ${n.nama}! Bergabung di ${n.divisi} sebagai ${n.posisi}.`)}</textarea>
       ${s.umum ? `<div class="small text-success mb-3"><i class="bi bi-megaphone me-1"></i>Tayang di dashboard LP · ${ft(s.umum)}</div>` : '<button type="button" class="btn btn-outline-primary mb-3" data-act="announce"><i class="bi bi-megaphone me-1"></i>Tayangkan pengumuman</button>'}
       ${s.done ? `${ok(`Onboarding selesai · ${ft(s.done)}`)}<div class="form-text">Lanjut ke masa training dan evaluasi.</div>` : `<div><button type="button" class="btn btn-success" data-act="done" ${s.intro && s.umum ? '' : 'disabled'}><i class="bi bi-flag me-1"></i>Selesaikan onboarding</button></div>`}`}`);
 
-    // Perlengkapan kerja (GA dinotifikasi, Staff HRD mencatat kebutuhannya)
-    const g = s.ga || { laptop: '', idcard: false, seragam: false, note: '' }, dis = s.done ? 'disabled' : '';
-    const cg = card('secondary', 'Perlengkapan kerja (GA)', `
-      <select id="gaLaptop" class="form-select form-select-sm mb-2" ${dis}><option value="">Laptop/komputer: belum ditentukan</option><option value="pribadi" ${g.laptop === 'pribadi' ? 'selected' : ''}>Milik pribadi</option><option value="kantor" ${g.laptop === 'kantor' ? 'selected' : ''}>Disiapkan kantor</option></select>
-      <div class="form-check"><input class="form-check-input" type="checkbox" id="gaId" ${g.idcard ? 'checked' : ''} ${dis}><label class="form-check-label" for="gaId">ID Card</label></div>
-      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="gaUni" ${g.seragam ? 'checked' : ''} ${dis}><label class="form-check-label" for="gaUni">Seragam kerja (tentatif / khusus PBJ)</label></div>
-      <textarea id="gaNote" class="form-control form-control-sm mb-2" rows="2" placeholder="Keperluan lain (opsional)" ${dis}>${esc(g.note || '')}</textarea>
-      <button type="button" class="btn btn-sm btn-primary" data-act="saveGa" ${dis}>${s.ga ? 'Perbarui & kirim ke GA' : 'Simpan & kirim ke GA'}</button>
-      ${s.ga ? `<div class="form-text text-success">Dikirim ke GA · ${ft(s.ga.at)}</div>` : ''}`);
 
     root.innerHTML = `
       <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
@@ -262,7 +265,6 @@
       <div class="row g-4">
         <div class="col-lg-4 d-flex flex-column gap-4">
           ${card('primary', 'Data karyawan baru', kv([['Email', esc(n.email)], ['No WA', `${n.wa} (<a href="${wa(n.wa)}" target="_blank" rel="noopener">Link WA</a>)`], ['Diterima', fd(n.diterima)], ['Mulai kerja', fd(n.mulai)]]))}
-          ${cg}
           ${card('info', 'Riwayat', `<ul class="tl">${hist.map(([t, x]) => `<li><div class="small text-secondary">${ft(t)}</div>${esc(x)}</li>`).join('')}</ul>`)}
         </div>
         <div class="col-lg-8 d-flex flex-column gap-4">${c1}${c2}${c3}${c4}</div>
@@ -278,7 +280,6 @@
     }
     if (a === 'sysReissue') { s.leap = 'LEAP-26-' + String(200 + Object.values(S).filter(x => x.leap).length + 1).padStart(4, '0'); s.wait = null; log(id, `Sistem menerbitkan ulang LEAP ID: ${s.leap}`); notify('person-badge', 'info', 'LEAP ID baru diterbitkan', `${n.nama} · nomor baru perlu divalidasi`, `B03.html#detail-${id}`); toast('LEAP ID baru diterima, silakan validasi ulang', 'success'); }
     if (a === 'pub') { s.materi = { umum: LIB.umum.url, pos: posLink(n), lp: LIB.lp[pickRole(n)] }; s.pub = nowISO(); log(id, `Materi orientasi dikirim ke karyawan baru oleh ${ME}`); toast(`Notifikasi dikirim ke ${n.nama}`, 'success'); }
-    if (a === 'saveGa') { s.ga = { laptop: $('#gaLaptop').value, idcard: $('#gaId').checked, seragam: $('#gaUni').checked, note: $('#gaNote').value.trim(), at: nowISO() }; log(id, `Kebutuhan perlengkapan kerja dikirim ke GA oleh ${ME}`); toast('Notifikasi dikirim ke GA', 'success'); }
     if (a === 'announce') { const t = $('#inUmum').value.trim(); if (!t) return toast('Isi teks pengumuman dulu', 'danger'); s.umumTxt = t; s.umum = nowISO(); log(id, `Pengumuman penyambutan ditayangkan di dashboard LP oleh ${ME}`); toast('Pengumuman tayang di dashboard LP', 'success'); }
     if (a === 'done') { s.done = nowISO(); log(id, `Sesi pengenalan & pengumuman selesai. Onboarding diselesaikan oleh ${ME}`); toast('Onboarding selesai', 'success'); }
     if (a === 'remind') { log(id, `Pengingat isi data diri dikirim ke ${n.nama} lewat WhatsApp oleh ${ME}`); save(); setTimeout(() => renderDetail(id), 80); return; }
@@ -311,9 +312,8 @@
     bind('#detailRoot', 'change', e => {
       const pkk = e.target.closest('[data-pick]');
       if (pkk && curId) { S[curId][pkk.dataset.pick === 'pos' ? 'posPick' : 'rolePick'] = pkk.value; save(); renderDetail(curId); return; }
-      const c = e.target.closest('#chkIntro, #chkUmum, #chkIt, #chkGa'); if (!c || !curId) return;
-      const k = { chkIntro: 'intro', chkUmum: 'umum', chkIt: 'it', chkGa: 'ga' }[c.id], s = S[curId];
-      if (k === 'it' || k === 'ga') { s[k] = c.checked ? nowISO() : null; log(curId, `${k === 'it' ? 'Akses email & LP (IT)' : 'Kebutuhan karyawan baru (GA)'} ${c.checked ? 'dikonfirmasi siap' : 'konfirmasi dibatalkan'} oleh ${ME}`); } else s[k] = c.checked;
+      const c = e.target.closest('#chkIntro'); if (!c || !curId) return;
+      S[curId].intro = c.checked;
       save(); renderDetail(curId);
     });
     bind('#pustakaRoot', 'click', e => {

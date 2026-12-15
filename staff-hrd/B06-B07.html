@@ -130,8 +130,6 @@
           <div class="card card-primary card-outline mb-4">
             <div class="card-header d-flex flex-wrap align-items-center gap-2">
               <h3 class="card-title me-auto">Daftar karyawan</h3>
-              <button type="button" class="btn btn-sm btn-success" id="btnExportSemua"><i class="bi bi-file-earmark-excel me-1"></i>Export Semua</button>
-              <button type="button" class="btn btn-sm btn-primary" id="btnVerifikasi"><i class="bi bi-check2-all me-1"></i>Verifikasi Manual</button>
             </div>
             <div class="card-body pt-3 pb-2">
               <label class="d-flex align-items-center gap-2 mb-0">Show
@@ -190,7 +188,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
-                <button class="btn btn-primary" id="previewDownloadBtn"><i class="bi bi-download"></i> Download</button>
+                <button class="btn btn-primary" id="previewDownloadBtn"><i class="bi bi-download"></i> Unduh</button>
             </div>
         </div>
     </div>
@@ -254,26 +252,6 @@
     </div>
 </div>
 
-<!-- MODAL VERIFIKASI MANUAL -->
-<div class="modal fade" id="verifikasiModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <div>
-                    <h5 class="modal-title mb-1"><i class="bi bi-check2-all me-2 text-primary"></i>Verifikasi Manual - Data Belum Lengkap</h5>
-                    <small class="text-muted" id="verifikasiSubtitle">Memverifikasi karyawan dengan data belum lengkap</small>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body" id="verifikasiModalBody"></div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
-                <button class="btn btn-warning" id="verifikasiNotifBtn"><i class="bi bi-bell"></i> Minta Semua Melengkapi</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/browser/overlayscrollbars.browser.es6.min.js"></script>
@@ -282,6 +260,6 @@
 <script src="../assets/js/notif.js"></script>
 <script src="../assets/js/main.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-<script src="../assets/js/staff-hrd/b06-b07.js"></script>
+<script src="../assets/js/B06-B07.js"></script>
 </body>
 </html>

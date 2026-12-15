@@ -2,19 +2,19 @@
    B-10 Performance & Surat Peringatan - Staff HRD (AdminLTE 4)
    Mengikuti flowchart B-10 (lane Staff HRD) + notula:
      SP:
-       1. Kadiv Lain mengajukan warning letter + bukti (link Drive). Sistem kirim WA ke Staff HRD & Kadiv HRD
-       2. Staff HRD hanya menerima notifikasi. Kadiv HRD meninjau bukti, diskusi internal, memutuskan penerbitan
+       1. Kadiv Lain mengajukan warning letter + bukti (link Drive). Sistem kirim notifikasi WA + LP ke Staff HRD & Kadiv HRD
+       2. Staff HRD menerima notifikasi (WA + LP). Kadiv HRD meninjau bukti, diskusi internal, memutuskan penerbitan
        3. Disetujui -> Staff HRD input nomor surat + pilih kategori (SP1 / SP2 / SP3; boleh langsung SP3 untuk pelanggaran berat)
           Freelance tidak memakai SP: Surat Keberatan / Penghentian Kontrak
        4. Kadiv HRD menetapkan masa berlaku sesuai kategori (usulan notula: 6 bulan). Sistem simpan histori,
           surat tampil di tab Warning Letter karyawan
-       5. Karyawan terima / tolak (alasan tertulis). Tolak -> WA ke Kadiv Lain, Kadiv HRD memberi masukan di diskusi internal,
-          berita acara tercatat di histori SP, lalu Kepala Leap memutuskan SP berlaku atau dibatalkan
-     KPI:
-       Template disusun Kadiv Lain / Kadiv HRD / Kepala Leap, karyawan self-assessment, atasan menilai.
-       Flowchart tidak punya lane Staff HRD di KPI, jadi di sini hanya tampilan baca (pemantauan), tidak ada tombol ubah.
-   Semua data di bawah = CONTOH. Ganti SEED / EMP / KPI / TPL dengan data asli (API).
-   Bagian bertanda "Simulasi prototipe" meniru aksi role lain (Kadiv HRD, Karyawan, Kepala Leap). Hapus saat tersambung.
+       5. Karyawan terima / tolak (alasan tertulis). Tolak -> WA + LP ke Kadiv Lain, Kadiv HRD memberi masukan di diskusi internal,
+          berita acara dicatat sistem di histori SP, lalu Kepala Leap memutuskan SP berlaku atau dibatalkan
+     Staff HRD hanya: menerima notifikasi, menginput nomor surat, dan memilih kategori. Langkah role lain
+     (Kadiv HRD, karyawan, Kepala Leap, berita acara oleh sistem) hanya tampil sebagai status, tanpa tombol aksi.
+     KPI tidak punya lane Staff HRD di flowchart, jadi tidak ada di halaman ini.
+     Notifikasi dikirim lewat WA dan LP (bel notifikasi).
+   Semua data di bawah = CONTOH. Ganti SEED / EMP dengan data asli (API).
    ========================================================= */
 (function () {
   'use strict';
@@ -78,23 +78,24 @@
     terbitkan: ['Perlu diterbitkan', 'primary'],
     masa: ['Menunggu masa berlaku (Kadiv HRD)', 'secondary'],
     resp: ['Menunggu respon karyawan', 'info'],
-    diskusi: ['Ditolak karyawan, perlu berita acara', 'warning'],
+    diskusi: ['Ditolak karyawan, diskusi internal', 'warning'],
     kepala: ['Menunggu keputusan Kepala Leap', 'secondary'],
     berlaku: ['Berlaku', 'success'],
     batal: ['Dibatalkan', 'dark']
   };
-  const WAIT = ['kadiv', 'masa', 'resp', 'kepala'];
+  const WAIT = ['kadiv', 'masa', 'resp', 'diskusi', 'kepala'];
+  const CH = 'WA + LP'; // saluran notifikasi
 
   function mkHist(r) {
     const t = r.t || {}, h = [
       [r.at, `${r.kadiv} (Kadiv) mengajukan ${r.jenis === 'SP' ? 'warning letter' : 'surat keberatan / penghentian kontrak'} dengan bukti link Drive`],
-      [r.at, 'Sistem mengirim WA ke Staff HRD dan Kadiv HRD']
+      [r.at, `Sistem mengirim notifikasi (${CH}) ke Staff HRD dan Kadiv HRD`]
     ];
     if (t.kh) h.push([t.kh, r.kh === 'ya' ? `${KADIV} meninjau bukti dan diskusi internal: penerbitan disetujui` : `${KADIV} tidak menyetujui penerbitan: ${r.khAlasan}`]);
     if (t.doc) h.push([t.doc, `Staff HRD menginput nomor ${r.no} dan memilih kategori ${r.kat}`]);
     if (t.masa) h.push([t.masa, `${KADIV} menetapkan masa berlaku ${fd(r.mulai)} s.d. ${fd(r.akhir)}. Surat tampil di tab Warning Letter karyawan`]);
     if (t.resp) h.push([t.resp, r.resp.hasil === 'diterima' ? 'Karyawan menerima surat' : `Karyawan menolak surat: ${r.resp.alasan}`]);
-    if (t.ba) h.push([t.ba, `Berita acara diskusi internal diunggah (${r.ba.nama})`]);
+    if (t.ba) h.push([t.ba, `Berita acara diskusi internal tercatat di histori SP (${r.ba.nama})`]);
     if (t.kep) h.push([t.kep, r.kep === 'ya' ? `${KEPALA} memutuskan surat berlaku. Karyawan dan Kadiv diberi tahu` : `${KEPALA} membatalkan surat. Karyawan dan Kadiv diberi tahu`]);
     return h;
   }
@@ -114,34 +115,7 @@
     R({ id: 'PSP-0007', emp: 'E07', jenis: 'SP', kadiv: 'Momo', alasan: 'Meninggalkan kelas sebelum waktu selesai tanpa izin.', drive: DRV('0007'), at: '2026-06-10T09:30', st: 'berlaku', kh: 'ya', no: 'SP1/006/HRD/VI/2026', kat: 'SP1', perihal: KAT.SP1.perihal, terbit: '2026-06-18', mulai: '2026-06-18', akhir: '2026-12-18', resp: { hasil: 'diterima', at: '2026-06-19T09:00', alasan: '' }, t: { kh: '2026-06-15T10:00', doc: '2026-06-17T09:00', masa: '2026-06-18T09:00', resp: '2026-06-19T09:00' } }),
     R({ id: 'PSP-0008', emp: 'E11', jenis: 'SP', kadiv: 'Irene', alasan: 'Kendaraan operasional dipakai di luar keperluan kantor.', drive: DRV('0008'), at: '2026-02-24T09:00', st: 'berlaku', kh: 'ya', no: 'SP1/003/HRD/III/2026', kat: 'SP1', perihal: KAT.SP1.perihal, terbit: '2026-03-02', mulai: '2026-03-02', akhir: '2026-09-02', resp: { hasil: 'diterima', at: '2026-03-03T09:00', alasan: '' }, t: { kh: '2026-02-27T10:00', doc: '2026-03-01T09:00', masa: '2026-03-02T09:00', resp: '2026-03-03T09:00' } }),
     R({ id: 'PSP-0009', emp: 'E05', jenis: 'SP', kadiv: 'Joy', alasan: 'Terlambat 3 kali dalam seminggu.', drive: DRV('0009'), at: '2026-11-09T09:00', st: 'tolak_kadiv', kh: 'tidak', khAlasan: 'Cukup teguran lisan dan pantau 2 minggu ke depan.', t: { kh: '2026-11-10T11:00' } }),
-    R({ id: 'PSP-0010', emp: 'E12', jenis: 'SP', kadiv: 'Irene', alasan: 'Menolak penugasan lembur yang sudah disepakati.', drive: DRV('0010'), at: '2026-09-28T09:00', st: 'batal', kh: 'ya', no: 'SP1/011/HRD/X/2026', kat: 'SP1', perihal: KAT.SP1.perihal, terbit: '2026-10-05', mulai: '2026-10-05', akhir: '2027-04-05', resp: { hasil: 'ditolak', at: '2026-10-06T09:00', alasan: 'Penugasan lembur belum disetujui tertulis oleh saya.' }, ba: { nama: 'BA_diskusi_PSP-0010.pdf', ringkas: 'Penugasan lembur ternyata belum ada persetujuan tertulis. Kadiv HRD menyarankan SP dibatalkan.', at: '2026-10-09T15:00', by: ME }, kep: 'tidak', t: { kh: '2026-10-02T10:00', doc: '2026-10-04T09:00', masa: '2026-10-05T09:00', resp: '2026-10-06T09:00', ba: '2026-10-09T15:00', kep: '2026-10-12T10:00' } })
-  ];
-
-  // KPI: [self-assessment, nilai Kadiv] skala 100 (skala 1-5 dikali 20). null = belum diisi.
-  const PERS = ['Q2 2026', 'Q3 2026', 'Q4 2026'];
-  const KPI_OK = 75;   // ambang "memenuhi kriteria" (CONTOH, belum ada ketetapan: sesuaikan)
-  const KPI = {
-    E01: { 'Q2 2026': [80, 82], 'Q3 2026': [84, 86], 'Q4 2026': [85, null] },
-    E02: { 'Q2 2026': [70, 62], 'Q3 2026': [68, 60], 'Q4 2026': [72, null] },
-    E03: { 'Q2 2026': [75, 78], 'Q3 2026': [60, 55], 'Q4 2026': [null, null] },
-    E04: { 'Q2 2026': [82, 80], 'Q3 2026': [79, 81], 'Q4 2026': [80, null] },
-    E05: { 'Q2 2026': [77, 70], 'Q3 2026': [74, 76], 'Q4 2026': [78, null] },
-    E06: { 'Q2 2026': [88, 90], 'Q3 2026': [86, 92], 'Q4 2026': [90, null] },
-    E07: { 'Q2 2026': [72, 68], 'Q3 2026': [65, 58], 'Q4 2026': [70, null] },
-    E08: { 'Q2 2026': [80, 84], 'Q3 2026': [82, 80], 'Q4 2026': [83, null] },
-    E09: { 'Q2 2026': [76, 74], 'Q3 2026': [81, 79], 'Q4 2026': [84, null] },
-    E10: { 'Q2 2026': [70, 74], 'Q3 2026': [75, 78], 'Q4 2026': [80, null] },
-    E11: { 'Q2 2026': [66, 70], 'Q3 2026': [72, 74], 'Q4 2026': [71, null] },
-    E12: { 'Q2 2026': [81, 85], 'Q3 2026': [79, 83], 'Q4 2026': [null, null] }
-  };
-  const COMMON = ['Kerja sama tim', 'Inisiatif dan rasa tanggung jawab', 'Kedisiplinan dan kehadiran'];
-  const TPL = [
-    { untuk: 'Karyawan Business Development', by: 'Joy (Kadiv Business Development)', q: ['Pencapaian target kerja sama / penjualan', 'Kualitas follow-up prospek', 'Ketepatan laporan aktivitas'].concat(COMMON) },
-    { untuk: 'Karyawan Finance', by: 'Nayeon (Kadiv Finance)', q: ['Ketepatan dan ketelitian pencatatan', 'Ketepatan waktu penutupan laporan', 'Kepatuhan terhadap prosedur kas'].concat(COMMON) },
-    { untuk: 'Karyawan General Affair', by: 'Irene (Kadiv General Affair)', q: ['Kecepatan menangani permintaan layanan', 'Pengelolaan aset dan perlengkapan', 'Ketepatan dokumen operasional'].concat(COMMON) },
-    { untuk: 'Karyawan Pendidikan', by: 'Momo (Kadiv Pendidikan)', q: ['Kualitas penyampaian materi', 'Kesiapan bahan ajar', 'Umpan balik dari peserta'].concat(COMMON) },
-    { untuk: 'Karyawan Human Resource Department', by: `${KADIV}`, q: ['Ketepatan proses administrasi SDM', 'Kerahasiaan dan akurasi data karyawan', 'Kecepatan menindaklanjuti permintaan'].concat(COMMON) },
-    { untuk: 'Kadiv semua divisi', by: KEPALA, q: ['Pencapaian target divisi', 'Kualitas pembinaan bawahan', 'Pengambilan keputusan', 'Koordinasi lintas divisi'].concat(COMMON) }
+    R({ id: 'PSP-0010', emp: 'E12', jenis: 'SP', kadiv: 'Irene', alasan: 'Menolak penugasan lembur yang sudah disepakati.', drive: DRV('0010'), at: '2026-09-28T09:00', st: 'batal', kh: 'ya', no: 'SP1/011/HRD/X/2026', kat: 'SP1', perihal: KAT.SP1.perihal, terbit: '2026-10-05', mulai: '2026-10-05', akhir: '2027-04-05', resp: { hasil: 'ditolak', at: '2026-10-06T09:00', alasan: 'Penugasan lembur belum disetujui tertulis oleh saya.' }, ba: { nama: 'BA_diskusi_PSP-0010.pdf', ringkas: 'Penugasan lembur ternyata belum ada persetujuan tertulis. Kadiv HRD menyarankan SP dibatalkan.', at: '2026-10-09T15:00', by: 'Sistem' }, kep: 'tidak', t: { kh: '2026-10-02T10:00', doc: '2026-10-04T09:00', masa: '2026-10-05T09:00', resp: '2026-10-06T09:00', ba: '2026-10-09T15:00', kep: '2026-10-12T10:00' } })
   ];
 
   // ---------------- STATE (localStorage, opsional) ----------------
@@ -152,7 +126,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* abaikan */ } };
   const reqOf = id => S.req.find(r => r.id === id);
 
-  const notify = (ic, c, t, d, h) => { if (window.pushNotif) window.pushNotif({ id: `${ic}-${Date.now()}`, ic, c, t, d, w: stamp(), h }); };
+  const notify = (ic, c, t, d, h) => { if (window.pushNotif) window.pushNotif({ id: `${ic}-${Date.now()}`, ic, c, t, d: `${d} · via ${CH}`, w: stamp(), h }); };
   function toast(msg, type = 'dark') {
     const t = document.createElement('div');
     t.className = `toast-lite text-bg-${type}`; t.textContent = msg;
@@ -162,7 +136,7 @@
   }
 
   // ---------------- TURUNAN ----------------
-  const needs = r => r.st === 'terbitkan' || r.st === 'diskusi';
+  const needs = r => r.st === 'terbitkan';
   const isAktif = r => r.st === 'berlaku' && !!r.akhir && r.akhir >= TODAY;
   const sisa = r => (r.akhir ? dd(TODAY, r.akhir) : null);
   function statusOf(r) {
@@ -193,8 +167,7 @@
     badges();
     const all = S.req, cnt = f => all.filter(f).length;
     $('#pBoxes').innerHTML = info('Perlu diterbitkan', 'send-check', 'primary', cnt(r => r.st === 'terbitkan'), 'terbitkan', PF.box === 'terbitkan')
-      + info('Perlu berita acara', 'file-earmark-arrow-up', 'warning', cnt(r => r.st === 'diskusi'), 'diskusi', PF.box === 'diskusi')
-      + info('Menunggu pihak lain', 'hourglass-split', 'secondary', cnt(r => WAIT.includes(r.st)), 'wait', PF.box === 'wait')
+      + info('Diproses pihak lain', 'hourglass-split', 'secondary', cnt(r => WAIT.includes(r.st)), 'wait', PF.box === 'wait')
       + info('Semua pengajuan', 'inboxes', 'info', all.length, '', !PF.box);
     const q = PF.q.toLowerCase();
     const rows = all.filter(r => {
@@ -204,7 +177,7 @@
     }).sort((a, b) => (needs(b) ? 1 : 0) - (needs(a) ? 1 : 0) || b.at.localeCompare(a.at));
     $('#pCount').textContent = `${rows.length} dari ${all.length} pengajuan`;
     $('#pBody').innerHTML = rows.length ? rows.map(r => {
-      const e = EMP[r.emp], btn = r.st === 'terbitkan' ? ['btn-primary', 'Terbitkan'] : r.st === 'diskusi' ? ['btn-warning', 'Unggah berita acara'] : ['btn-outline-primary', 'Detail'];
+      const e = EMP[r.emp], btn = r.st === 'terbitkan' ? ['btn-primary', 'Terbitkan'] : ['btn-outline-primary', 'Detail'];
       return `<tr><td class="text-nowrap">${r.id}</td>
         <td><div class="fw-semibold">${esc(e.n)}</div><div class="small text-secondary">${esc(e.d)} · ${e.s}</div></td>
         <td><span class="badge rounded-pill text-bg-${r.jenis === 'SP' ? 'primary' : 'info'}">${JENIS_S[r.jenis]}</span>${r.kat ? `<div class="mt-1">${katBadge(r.kat)}</div>` : ''}</td>
@@ -216,8 +189,6 @@
 
   // ---------------- DETAIL ----------------
   let curId = '';
-  const sim = (who, inner) => `<div class="rule-box mt-3"><div class="small fw-semibold mb-2"><i class="bi bi-wrench-adjustable me-1"></i>Simulasi prototipe (hapus saat tersambung ke role ${who})</div>${inner}</div>`;
-  const alasanBox = ph => `<input id="sAlasan" class="form-control form-control-sm mb-2" placeholder="${ph}">`;
 
   function formTerbit(r) {
     const e = EMP[r.emp], a = spAktif(r.emp), opts = KAT_BY[r.jenis], def = r.jenis === 'SP' ? saranOf(r.emp) : 'Surat Keberatan';
@@ -239,7 +210,7 @@
       </div>
       <div class="alert alert-danger d-none mt-3 mb-0" id="fErr" role="alert"></div>
       <button type="button" class="btn btn-primary mt-3" data-act="terbitkan"><i class="bi bi-send me-1"></i>Simpan &amp; teruskan</button>
-      <div class="form-text mt-2">Setelah disimpan, ${KADIV} menetapkan masa berlaku. Surat baru tampil di tab Warning Letter karyawan setelah masa berlaku ditetapkan. Penghentian Kontrak langsung tampil tanpa masa berlaku.</div>`);
+      <div class="form-text mt-2">Setelah disimpan, sistem mengirim notifikasi (${CH}) ke ${KADIV} untuk menetapkan masa berlaku. Surat baru tampil di tab Warning Letter karyawan setelah masa berlaku ditetapkan. Penghentian Kontrak langsung tampil tanpa masa berlaku.</div>`);
   }
 
   function suratInfo(r) {
@@ -253,25 +224,17 @@
 
   function stage(r) {
     if (r.st === 'kadiv') return card('secondary', 'Menunggu keputusan Kadiv HRD',
-      `<p class="small mb-0">Staff HRD hanya menerima notifikasi pengajuan. ${KADIV} meninjau bukti dan berdiskusi internal. Tombol terbitkan baru muncul setelah penerbitan disetujui.</p>`
-      + sim(KADIV, alasanBox('Alasan jika tidak disetujui (wajib)') + '<div class="d-flex gap-2"><button type="button" class="btn btn-sm btn-success" data-act="kadiv-ya">Setujui penerbitan</button><button type="button" class="btn btn-sm btn-outline-danger" data-act="kadiv-tidak">Tidak disetujui</button></div>'));
+      `<p class="small mb-0">Staff HRD sudah menerima notifikasi pengajuan (${CH}). ${KADIV} meninjau bukti dan berdiskusi internal. Form nomor dan kategori surat baru muncul setelah penerbitan disetujui.</p>`);
     if (r.st === 'tolak_kadiv') return card('dark', 'Tidak disetujui Kadiv HRD', `<div class="small">${KADIV} memutuskan tidak menerbitkan surat.</div><div class="mt-2">Alasan: ${esc(r.khAlasan)}</div>`);
     if (r.st === 'terbitkan') return formTerbit(r);
     if (r.st === 'masa') return card('secondary', 'Menunggu penetapan masa berlaku', suratInfo(r)
-      + sim(KADIV, `<div class="row g-2 align-items-end"><div class="col-sm-6"><label class="form-label small mb-1" for="sAkhir">Berlaku sampai (usulan notula: 6 bulan)</label><input id="sAkhir" type="date" class="form-control form-control-sm" value="${addMonths(r.terbit, 6)}"></div>
-        <div class="col-sm-6"><button type="button" class="btn btn-sm btn-success" data-act="masa">Tetapkan masa berlaku</button></div></div>`));
-    if (r.st === 'resp') return card('info', 'Menunggu respon karyawan', suratInfo(r) + '<div class="small text-secondary mt-2">Surat sudah tampil di tab Warning Letter karyawan. Karyawan memilih Terima atau menolak dengan alasan tertulis.</div>'
-      + sim('Karyawan', alasanBox('Alasan penolakan (wajib jika menolak)') + '<div class="d-flex gap-2"><button type="button" class="btn btn-sm btn-success" data-act="resp-terima">Terima</button><button type="button" class="btn btn-sm btn-outline-danger" data-act="resp-tolak">Tolak</button></div>'));
-    if (r.st === 'diskusi') return card('warning', 'Karyawan menolak: unggah berita acara', `${suratInfo(r)}
-      <div class="alert alert-warning small mt-3"><b>Sanggahan karyawan</b> · ${ft(r.resp.at)}<br>${esc(r.resp.alasan)}</div>
-      <p class="small text-secondary">Sistem sudah mengirim WA ke ${esc(r.kadiv)} (Kadiv) untuk diminta pendapat dalam diskusi internal. ${KADIV} memberi masukan. Setelah diskusi, unggah berita acara agar tercatat di histori SP. ${KEPALA} lalu memutuskan apakah surat berlaku.</p>
-      <div class="row g-3"><div class="col-md-5"><label class="form-label small fw-semibold" for="fBaFile">Berita acara diskusi internal</label><input id="fBaFile" type="file" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"></div>
-        <div class="col-md-7"><label class="form-label small fw-semibold" for="fBaRingkas">Ringkasan diskusi dan masukan ${KADIV}</label><textarea id="fBaRingkas" class="form-control" rows="2"></textarea></div></div>
-      <div class="alert alert-danger d-none mt-3 mb-0" id="fErr" role="alert"></div>
-      <button type="button" class="btn btn-warning mt-3" data-act="ba"><i class="bi bi-upload me-1"></i>Unggah berita acara</button>`);
+      + `<div class="small text-secondary mt-2">${KADIV} menetapkan masa berlaku sesuai kategori. Setelah itu sistem menyimpan ke histori dan surat tampil di tab Warning Letter karyawan.</div>`);
+    if (r.st === 'resp') return card('info', 'Menunggu respon karyawan', suratInfo(r) + '<div class="small text-secondary mt-2">Surat sudah tampil di tab Warning Letter karyawan. Karyawan memilih terima atau menolak dengan alasan tertulis.</div>');
+    if (r.st === 'diskusi') return card('warning', 'Karyawan menolak: diskusi internal', `${suratInfo(r)}
+      <div class="alert alert-warning small mt-3 mb-2"><b>Sanggahan karyawan</b> · ${ft(r.resp.at)}<br>${esc(r.resp.alasan)}</div>
+      <p class="small text-secondary mb-0">Sistem mengirim notifikasi (${CH}) ke ${esc(r.kadiv)} (Kadiv) untuk diminta pendapat dalam diskusi internal. ${KADIV} memberi masukan, lalu sistem mencatat berita acara di histori SP. ${KEPALA} kemudian memutuskan apakah surat berlaku.</p>`);
     if (r.st === 'kepala') return card('secondary', `Menunggu keputusan ${KEPALA}`, `${suratInfo(r)}
-      <div class="alert alert-light border small mt-3"><b><i class="bi bi-paperclip me-1"></i>${esc(r.ba.nama)}</b> · diunggah ${esc(r.ba.by)}, ${ft(r.ba.at)}<br>${esc(r.ba.ringkas)}</div>`
-      + sim(KEPALA, '<div class="d-flex gap-2"><button type="button" class="btn btn-sm btn-success" data-act="kep-ya">Surat berlaku</button><button type="button" class="btn btn-sm btn-outline-danger" data-act="kep-tidak">Surat dibatalkan</button></div>'));
+      <div class="alert alert-light border small mt-3 mb-0"><b><i class="bi bi-paperclip me-1"></i>${esc(r.ba.nama)}</b> · dicatat ${esc(r.ba.by)}, ${ft(r.ba.at)}<br>${esc(r.ba.ringkas)}</div>`);
     // berlaku / batal
     const resp = r.resp ? `<div class="small mt-3">Respon karyawan: <b>${r.resp.hasil === 'diterima' ? 'Diterima' : 'Ditolak'}</b> · ${ft(r.resp.at)}${r.resp.alasan ? `<br>Alasan: ${esc(r.resp.alasan)}` : ''}</div>` : '';
     const ba = r.ba ? `<div class="small mt-2"><i class="bi bi-paperclip me-1"></i>Berita acara: ${esc(r.ba.nama)}<br>${esc(r.ba.ringkas)}</div>` : '';
@@ -311,65 +274,26 @@
     toast(msg, 'danger');
   }
   function act(a) {
-    const r = reqOf(curId); if (!r) return;
+    const r = reqOf(curId); if (!r || a !== 'terbitkan' || r.st !== 'terbitkan') return;
     const nm = EMP[r.emp].n, link = `B10.html#detail-${r.id}`;
-    if (a === 'kadiv-ya') {
-      r.kh = 'ya'; r.st = 'terbitkan'; r.hist.push([stamp(), `${KADIV} meninjau bukti dan diskusi internal: penerbitan disetujui`]);
-      notify('send-check', 'primary', 'Penerbitan disetujui Kadiv HRD', `${r.id} · ${nm} · siap diterbitkan`, link);
-      toast('Disetujui. Staff HRD bisa menerbitkan surat', 'success');
-    } else if (a === 'kadiv-tidak') {
-      const al = val('#sAlasan'); if (!al) { if ($('#sAlasan')) $('#sAlasan').classList.add('is-invalid'); return toast('Isi alasan dulu', 'danger'); }
-      r.kh = 'tidak'; r.khAlasan = al; r.st = 'tolak_kadiv'; r.hist.push([stamp(), `${KADIV} tidak menyetujui penerbitan: ${al}`]);
-      toast('Tidak disetujui', 'secondary');
-    } else if (a === 'terbitkan') {
-      const no = val('#fNo'), kat = val('#fKat'), perihal = val('#fPerihal');
-      if (!no) return fail('Nomor surat wajib diisi', '#fNo');
-      if (S.req.some(x => x.id !== r.id && (x.no || '').toLowerCase() === no.toLowerCase())) return fail('Nomor surat sudah dipakai', '#fNo');
-      if (!KAT_BY[r.jenis].includes(kat)) return fail('Kategori tidak sesuai jenis pengajuan');
-      if (!perihal) return fail('Perihal wajib diisi', '#fPerihal');
-      r.no = no; r.kat = kat; r.perihal = perihal; r.terbit = TODAY;
-      r.hist.push([stamp(), `Staff HRD (${ME}) menginput nomor ${no} dan memilih kategori ${kat}`]);
-      if (kat === 'Penghentian Kontrak') {
-        r.mulai = TODAY; r.akhir = ''; r.st = 'resp';
-        r.hist.push([stamp(), 'Surat tampil di tab Warning Letter karyawan (tanpa masa berlaku)']);
-        notify('envelope-paper', 'info', 'Surat diterbitkan', `${r.no} · ${nm} · ${kat}`, link);
-        toast('Surat diterbitkan ke karyawan', 'success');
-      } else {
-        r.st = 'masa';
-        notify('calendar-event', 'secondary', 'Masa berlaku perlu ditetapkan', `${r.no} · ${nm} · ${kat}`, link);
-        toast(`Tersimpan. WA terkirim ke ${KADIV} untuk menetapkan masa berlaku`, 'success');
-      }
-    } else if (a === 'masa') {
-      const akhir = val('#sAkhir');
-      if (!akhir || akhir <= r.terbit) return toast('Tanggal berakhir harus setelah tanggal terbit', 'danger');
-      r.mulai = r.terbit; r.akhir = akhir; r.st = 'resp';
-      r.hist.push([stamp(), `${KADIV} menetapkan masa berlaku ${fd(r.mulai)} s.d. ${fd(akhir)}. Surat tampil di tab Warning Letter karyawan`]);
-      notify('envelope-paper', 'info', 'Surat diterbitkan', `${r.no} · ${nm} · berlaku s.d. ${fd(akhir)}`, link);
-      toast('Masa berlaku ditetapkan. Surat tampil di karyawan', 'success');
-    } else if (a === 'resp-terima') {
-      r.resp = { hasil: 'diterima', at: stamp(), alasan: '' }; r.st = 'berlaku'; r.hist.push([stamp(), 'Karyawan menerima surat']);
-      notify('check2-circle', 'success', 'Karyawan menerima surat', `${r.no} · ${nm}`, link);
-      toast('Karyawan menerima. Surat berlaku', 'success');
-    } else if (a === 'resp-tolak') {
-      const al = val('#sAlasan'); if (!al) { if ($('#sAlasan')) $('#sAlasan').classList.add('is-invalid'); return toast('Isi alasan penolakan dulu', 'danger'); }
-      r.resp = { hasil: 'ditolak', at: stamp(), alasan: al }; r.st = 'diskusi'; r.hist.push([stamp(), `Karyawan menolak surat: ${al}. Sistem mengirim WA ke ${r.kadiv} (Kadiv) untuk diskusi internal`]);
-      notify('x-circle', 'warning', 'Karyawan menolak surat', `${r.no} · ${nm} · perlu berita acara`, link);
-      toast('Karyawan menolak. Perlu berita acara diskusi internal', 'warning');
-    } else if (a === 'ba') {
-      const f = $('#fBaFile') && $('#fBaFile').files[0], ringkas = val('#fBaRingkas');
-      if (!f) return fail('Pilih file berita acara dulu', '#fBaFile');
-      if (!ringkas) return fail('Isi ringkasan diskusi dulu', '#fBaRingkas');
-      r.ba = { nama: f.name, ringkas, at: stamp(), by: ME }; r.st = 'kepala';
-      r.hist.push([stamp(), `Berita acara diskusi internal diunggah (${f.name})`]);
-      notify('file-earmark-check', 'info', 'Berita acara tercatat', `${r.no} · ${nm} · menunggu ${KEPALA}`, link);
-      toast(`Berita acara tersimpan. Menunggu keputusan ${KEPALA}`, 'success');
-    } else if (a === 'kep-ya' || a === 'kep-tidak') {
-      const ya = a === 'kep-ya';
-      r.kep = ya ? 'ya' : 'tidak'; r.st = ya ? 'berlaku' : 'batal';
-      r.hist.push([stamp(), ya ? `${KEPALA} memutuskan surat berlaku. Karyawan dan Kadiv diberi tahu` : `${KEPALA} membatalkan surat. Karyawan dan Kadiv diberi tahu`]);
-      notify(ya ? 'check2-circle' : 'x-circle', ya ? 'success' : 'secondary', ya ? 'Surat dinyatakan berlaku' : 'Surat dibatalkan', `${r.no} · ${nm}`, link);
-      toast(ya ? 'Surat berlaku' : 'Surat dibatalkan', ya ? 'success' : 'secondary');
-    } else return;
+    const no = val('#fNo'), kat = val('#fKat'), perihal = val('#fPerihal');
+    if (!no) return fail('Nomor surat wajib diisi', '#fNo');
+    if (S.req.some(x => x.id !== r.id && (x.no || '').toLowerCase() === no.toLowerCase())) return fail('Nomor surat sudah dipakai', '#fNo');
+    if (!KAT_BY[r.jenis].includes(kat)) return fail('Kategori tidak sesuai jenis pengajuan');
+    if (!perihal) return fail('Perihal wajib diisi', '#fPerihal');
+    r.no = no; r.kat = kat; r.perihal = perihal; r.terbit = TODAY;
+    r.hist.push([stamp(), `Staff HRD (${ME}) menginput nomor ${no} dan memilih kategori ${kat}`]);
+    if (kat === 'Penghentian Kontrak') {
+      r.mulai = TODAY; r.akhir = ''; r.st = 'resp';
+      r.hist.push([stamp(), `Sistem menampilkan surat di tab Warning Letter karyawan (tanpa masa berlaku) dan mengirim notifikasi (${CH})`]);
+      notify('envelope-paper', 'info', 'Surat diterbitkan', `${r.no} · ${nm} · ${kat}`, link);
+      toast(`Surat diteruskan ke karyawan. Notifikasi ${CH} terkirim`, 'success');
+    } else {
+      r.st = 'masa';
+      r.hist.push([stamp(), `Sistem mengirim notifikasi (${CH}) ke ${KADIV} untuk menetapkan masa berlaku`]);
+      notify('calendar-event', 'secondary', 'Masa berlaku perlu ditetapkan', `${r.no} · ${nm} · ${kat}`, link);
+      toast(`Tersimpan. Notifikasi ${CH} terkirim ke ${KADIV} untuk menetapkan masa berlaku`, 'success');
+    }
     save(); badges(); route();
   }
 
@@ -420,74 +344,25 @@
     }).join('') || '<tr><td colspan="4" class="text-center text-secondary py-4">Tidak ada karyawan.</td></tr>';
   }
 
-  // ---------------- TAB 3: PEMANTAUAN KPI (hanya baca) ----------------
-  const KF = { per: 'Q4 2026', q: '', div: '' };
-  const avg = p => (p && p[0] != null && p[1] != null ? r1((p[0] + p[1]) / 2) : null);
-  const kBadge = v => (v == null ? '<span class="text-secondary small">Belum lengkap</span>' : `<span class="badge rounded-pill text-bg-${v >= KPI_OK ? 'success' : 'danger'}">${v >= KPI_OK ? 'OK' : 'Kurang memenuhi'}</span>`);
-  function trend(id) {
-    const k = KPI[id] || {}, done = PERS.filter(p => avg(k[p]) != null);
-    if (done.length < 2) return '';
-    const a = avg(k[done[done.length - 1]]), b = avg(k[done[done.length - 2]]);
-    return a >= KPI_OK && b >= KPI_OK ? 'ok' : a < KPI_OK && b < KPI_OK ? 'kurang' : '';
-  }
-  function renderKpi() {
-    badges();
-    const q = KF.q.toLowerCase();
-    const rows = Object.keys(EMP).filter(i => (!q || EMP[i].n.toLowerCase().includes(q)) && (!KF.div || EMP[i].d === KF.div)).map(id => {
-      const p = (KPI[id] || {})[KF.per] || [null, null];
-      return { id, e: EMP[id], self: p[0], kad: p[1], avg: avg(p) };
-    });
-    const avgs = rows.map(r => r.avg).filter(v => v != null);
-    const box = (t, i, c, n) => `<div class="col-6 col-xl-3"><div class="info-box mb-0"><span class="info-box-icon text-bg-${c} shadow-sm"><i class="bi bi-${i}"></i></span><div class="info-box-content"><span class="info-box-text">${t}</span><span class="info-box-number">${n}</span></div></div></div>`;
-    $('#kBoxes').innerHTML = box('Dinilai lengkap', 'check2-circle', 'success', `${avgs.length}/${rows.length}`)
-      + box('Menunggu nilai Kadiv', 'hourglass-split', 'warning', rows.filter(r => r.self != null && r.kad == null).length)
-      + box('Belum self-assessment', 'person-exclamation', 'danger', rows.filter(r => r.self == null).length)
-      + box('Rata-rata nilai', 'graph-up', 'primary', avgs.length ? `${num(avgs.reduce((t, v) => t + v, 0) / avgs.length)} <small class="fw-normal text-secondary">/ 100</small>` : '-');
-
-    $('#kDivs').innerHTML = DIV.filter(d => !KF.div || d === KF.div).map(d => {
-      const rs = rows.filter(r => r.e.d === d), av = rs.map(r => r.avg).filter(v => v != null), m = av.length ? av.reduce((t, v) => t + v, 0) / av.length : null;
-      return `<div class="col"><div class="card card-outline card-${m == null ? 'secondary' : m >= KPI_OK ? 'success' : 'danger'} h-100 mb-0"><div class="card-body">
-        <div class="small text-secondary">${esc(d)}</div><div class="fs-3 fw-bold lh-1 my-1">${num(m)}</div>
-        <div class="progress b06-bar mb-1"><div class="progress-bar ${m != null && m >= KPI_OK ? 'bg-success' : 'bg-danger'}" style="width:${m || 0}%"></div></div>
-        <div class="small text-secondary">${av.length}/${rs.length} dinilai lengkap</div></div></div></div>`;
-    }).join('');
-
-    $('#kCount').textContent = `${rows.length} karyawan · ${KF.per}`;
-    $('#kBody').innerHTML = rows.length ? rows.map(r => {
-      const t = trend(r.id), a = spAktif(r.id), k = KPI[r.id];
-      return `<tr><td><a href="#" class="fw-semibold text-reset" data-ko="${r.id}">${esc(r.e.n)} <i class="bi bi-chevron-down small text-secondary"></i></a><div class="small text-secondary">${esc(r.e.d)} · ${r.e.s}</div></td>
-        <td class="text-end">${num(r.self)}</td><td class="text-end">${num(r.kad)}</td><td class="text-end fw-semibold">${num(r.avg)}</td><td>${k ? kBadge(r.avg) : '<span class="text-secondary small">Belum ada data</span>'}</td>
-        <td>${t === 'ok' ? '<span class="badge text-bg-success">Memenuhi 2x berturut-turut</span>' : t === 'kurang' ? '<span class="badge text-bg-danger">Kurang memenuhi 2x berturut-turut</span>' : '<span class="text-secondary">-</span>'}</td>
-        <td>${a ? katBadge(a.kat) : '<span class="text-secondary">-</span>'}</td></tr>
-        <tr class="d-none" id="kd-${r.id}"><td colspan="7" class="bg-body-tertiary"><div class="small fw-semibold text-secondary mb-1">Riwayat evaluasi</div>${k
-          ? `<table class="table table-sm mb-0 bg-transparent"><thead><tr><th>Periode</th><th class="text-end">Self</th><th class="text-end">Kadiv</th><th class="text-end">Rata-rata</th><th>Kategori</th></tr></thead><tbody>${PERS.map(p => { const v = k[p] || [null, null]; return `<tr><td>${p}</td><td class="text-end">${num(v[0])}</td><td class="text-end">${num(v[1])}</td><td class="text-end">${num(avg(v))}</td><td>${kBadge(avg(v))}</td></tr>`; }).join('')}</tbody></table>`
-          : '<span class="small text-secondary">Belum ada data evaluasi.</span>'}</td></tr>`;
-    }).join('') : '<tr><td colspan="7" class="text-center text-secondary py-4">Tidak ada karyawan yang cocok.</td></tr>';
-
-    $('#tplRoot').innerHTML = TPL.map(t => `<details class="mb-2"><summary class="fw-semibold">${esc(t.untuk)} <span class="small text-secondary fw-normal">· disusun ${esc(t.by)} · ${t.q.length} pertanyaan</span></summary>
-      <ol class="small mt-2 mb-1">${t.q.map(x => `<li>${esc(x)} <span class="text-secondary">(skala 1-5)</span></li>`).join('')}</ol></details>`).join('');
-  }
-
   // ---------------- ROUTER & EVENT ----------------
   function route() {
     const h = decodeURIComponent(location.hash.slice(1)) || 'pengajuan', m = h.match(/^detail-(PSP-\d+)$/);
     curId = m && reqOf(m[1]) ? m[1] : '';
-    const key = curId ? 'detail' : ['pengajuan', 'histori', 'kpi'].includes(h) ? h : 'pengajuan';
+    const key = curId ? 'detail' : ['pengajuan', 'histori'].includes(h) ? h : 'pengajuan';
     $$('[data-pane]').forEach(p => p.classList.toggle('d-none', p.dataset.pane !== key));
     $$('#b10Tabs .nav-link').forEach(a => a.classList.toggle('active', a.dataset.tabkey === (key === 'detail' ? 'pengajuan' : key)));
-    ({ pengajuan: renderPengajuan, histori: renderHistori, kpi: renderKpi, detail: () => renderDetail(curId) })[key]();
+    ({ pengajuan: renderPengajuan, histori: renderHistori, detail: () => renderDetail(curId) })[key]();
     badges(); window.scrollTo(0, 0);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     const bind = (s, ev, fn) => { const el = $(s); if (el) el.addEventListener(ev, fn); };
     const opts = (el, first, arr) => { $(el).innerHTML = `<option value="">${first}</option>` + arr.map(x => `<option value="${x[0]}">${x[1]}</option>`).join(''); };
-    optDiv('#pDiv'); optDiv('#hDiv'); optDiv('#kDiv');
+    optDiv('#pDiv'); optDiv('#hDiv');
     opts('#pJenis', 'Semua jenis', Object.keys(JENIS_S).map(k => [k, JENIS_L[k]]));
     opts('#pStatus', 'Semua status', Object.keys(ST).map(k => [k, ST[k][0]]));
     opts('#hKat', 'Semua kategori', Object.keys(KAT).map(k => [k, k]));
     opts('#hSt', 'Semua status', [['aktif', 'Aktif'], ['segera', 'Segera kadaluarsa'], ['kad', 'Kadaluarsa'], ['proses', 'Dalam proses'], ['batal', 'Dibatalkan']]);
-    $('#kPer').innerHTML = PERS.map(p => `<option>${p}</option>`).join(''); $('#kPer').value = KF.per;
 
     bind('#pQ', 'input', e => { PF.q = e.target.value.trim(); renderPengajuan(); });
     [['#pJenis', 'jenis'], ['#pStatus', 'st'], ['#pDiv', 'div']].forEach(([s, k]) => bind(s, 'change', e => { PF[k] = e.target.value; renderPengajuan(); }));
@@ -499,12 +374,6 @@
     bind('#hReset', 'click', () => { Object.assign(HF, { q: '', div: '', kat: '', st: '' }); $('#hQ').value = ''; ['#hDiv', '#hKat', '#hSt'].forEach(s => { $(s).value = ''; }); renderHistori(); });
     bind('#hBoxes', 'click', e => { const b = e.target.closest('[data-box]'); if (!b) return; e.preventDefault(); HF.st = HF.st === b.dataset.box ? '' : b.dataset.box; $('#hSt').value = HF.st; renderHistori(); });
     bind('#kBody2', 'click', e => { const a = e.target.closest('[data-hk]'); if (!a) return; e.preventDefault(); if (open.has(a.dataset.hk)) open.delete(a.dataset.hk); else open.add(a.dataset.hk); renderHistori(); });
-
-    bind('#kPer', 'change', e => { KF.per = e.target.value; renderKpi(); });
-    bind('#kDiv', 'change', e => { KF.div = e.target.value; renderKpi(); });
-    bind('#kQ', 'input', e => { KF.q = e.target.value.trim(); renderKpi(); });
-    bind('#kReset', 'click', () => { Object.assign(KF, { per: 'Q4 2026', q: '', div: '' }); $('#kPer').value = KF.per; $('#kQ').value = ''; $('#kDiv').value = ''; renderKpi(); });
-    bind('#kBody', 'click', e => { const a = e.target.closest('[data-ko]'); if (!a) return; e.preventDefault(); const row = $('#kd-' + a.dataset.ko); if (row) row.classList.toggle('d-none'); });
 
     bind('#detailRoot', 'click', e => { const b = e.target.closest('[data-act]'); if (b && curId) act(b.dataset.act); });
     bind('#detailRoot', 'change', e => {

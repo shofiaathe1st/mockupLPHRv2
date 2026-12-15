@@ -97,7 +97,7 @@
         <div class="row align-items-center">
           <div class="col-sm-7">
             <h3 class="mb-0">Performance &amp; Surat Peringatan</h3>
-            <p class="text-secondary small mb-0">Terbitkan surat dari pengajuan Kadiv, pantau masa berlaku dan histori SP, lihat hasil KPI</p>
+            <p class="text-secondary small mb-0">Terbitkan surat dari pengajuan Kadiv, pantau masa berlaku dan histori SP</p>
           </div>
           <div class="col-sm-5">
             <ol class="breadcrumb float-sm-end mb-0">
@@ -115,7 +115,6 @@
         <ul class="nav nav-tabs leap-tabs mb-4" id="b10Tabs">
           <li class="nav-item"><a class="nav-link active" href="#pengajuan" data-tabkey="pengajuan"><i class="bi bi-envelope-exclamation me-1"></i>Pengajuan &amp; Penerbitan <span class="badge rounded-pill text-bg-danger ms-1 d-none" id="tabPengBadge">0</span></a></li>
           <li class="nav-item"><a class="nav-link" href="#histori" data-tabkey="histori"><i class="bi bi-journal-text me-1"></i>Histori &amp; Masa Berlaku SP</a></li>
-          <li class="nav-item"><a class="nav-link" href="#kpi" data-tabkey="kpi"><i class="bi bi-graph-up me-1"></i>Pemantauan KPI</a></li>
         </ul>
 
         <!-- ===== PANE: PENGAJUAN ===== -->
@@ -143,7 +142,7 @@
                 <tbody id="pBody"></tbody>
               </table>
             </div></div>
-            <div class="card-footer bg-transparent small text-secondary">Alur: Kadiv mengajukan, Kadiv HRD memutuskan penerbitan, Staff HRD menginput nomor dan kategori, Kadiv HRD menetapkan masa berlaku, karyawan menerima atau menolak. Jika ditolak, berita acara diskusi internal diunggah dan Kepala Leap memutuskan. Freelance memakai Surat Keberatan / Penghentian Kontrak, bukan SP.</div>
+            <div class="card-footer bg-transparent small text-secondary">Alur: Kadiv mengajukan, Kadiv HRD memutuskan penerbitan, Staff HRD menginput nomor dan kategori (notifikasi dikirim lewat WA dan LP), Kadiv HRD menetapkan masa berlaku, karyawan menerima atau menolak. Jika ditolak, Kadiv HRD memberi masukan di diskusi internal, berita acara tercatat di histori SP, lalu Kepala Leap memutuskan. Freelance memakai Surat Keberatan / Penghentian Kontrak, bukan SP.</div>
           </div>
         </div>
 
@@ -191,43 +190,6 @@
           </div>
         </div>
 
-        <!-- ===== PANE: KPI ===== -->
-        <div data-pane="kpi" class="d-none">
-          <div class="alert alert-light border small d-flex gap-2"><i class="bi bi-eye fs-5"></i>
-            <div><b>Halaman ini hanya untuk memantau.</b> Template KPI disusun Kadiv Lain, Kadiv HRD, dan Kepala Leap. Karyawan mengisi self-assessment, atasan menilai, lalu nilai dirata-ratakan dan dikonversi ke skala 100 oleh sistem. Pengajuan promosi, demosi, atau exit mengacu pada 2 kali evaluasi berturut-turut.</div></div>
-          <div class="row g-4 mb-4" id="kBoxes"></div>
-          <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mb-4" id="kDivs"></div>
-
-          <div class="card card-primary card-outline mb-4">
-            <div class="card-body">
-              <div class="row g-3 align-items-end">
-                <div class="col-lg-3"><label class="form-label small text-secondary mb-2" for="kQ">Cari</label>
-                  <div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input id="kQ" type="search" class="form-control" placeholder="Nama karyawan"></div></div>
-                <div class="col-6 col-lg-3"><label class="form-label small text-secondary mb-2" for="kPer">Periode</label><select id="kPer" class="form-select"></select></div>
-                <div class="col-6 col-lg-3"><label class="form-label small text-secondary mb-2" for="kDiv">Divisi</label><select id="kDiv" class="form-select"></select></div>
-                <div class="col-12 col-lg-3"><button id="kReset" type="button" class="btn btn-outline-secondary w-100"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card card-primary card-outline mb-4">
-            <div class="card-header"><h3 class="card-title">Hasil KPI per karyawan</h3><div class="card-tools"><span class="small text-secondary" id="kCount"></span></div></div>
-            <div class="card-body p-0"><div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead class="table-light"><tr><th>Karyawan</th><th class="text-end">Self-assessment</th><th class="text-end">Nilai Kadiv</th><th class="text-end">Rata-rata</th><th>Kategori</th><th>Penanda 2 periode</th><th>SP aktif</th></tr></thead>
-                <tbody id="kBody"></tbody>
-              </table>
-            </div></div>
-            <div class="card-footer bg-transparent small text-secondary">Kategori OK jika rata-rata minimal 75 (angka contoh, sesuaikan dengan ketetapan HR). Klik nama untuk melihat riwayat evaluasi. Penanda dihitung dari 2 periode lengkap terakhir.</div>
-          </div>
-
-          <div class="card card-info card-outline">
-            <div class="card-header"><h3 class="card-title">Template KPI per divisi</h3></div>
-            <div class="card-body" id="tplRoot"></div>
-            <div class="card-footer bg-transparent small text-secondary">Maksimal 10 pertanyaan per template, skala 1-5 (rata-rata dikali 20 menjadi skala 100).</div>
-          </div>
-        </div>
-
       </div>
     </div>
   </main>
@@ -244,6 +206,6 @@
 <script src="../assets/js/sidebar.js"></script>
 <script src="../assets/js/notif.js"></script>
 <script src="../assets/js/main.js"></script>
-<script src="../assets/js/staff-hrd/b10.js"></script>
+<script src="../assets/js/b10.js"></script>
 </body>
 </html>

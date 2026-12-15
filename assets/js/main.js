@@ -1,7 +1,9 @@
 // =========================================================
-//  Dashboard HRD - Leap Surabaya (AdminLTE 4, light)
-//  Buka/tutup sidebar sudah ditangani AdminLTE
-//  (data-lte-toggle="sidebar"), tidak perlu fungsi sendiri.
+//  main.js - Leap Surabaya (AdminLTE 4, light)
+//  Satu file untuk semua role. Role aktif ada di <html data-role="..."> (diisi sidebar.js).
+//    - initDashboard()      : dashboard Staff HRD  (index.html, role = hrd)
+//    - initKadivDashboard() : dashboard Kadiv Lain (index.html, role = kadiv)
+//  Buka/tutup sidebar sudah ditangani AdminLTE (data-lte-toggle="sidebar").
 // =========================================================
 
 // ===== Scrollbar sidebar (OverlayScrollbars, seperti demo AdminLTE) =====
@@ -15,11 +17,12 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // =========================================================
-//  DASHBOARD (hanya jalan di halaman yang punya chart kehadiran)
+//  DASHBOARD STAFF HRD (hanya jalan di halaman yang punya chart kehadiran & role = hrd)
 // =========================================================
 (function initDashboard() {
   'use strict';
   if (typeof Chart === 'undefined' || !document.getElementById('attendanceChart')) return;
+  if (document.documentElement.dataset.role === 'kadiv') return;   // index.html sedang tampil sebagai Kadiv
 
   // ===== PALET (sama dengan warna AdminLTE / Bootstrap) =====
   const COLORS = {
@@ -374,105 +377,340 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 
 // =========================================================
-//  DASHBOARD KADIV (hanya jalan di halaman yang punya #tindakBody, yaitu index.html role Kadiv)
-//  Data pengajuan dari window.KadivStore (assets/js/kadiv/d1.js)
+//  DASHBOARD KADIV LAIN (Paket D) - index.html saat role = kadiv
+//  Isi mengikuti flowchart D-01 s.d. D-09:
+//    D-01 status permintaan SDM saya        D-02 pelamar perlu masukan & tugas PIC
+//    D-03 izin/lembur staf menunggu keputusan  D-04 progres KPI divisi
+//    D-05 status warning letter yang diajukan  D-06 SP ditolak karyawan (pendapat diminta)
+//    D-07 pelatihan bawahan menunggu keputusan D-08 resign bawahan (verifikasi tahap 1)
+//    D-09 kasus khusus, tidak tampil di dashboard (menu sendiri di sidebar)
+//  Semua data = CONTOH (divisi Pendidikan, Kadiv Momo; ID & nama sama dengan b10.js).
+//  Ganti objek di bagian DATA dengan data asli (API). Halaman tindakan: kadiv/D01.html ... D09.html
 // =========================================================
-document.addEventListener('DOMContentLoaded', function () {
+(function initKadivDashboard() {
   'use strict';
-  const K = window.KadivStore;
-  if (!K || !document.getElementById('tindakBody')) return;
-  const { $, esc, fd } = K.util;
-  const badge = s => `<span class="badge rounded-pill text-bg-${K.STATUS[s].c}">${s}</span>`;
+  if (!document.getElementById('kadivDash') || document.documentElement.dataset.role !== 'kadiv') return;
 
-  const c = K.counts();
-  $('#cMenunggu').textContent = c.menunggu;
-  $('#cTindak').textContent = c.tindak;
-  $('#cSetuju').textContent = c.disetujui;
-  $('#cOrang').textContent = c.orang;
+  // ---------------- HELPER ----------------
+  const $ = id => document.getElementById(id);
+  const U = p => (window.LEAP ? window.LEAP.url(p) : p);
+  const D = (n, hash) => U(`kadiv/D${String(n).padStart(2, '0')}.html`) + (hash ? '#' + hash : '');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const fd = d => { const [y, m, t] = d.slice(0, 10).split('-'); return `${+t} ${BLN[m - 1]} ${y}`; };
+  const ft = d => (d.length > 10 ? `${fd(d)}, ${d.slice(11, 16)}` : fd(d));
+  const rp = n => 'Rp ' + (+n || 0).toLocaleString('id-ID');
+  const r1 = n => Math.round(n * 10) / 10;
+  const num = n => (n == null ? '-' : String(r1(n)).replace('.', ','));
+  const mm = t => { const [h, m] = t.split(':'); return +h * 60 + +m; };
+  const jam = n => num(n) + ' jam';
+  const dd = (a, b) => Math.round((Date.parse(b.slice(0, 10) + 'T00:00:00Z') - Date.parse(a.slice(0, 10) + 'T00:00:00Z')) / 864e5);
+  function addMonths(d, n) {
+    const [y, m, t] = d.split('-').map(Number), x = new Date(Date.UTC(y, m - 1 + n, 1));
+    const last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate();
+    x.setUTCDate(Math.min(t, last));
+    return x.toISOString().slice(0, 10);
+  }
+  // Tanggal & jam WIB
+  const dayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const dLong = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const tLong = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const TODAY = dayISO.format(new Date());   // "YYYY-MM-DD"
 
-  const tindak = K.list().filter(x => K.TINDAK.includes(x.status));
-  $('#tindakBody').innerHTML = tindak.length ? tindak.map(x => `
-    <tr>
-      <td><div class="fw-semibold">${esc(x.posisi)}</div><div class="small text-secondary">${x.id} &middot; ${fd(x.tgl)}</div></td>
-      <td>${badge(x.status)}</td>
-      <td class="small" style="max-width:320px">${x.ap ? esc(x.ap.catatan) : '-'}</td>
-      <td class="text-end text-nowrap"><a href="kadiv/D01.html#detail-${x.id}" class="btn btn-sm btn-outline-primary">Tinjau</a>
-        <a href="kadiv/D01.html#ubah-${x.id}" class="btn btn-sm btn-primary">Revisi &amp; ajukan ulang</a></td>
-    </tr>`).join('') : '<tr><td colspan="4" class="text-center text-secondary py-4">Tidak ada pengajuan yang perlu tindakan.</td></tr>';
+  const ROLE = (window.LEAP && window.LEAP.ROLE) || {};
+  const ME = ROLE.nama || 'Momo';
+  const DIVISI = ROLE.divisi || 'Pendidikan';
 
-  $('#recentBody').innerHTML = K.list().slice(0, 5).map(x => `
-    <tr>
-      <td class="fw-semibold">${x.id}</td><td>${fd(x.tgl)}</td><td>${esc(x.posisi)}</td><td class="text-center">${x.jumlah}</td>
-      <td>${badge(x.status)}</td>
-      <td class="text-end"><a href="kadiv/D01.html#detail-${x.id}" class="btn btn-sm btn-outline-primary">Lihat detail</a></td>
-    </tr>`).join('') || '<tr><td colspan="6" class="text-center text-secondary py-4">Belum ada pengajuan.</td></tr>';
+  // ---------------- DATA CONTOH [API] ----------------
+  // Staf divisi (hanya divisi milik Kadiv yang login)
+  const EMP = {
+    E07: { n: 'Winter', s: 'Full Time', j: 'Guru Bahasa Inggris' },
+    E09: { n: 'Ningning', s: 'Full Time', j: 'Guru Matematika' },
+    E10: { n: 'Jungwon', s: 'Magang', j: 'Asisten Pengajar' },
+    E13: { n: 'Yeji Hartono', s: 'Freelance', j: 'Tutor Sains' },
+    E14: { n: 'Felix', s: 'Full Time', j: 'Staff Pendidikan' }
+  };
 
-  K.syncBadge();
-});
+  // D-03 izin / cuti / lembur yang menunggu keputusan Kadiv
+  const IZIN = [
+    { id: 'IZN-0101', emp: 'E09', jenis: 'Izin Lembur', tgl: '2026-12-08', mulai: '16:00', selesai: '19:00', alasan: 'Pendampingan persiapan olimpiade matematika', lamp: '', at: '2026-12-07T08:40' },
+    { id: 'IZN-0102', emp: 'E14', jenis: 'Izin Sakit', tgl: '2026-12-07', mulai: '08:00', selesai: '17:00', alasan: 'Demam dan flu', lamp: 'surat_dokter.pdf', at: '2026-12-07T07:15' },
+    { id: 'IZN-0103', emp: 'E07', jenis: 'Izin Sesuai UU', tgl: '2026-12-07', mulai: '08:00', selesai: '17:00', alasan: 'Duka keluarga (ayah mertua meninggal)', lamp: '', at: '2026-12-07T06:50' }
+  ];
 
-// =========================================================
-//  DASHBOARD KADIV: SP ditolak karyawan (D-06, peran Kadiv Lain = memberi masukan)
-//  Hanya jalan di halaman yang punya #spBody. Data dari window.SpStore (assets/js/kadiv/d6.js)
-// =========================================================
-document.addEventListener('DOMContentLoaded', function () {
-  'use strict';
-  const S = window.SpStore, K = window.KadivStore;
-  if (!S || !K || !document.getElementById('spBody')) return;
-  const { esc, fd } = K.util;
+  // D-07 pelatihan / sertifikasi bawahan yang menunggu keputusan Kadiv
+  const PEL = [
+    { id: 'PLT-0105', emp: 'E07', oleh: 'Karyawan', nama: 'Asesmen Diagnostik Kurikulum Merdeka', org: 'Kemdikbud', format: 'Online', tgl: '2026-12-15', jam: '08:00-12:00', jamKerja: true, biaya: 350000, skema: 'Parsial', at: '2026-12-03T14:10' },
+    { id: 'PLT-0106', emp: 'E09', oleh: 'PIC', nama: 'Pembinaan Olimpiade Matematika Nasional', org: 'Klinik Olimpiade Indonesia', format: 'Offline', tgl: '2027-01-09', jam: '08:00-15:00', jamKerja: false, biaya: 1200000, skema: 'Full Subsidi', at: '2026-12-04T10:00' }
+  ];
 
-  const rows = S.list().filter(x => S.group(x) === 'perlu');
-  document.getElementById('cSp').textContent = rows.length;
-  document.getElementById('spBody').innerHTML = rows.length ? rows.map(x => `
-    <tr>
-      <td><div class="fw-semibold">${esc(x.emp)}</div><div class="small text-secondary">${esc(x.jabatan)}</div></td>
-      <td>${esc(x.kat)}<div class="small text-secondary">${esc(x.no)}</div></td>
-      <td class="text-nowrap">${fd(x.resp.at)}</td>
-      <td class="text-end"><a href="kadiv/D06.html#detail-${x.id}" class="btn btn-sm btn-primary">Beri masukan</a></td>
-    </tr>`).join('') : '<tr><td colspan="4" class="text-center text-secondary py-4">Tidak ada SP yang menunggu masukan Anda.</td></tr>';
+  // D-08 resign bawahan menunggu verifikasi tahap 1. Notice: Tetap 3 bulan, PBJ / Freelance / Magang 1 bulan (notula)
+  const NOTICE = { 'Full Time': 3, 'Part Time': 3, PBJ: 1, Freelance: 1, Magang: 1 };
+  const RES = [
+    { id: 'OFF-0101', emp: 'E13', aju: '2026-12-04', alasan: 'Fokus menyelesaikan studi S2', surat: 'Surat_Resign_Yeji.pdf', delegasi: 'https://docs.google.com/spreadsheets/d/delegasi-yeji' }
+  ];
 
-  S.syncBadge();
-});
+  // D-01 permintaan karyawan baru yang saya ajukan (hasil approval budget/posisi dari C-01)
+  const SDM_ST = { 'Menunggu Approval': ['Menunggu approval', 'warning'], Revisi: ['Perlu revisi', 'info'], Disetujui: ['Disetujui · lowongan dibuka', 'success'], Ditolak: ['Ditolak', 'danger'] };
+  const SDM = [
+    { id: 'PSDM-0021', posisi: 'Guru Bahasa Inggris', jumlah: 2, tipe: 'Part Time', tgl: '2026-12-03', status: 'Menunggu Approval', cat: '' },
+    { id: 'PSDM-0013', posisi: 'Tutor Sains', jumlah: 1, tipe: 'Freelance', tgl: '2026-11-18', status: 'Revisi', cat: 'Lengkapi detail tes skill dan kriteria pengalaman mengajar.' },
+    { id: 'PSDM-0011', posisi: 'Asisten Pengajar', jumlah: 1, tipe: 'Magang', tgl: '2026-11-02', status: 'Disetujui', cat: '' }
+  ];
 
-// =========================================================
-//  DASHBOARD KADIV: Resign bawahan (D-08, peran Kadiv Lain = verifikasi tahap 1)
-//  Hanya jalan di halaman yang punya #resignBody. Data dari window.ResignStore (assets/js/kadiv/d8.js)
-// =========================================================
-document.addEventListener('DOMContentLoaded', function () {
-  'use strict';
-  const S = window.ResignStore, K = window.KadivStore;
-  if (!S || !K || !document.getElementById('resignBody')) return;
-  const { esc, fd } = K.util;
+  // D-05 warning letter yang saya ajukan (status mengikuti b10.js) + D-06
+  const SP_ST = {
+    kadiv: ['Ditinjau Kadiv HRD', 'secondary'], tolak_kadiv: ['Tidak disetujui Kadiv HRD', 'dark'],
+    terbitkan: ['Disetujui, sedang diterbitkan HR', 'primary'], masa: ['Disetujui, sedang diterbitkan HR', 'primary'],
+    resp: ['Menunggu respon karyawan', 'info'], diskusi: ['Ditolak karyawan · pendapat Anda diminta', 'warning'],
+    kepala: ['Menunggu keputusan Kepala Leap', 'secondary'], berlaku: ['Berlaku', 'success'], batal: ['Dibatalkan', 'dark']
+  };
+  const SP = [
+    { id: 'PSP-0004', emp: 'E07', jenis: 'SP', kat: 'SP2', no: 'SP2/013/HRD/XI/2026', at: '2026-11-20', st: 'diskusi', tolakAt: '2026-11-26T10:30' },
+    { id: 'PSP-0005', emp: 'E13', jenis: 'SKPK', kat: '', no: '', at: '2026-12-02', st: 'terbitkan' },
+    { id: 'PSP-0007', emp: 'E07', jenis: 'SP', kat: 'SP1', no: 'SP1/006/HRD/VI/2026', at: '2026-06-10', st: 'berlaku', akhir: '2026-12-18' }
+  ];
 
-  const rows = S.list().filter(x => S.group(x) === 'perlu');
-  document.getElementById('cResign').textContent = rows.length;
-  document.getElementById('resignBody').innerHTML = rows.length ? rows.map(x => `
-    <tr>
-      <td><div class="fw-semibold">${esc(x.emp)}</div><div class="small text-secondary">${esc(x.jabatan)}</div></td>
-      <td><span class="badge rounded-pill text-bg-${S.TC[x.tipe]}">${esc(x.tipe)}</span></td>
-      <td class="text-nowrap">${fd(x.rencana)}</td>
-      <td class="text-end"><a href="kadiv/D08.html#detail-${x.id}" class="btn btn-sm btn-primary">Periksa</a></td>
-    </tr>`).join('') : '<tr><td colspan="4" class="text-center text-secondary py-4">Tidak ada resign yang menunggu verifikasi Anda.</td></tr>';
+  // D-02 pelamar untuk divisi ini. st: pic = jadwal saya sebagai PIC, masukan = hasil seleksi siap, saya beri masukan,
+  //       proses = masih diseleksi PIC lain, kirim = masukan sudah saya kirim ke Kadiv HRD
+  const SEL_ST = { pic: ['Jadwal Anda sebagai PIC', 'warning'], masukan: ['Perlu masukan Anda', 'primary'], proses: ['Dalam seleksi', 'secondary'], kirim: ['Masukan terkirim', 'success'] };
+  const SEL = [
+    { id: 'PSDM-0019-0', nama: 'Stella', posisi: 'Guru Matematika', tahap: 'Interview manajemen', pic: [ME], st: 'pic', jadwal: '2026-12-09T10:00' },
+    { id: 'PSDM-0019-1', nama: 'Ahyeon', posisi: 'Guru Matematika', tahap: 'Interview manajemen', pic: [ME, 'Karina'], st: 'masukan', at: '2026-12-04T13:00' },
+    { id: 'PSDM-0019-2', nama: 'Ian', posisi: 'Guru Matematika', tahap: 'Interview awal', pic: ['Karina'], st: 'masukan', at: '2026-12-03T10:00' },
+    { id: 'PSDM-0011-0', nama: 'Rami', posisi: 'Asisten Pengajar', tahap: 'Tes skill online', pic: ['Ningning'], st: 'proses' },
+    { id: 'PSDM-0011-1', nama: 'Rora', posisi: 'Asisten Pengajar', tahap: 'Interview awal', pic: ['Winter'], st: 'kirim', at: '2026-12-01T15:00', rek: 'Direkomendasikan diterima' }
+  ];
 
-  S.syncBadge();
-});
+  // D-04 KPI: [self-assessment, nilai Kadiv] skala 100. null = belum diisi
+  const KPI_OK = 75;                      // ambang "memenuhi kriteria" (CONTOH, sama dengan b10.js)
+  const PER = 'Q4 2026', PREV = ['Q2 2026', 'Q3 2026'], TENGGAT = '2026-12-18';
+  const KPI = {
+    E07: { 'Q2 2026': [72, 68], 'Q3 2026': [65, 58], 'Q4 2026': [70, null] },
+    E09: { 'Q2 2026': [76, 74], 'Q3 2026': [81, 79], 'Q4 2026': [84, null] },
+    E10: { 'Q2 2026': [70, 74], 'Q3 2026': [75, 78], 'Q4 2026': [80, null] },
+    E13: { 'Q2 2026': [74, 72], 'Q3 2026': [72, 74], 'Q4 2026': [null, null] },
+    E14: { 'Q2 2026': [80, 82], 'Q3 2026': [78, 80], 'Q4 2026': [null, null] }
+  };
 
-// =========================================================
-//  DASHBOARD KADIV: SP untuk Kadiv HRD (D-09, peran Kadiv Lain = pengaju)
-//  Hanya jalan di halaman yang punya #spkBody. Data dari window.SpkStore (assets/js/kadiv/d9.js)
-// =========================================================
-document.addEventListener('DOMContentLoaded', function () {
-  'use strict';
-  const P = window.SpkStore, K = window.KadivStore;
-  if (!P || !K || !document.getElementById('spkBody')) return;
-  const { esc, fd } = K.util;
+  // ---------------- TURUNAN ----------------
+  const n = id => EMP[id].n;
+  const ids = Object.keys(EMP);
+  const avg = p => (p && p[0] != null && p[1] != null ? (p[0] + p[1]) / 2 : null);
+  const kpiSelf = ids.filter(i => KPI[i][PER][0] != null).length;
+  const kpiDone = ids.filter(i => KPI[i][PER][1] != null).length;
+  const kpiSiap = ids.filter(i => KPI[i][PER][0] != null && KPI[i][PER][1] == null).length;
+  const diskusi = SP.filter(s => s.st === 'diskusi');
+  const selMasukan = SEL.filter(s => s.st === 'masukan').length;
+  const selPic = SEL.filter(s => s.st === 'pic').length;
+  const sdmRevisi = SDM.filter(s => s.status === 'Revisi').length;
+  const inbox = IZIN.length + PEL.length + RES.length;
 
-  const rows = P.list().filter(x => P.group(x) === 'proses');
-  document.getElementById('cSpk').textContent = rows.length;
-  document.getElementById('spkBody').innerHTML = rows.length ? rows.map(x => `
-    <tr>
-      <td><div class="fw-semibold">${x.id}</div><div class="small text-secondary">untuk ${esc(P.TARGET.nama)}</div></td>
-      <td class="text-nowrap">${fd(x.at)}</td>
-      <td><span class="badge rounded-pill text-bg-${P.ST[x.st][1]}">${P.ST[x.st][0]}</span></td>
-      <td class="text-end"><a href="kadiv/D09.html#detail-${x.id}" class="btn btn-sm btn-outline-primary">Lihat detail</a></td>
-    </tr>`).join('') : '<tr><td colspan="4" class="text-center text-secondary py-4">Tidak ada pengajuan SP untuk Kadiv HRD yang sedang diproses.</td></tr>';
-});
+  // ---------------- HEADER & JAM ----------------
+  $('kDivisi').textContent = 'Divisi ' + DIVISI;
+  function clock() { const now = new Date(); $('kLiveDate').textContent = dLong.format(now); $('kLiveTime').textContent = tLong.format(now); }
+  clock();
+  setInterval(clock, 1000);
+
+  // ---------------- D-06: PERINGATAN SP DITOLAK ----------------
+  $('kAlert').innerHTML = diskusi.map(s => `
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-3 mb-4" role="alert">
+      <i class="bi bi-chat-square-text fs-4"></i>
+      <div class="flex-grow-1"><b>${esc(s.kat)} untuk ${esc(n(s.emp))} ditolak karyawan</b> <span class="small">· ${ft(s.tolakAt)} · ${esc(s.no)}</span>
+        <div class="small">Pendapat Anda diminta dalam diskusi internal bersama Kadiv HRD. Setelah itu Kepala Leap memutuskan surat berlaku atau dibatalkan.</div></div>
+      <a class="btn btn-sm btn-warning" href="${D(6, 'detail-' + s.id)}">Beri pendapat</a>
+    </div>`).join('');
+
+  // ---------------- 1. KOTAK PRIORITAS ----------------
+  const sbox = (c, val, t, sub, icon, badge, href, dark) => `
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="small-box text-bg-${c} h-100 mb-0">
+        <div class="inner"><h3>${val}</h3><p class="mb-1 fw-semibold">${t}</p><small>${sub}</small></div>
+        <i class="bi bi-${icon} sb-watermark"></i>
+        <span class="badge rounded-pill sb-badge">${badge}</span>
+        <a href="${href}" class="small-box-footer ${dark ? 'link-dark' : 'link-light'} link-underline-opacity-0 link-underline-opacity-50-hover">Lihat detail <i class="bi bi-arrow-right-circle ms-1"></i></a>
+      </div>
+    </div>`;
+  const sisaKpi = dd(TODAY, TENGGAT);
+  $('kBoxes').innerHTML =
+    sbox('primary', inbox, 'Menunggu persetujuan Anda', `${IZIN.length} izin/lembur · ${PEL.length} pelatihan · ${RES.length} resign`, 'inbox', 'Perlu tindakan', '#kotak-persetujuan')
+    + sbox('warning', selMasukan, 'Pelamar perlu masukan', `${selPic} jadwal Anda sebagai PIC penilai`, 'people', 'Rekrutmen', D(2), true)
+    + sbox('success', kpiSiap, 'KPI siap Anda nilai', `Self-assessment masuk · ${PER}`, 'graph-up', sisaKpi >= 0 ? `Tenggat ${sisaKpi} hari lagi` : 'Lewat tenggat', D(4))
+    + sbox('danger', diskusi.length, 'SP perlu pendapat Anda', 'Ditolak karyawan · diskusi internal', 'chat-square-text', 'Diskusi', D(6));
+
+  // ---------------- 2. KOTAK PERSETUJUAN ----------------
+  const JC = { 'Izin Lembur': 'primary', 'Izin Sakit': 'info', 'Izin Sesuai UU': 'secondary' };
+  function dampak(r) {   // sama dengan aturan b09.js
+    if (r.jenis === 'Izin Lembur') return `+${jam((mm(r.selesai) - mm(r.mulai)) / 60)} masuk tabungan jam`;
+    if (r.jenis === 'Izin Sakit') return r.lamp ? 'Ada surat dokter: tidak memotong cuti / jam kerja' : '<span class="text-danger">Tanpa surat dokter: jadi utang 8 jam</span>';
+    return 'Tidak memotong cuti / jam kerja';
+  }
+  const who = (id, sub) => `<div class="fw-semibold">${esc(n(id))}</div><div class="small text-secondary">${sub}</div>`;
+  const TABS = {
+    izin: {
+      t: 'Izin &amp; Lembur', i: 'calendar-check', rows: IZIN,
+      head: '<tr><th>Karyawan</th><th>Jenis</th><th>Tanggal &amp; jam</th><th>Alasan</th><th>Dampak jika disetujui</th><th class="text-end">Aksi</th></tr>',
+      row: r => `<tr><td>${who(r.emp, `${r.id} · diajukan ${ft(r.at)}`)}</td>
+        <td><span class="badge rounded-pill text-bg-${JC[r.jenis]}">${r.jenis}</span></td>
+        <td class="text-nowrap">${fd(r.tgl)}<div class="small text-secondary">${r.mulai}-${r.selesai}</div></td>
+        <td>${esc(r.alasan)}${r.lamp ? `<div class="small text-secondary"><i class="bi bi-paperclip"></i> ${esc(r.lamp)}</div>` : ''}</td>
+        <td class="small">${dampak(r)}</td>
+        <td class="text-end"><a class="btn btn-sm btn-primary" href="${D(3, 'detail-' + r.id)}">Tinjau</a></td></tr>`,
+      note: 'Pilih Disetujui, Direvisi, atau Ditolak beserta catatan. Yang disetujui diteruskan ke verifikasi final HR; yang ditolak, jadwal kerja tetap normal.'
+    },
+    pel: {
+      t: 'Pelatihan', i: 'mortarboard', rows: PEL,
+      head: '<tr><th>Karyawan</th><th>Pelatihan</th><th>Jadwal</th><th>Biaya &amp; skema</th><th>Jam kerja</th><th class="text-end">Aksi</th></tr>',
+      row: r => `<tr><td>${who(r.emp, `${r.id} · diajukan ${r.oleh === 'PIC' ? 'PIC' : 'karyawan'}`)}</td>
+        <td><div class="fw-semibold">${esc(r.nama)}</div><div class="small text-secondary">${esc(r.org)} · ${r.format}</div></td>
+        <td class="text-nowrap">${fd(r.tgl)}<div class="small text-secondary">${r.jam}</div></td>
+        <td class="text-nowrap">${rp(r.biaya)}<div class="small text-secondary">${esc(r.skema)}</div></td>
+        <td>${r.jamKerja ? '<span class="badge rounded-pill text-bg-warning">Di jam kerja</span>' : '<span class="badge rounded-pill text-bg-success">Di luar jam kerja</span>'}</td>
+        <td class="text-end"><a class="btn btn-sm btn-primary" href="${D(7, 'detail-' + r.id)}">Tinjau</a></td></tr>`,
+      note: 'Tinjau relevansi dengan divisi, skema pembiayaan, dan dampak jam kerja. Pelatihan di jam kerja yang tidak relevan bisa dihitung sebagai utang jam. Yang disetujui diteruskan ke approval final HR.'
+    },
+    res: {
+      t: 'Resign', i: 'person-dash', rows: RES,
+      head: '<tr><th>Karyawan</th><th>Status kerja</th><th>Diajukan</th><th>Notice</th><th>Berkas</th><th class="text-end">Aksi</th></tr>',
+      row: r => {
+        const e = EMP[r.emp], nb = NOTICE[e.s] || 1;
+        return `<tr><td>${who(r.emp, `${r.id} · ${esc(e.j)}`)}</td>
+          <td><span class="badge rounded-pill text-bg-secondary">${esc(e.s)}</span></td>
+          <td class="text-nowrap">${fd(r.aju)}<div class="small text-secondary">${esc(r.alasan)}</div></td>
+          <td class="text-nowrap">${nb} bulan<div class="small text-secondary">Last Day min. ${fd(addMonths(r.aju, nb))}</div></td>
+          <td class="small"><div><i class="bi bi-paperclip"></i> ${esc(r.surat)}</div><a href="${esc(r.delegasi)}" target="_blank" rel="noopener">Delegasi &amp; serah terima <i class="bi bi-box-arrow-up-right"></i></a></td>
+          <td class="text-end"><a class="btn btn-sm btn-primary text-nowrap" href="${D(8, 'detail-' + r.id)}">Verifikasi tahap 1</a></td></tr>`;
+      },
+      note: 'Periksa kelayakan delegasi pekerjaan. Jika belum layak, kembalikan ke karyawan. Jika layak, tunjuk pengganti dan picu permintaan SDM pengganti; verifikasi tahap 2 dilanjutkan HR.'
+    }
+  };
+  let tab = Object.keys(TABS).find(k => TABS[k].rows.length) || 'izin';
+  function renderInbox() {
+    $('kTabs').innerHTML = Object.keys(TABS).map(k => {
+      const x = TABS[k];
+      return `<li class="nav-item"><a class="nav-link ${k === tab ? 'active' : ''}" href="#" data-ktab="${k}"><i class="bi bi-${x.i} me-1"></i>${x.t}${x.rows.length ? ` <span class="badge rounded-pill text-bg-danger ms-1">${x.rows.length}</span>` : ''}</a></li>`;
+    }).join('');
+    const x = TABS[tab];
+    $('kInboxHead').innerHTML = x.head;
+    $('kInboxBody').innerHTML = x.rows.length ? x.rows.map(x.row).join('')
+      : '<tr><td colspan="6" class="text-center text-secondary py-4"><i class="bi bi-check-circle me-1"></i>Tidak ada pengajuan yang menunggu keputusan Anda.</td></tr>';
+    $('kInboxNote').textContent = x.note;
+  }
+  $('kTabs').addEventListener('click', e => {
+    const a = e.target.closest('[data-ktab]');
+    if (!a) return;
+    e.preventDefault(); tab = a.dataset.ktab; renderInbox();
+  });
+  renderInbox();
+
+  // ---------------- 3. STATUS PENGAJUAN SAYA ----------------
+  $('kReqTools').innerHTML = `<a href="${D(1)}" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>Permintaan SDM</a>
+    <a href="${D(5)}" class="btn btn-sm btn-outline-danger"><i class="bi bi-envelope-exclamation me-1"></i>Warning letter</a>`;
+  $('kSdm').innerHTML = SDM.length ? SDM.map(r => {
+    const [t, c] = SDM_ST[r.status], rev = r.status === 'Revisi';
+    return `<tr><td class="fw-semibold text-nowrap">${r.id}</td>
+      <td>${esc(r.posisi)}<div class="small text-secondary">${esc(r.tipe)}</div></td>
+      <td class="text-center">${r.jumlah}</td><td class="text-nowrap">${fd(r.tgl)}</td>
+      <td><span class="badge rounded-pill text-bg-${c}">${t}</span>${r.cat ? `<div class="small text-secondary mt-1">${esc(r.cat)}</div>` : ''}</td>
+      <td class="text-end"><a class="btn btn-sm ${rev ? 'btn-primary' : 'btn-outline-primary'}" href="${D(1, 'detail-' + r.id)}">${rev ? 'Revisi' : 'Detail'}</a></td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="text-center text-secondary py-3">Belum ada permintaan.</td></tr>';
+
+  $('kSp').innerHTML = SP.length ? SP.map(r => {
+    let [t, c] = SP_ST[r.st];
+    if (r.st === 'berlaku' && r.akhir) t = r.akhir >= TODAY ? `Berlaku s.d. ${fd(r.akhir)}` : 'Kadaluarsa';
+    const jenis = r.jenis === 'SP' ? `<span class="badge rounded-pill text-bg-${r.kat === 'SP1' ? 'warning' : r.kat === 'SP2' ? 'danger' : 'dark'}">${esc(r.kat || 'SP')}</span>` : '<span class="badge rounded-pill text-bg-info">Keberatan / Penghentian</span>';
+    const act = r.st === 'diskusi';
+    return `<tr><td class="fw-semibold text-nowrap">${r.id}</td>
+      <td>${esc(n(r.emp))}<div class="small text-secondary">${esc(EMP[r.emp].s)}</div></td>
+      <td>${jenis}${r.no ? `<div class="small text-secondary text-nowrap">${esc(r.no)}</div>` : ''}</td>
+      <td class="text-nowrap">${fd(r.at)}</td>
+      <td><span class="badge rounded-pill text-bg-${c}">${t}</span></td>
+      <td class="text-end">${act
+        ? `<a class="btn btn-sm btn-warning text-nowrap" href="${D(6, 'detail-' + r.id)}">Beri pendapat</a>`
+        : `<a class="btn btn-sm btn-outline-primary" href="${D(5, 'detail-' + r.id)}">Detail</a>`}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="text-center text-secondary py-3">Belum ada pengajuan warning letter.</td></tr>';
+
+  // ---------------- AGENDA ----------------
+  const AG = [];
+  SEL.filter(s => s.st === 'pic').forEach(s => AG.push({ tgl: s.jadwal, c: 'warning', t: `${s.tahap} (Anda PIC)`, s: `${s.nama} · ${s.posisi} · ${s.jadwal.slice(11, 16)}`, h: D(2, 'pelamar-' + s.id) }));
+  AG.push({ tgl: TENGGAT, c: 'danger', t: `Tenggat penilaian KPI ${PER}`, s: `${ids.length - kpiDone} staf belum Anda nilai`, h: D(4) });
+  SP.filter(s => s.st === 'berlaku' && s.akhir).forEach(s => AG.push({ tgl: s.akhir, c: 'success', t: `Masa berlaku ${s.kat} berakhir`, s: `${n(s.emp)} · ${s.no}`, h: D(5, 'detail-' + s.id) }));
+  RES.forEach(r => AG.push({ tgl: addMonths(r.aju, NOTICE[EMP[r.emp].s] || 1), c: 'warning', t: 'Last Day paling cepat (notice)', s: `${n(r.emp)} · ${EMP[r.emp].s}`, h: D(8, 'detail-' + r.id) }));
+  PEL.filter(p => p.jamKerja).forEach(p => AG.push({ tgl: p.tgl, c: 'success', t: 'Pelatihan di jam kerja (jika disetujui)', s: `${n(p.emp)} · ${p.jam}`, h: D(7, 'detail-' + p.id) }));
+  const agenda = AG.filter(a => a.tgl.slice(0, 10) >= TODAY).sort((a, b) => a.tgl.localeCompare(b.tgl)).slice(0, 5);
+  $('kAgenda').innerHTML = agenda.length ? agenda.map(a => {
+    const [, m, d] = a.tgl.slice(0, 10).split('-'), x = dd(TODAY, a.tgl);
+    return `<a class="agenda-item" href="${a.h}"><div class="agenda-date c-${a.c}"><b>${+d}</b>${BLN[m - 1]}</div>
+      <div><div class="fw-semibold">${esc(a.t)}</div><div class="text-secondary small">${esc(a.s)} · ${x === 0 ? 'hari ini' : x === 1 ? 'besok' : `${x} hari lagi`}</div></div></a>`;
+  }).join('') : '<div class="small text-secondary">Tidak ada agenda dalam waktu dekat.</div>';
+
+  // ---------------- 4a. REKRUTMEN DIVISI (D-02) ----------------
+  $('kSelTools').innerHTML = `<a href="${D(2)}" class="small text-decoration-none">Lihat semua</a>`;
+  $('kSel').innerHTML = SEL.length ? SEL.map(s => {
+    const [t, c] = SEL_ST[s.st];
+    const pics = s.pic.map(p => p === ME
+      ? '<span class="badge rounded-pill text-bg-primary me-1">Anda</span>'
+      : `<span class="badge rounded-pill text-bg-light border text-secondary me-1">${esc(p)}</span>`).join('');
+    const sub = s.st === 'pic' ? `Jadwal ${ft(s.jadwal)}` : s.st === 'masukan' ? `Seleksi selesai ${fd(s.at)}` : s.st === 'kirim' ? esc(s.rek) : '';
+    const btn = s.st === 'pic' ? ['btn-primary', 'Isi catatan'] : s.st === 'masukan' ? ['btn-primary', 'Beri masukan'] : ['btn-outline-primary', 'Detail'];
+    return `<tr><td><div class="fw-semibold">${esc(s.nama)}</div><div class="small text-secondary">${esc(s.posisi)}</div></td>
+      <td class="small">${esc(s.tahap)}</td><td>${pics}</td>
+      <td><span class="badge rounded-pill text-bg-${c}">${t}</span>${sub ? `<div class="small text-secondary mt-1">${sub}</div>` : ''}</td>
+      <td class="text-end"><a class="btn btn-sm ${btn[0]} text-nowrap" href="${D(2, 'pelamar-' + s.id)}">${btn[1]}</a></td></tr>`;
+  }).join('') : '<tr><td colspan="5" class="text-center text-secondary py-3">Belum ada pelamar untuk divisi ini.</td></tr>';
+
+  // ---------------- 4b. KPI DIVISI (D-04) ----------------
+  $('kKpiTitle').textContent = `KPI divisi · ${PER}`;
+  $('kKpiTools').innerHTML = `<a href="${D(4)}" class="small text-decoration-none">Nilai bawahan</a>`;
+  const bar = (label, a, b, cls, sub) => `
+    <div class="d-flex justify-content-between small mb-1"><span>${label}</span><b>${a}/${b}</b></div>
+    <div class="progress b06-bar mb-1" role="progressbar" aria-label="${label}" aria-valuenow="${a}" aria-valuemin="0" aria-valuemax="${b}"><div class="progress-bar ${cls}" style="width:${b ? a / b * 100 : 0}%"></div></div>
+    <div class="small text-secondary mb-3">${sub}</div>`;
+  $('kKpiProg').innerHTML =
+    bar('Self-assessment staf', kpiSelf, ids.length, 'bg-info', `${ids.length - kpiSelf} staf belum mengisi`)
+    + bar('Penilaian Anda', kpiDone, ids.length, 'bg-primary', `${kpiSiap} siap dinilai · tenggat ${fd(TENGGAT)}`);
+
+  const last = PREV[PREV.length - 1];
+  $('kKpiChartLabel').textContent = `Rata-rata ${last} (periode lengkap terakhir) · batas OK ${KPI_OK}`;
+  if (typeof Chart !== 'undefined') {
+    Chart.defaults.font.family = "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = '#6c757d';
+    const vals = ids.map(i => r1(avg(KPI[i][last]) ?? 0));
+    new Chart($('kKpiChart'), {
+      type: 'bar',
+      data: {
+        labels: ids.map(n),
+        datasets: [{ label: `Rata-rata ${last}`, data: vals, backgroundColor: vals.map(v => (v >= KPI_OK ? '#198754' : '#dc3545')), borderRadius: 4, barPercentage: 0.6 }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${num(c.parsed.x)} / 100` } } },
+        scales: { x: { min: 0, max: 100, grid: { color: '#eef0f3' }, border: { display: false } }, y: { grid: { display: false }, border: { display: false } } }
+      }
+    });
+  }
+  // Penanda 2 periode berturut-turut (dasar pengajuan promosi / demosi menurut notula)
+  const flags = ids.map(i => {
+    const a = PREV.map(p => avg(KPI[i][p]));
+    if (a.some(v => v == null)) return null;
+    if (a.every(v => v >= KPI_OK)) return [i, 'success', 'Memenuhi 2x berturut-turut'];
+    if (a.every(v => v < KPI_OK)) return [i, 'danger', 'Kurang memenuhi 2x berturut-turut'];
+    return null;
+  }).filter(Boolean);
+  $('kKpiFlag').innerHTML = flags.length
+    ? `<div class="small fw-semibold text-secondary mb-1">Penanda ${PREV.join(' &amp; ')}</div>` + flags.map(([i, c, t]) =>
+      `<div class="k-flag"><span>${esc(n(i))}</span><span class="badge rounded-pill text-bg-${c}">${t}</span></div>`).join('')
+    : '';
+
+  // ---------------- ANGKA DI MENU SIDEBAR ----------------
+  if (window.setNavBadge) {
+    window.setNavBadge('D01.html', sdmRevisi);
+    window.setNavBadge('D02.html', selMasukan + selPic);
+    window.setNavBadge('D03.html', IZIN.length);
+    window.setNavBadge('D04.html', kpiSiap);
+    window.setNavBadge('D06.html', diskusi.length);
+    window.setNavBadge('D07.html', PEL.length);
+    window.setNavBadge('D08.html', RES.length);
+  }
+})();
