@@ -14,7 +14,6 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/css/adminlte.min.css">
   <link rel="stylesheet" href="../assets/css/style.css">
 
-  <!-- Tambahan kecil khusus B-10 (boleh dipindah ke style.css) -->
   <style>
     .b10-page .table { font-size: .875rem; }
     .b10-page .table thead th { font-size: .75rem; white-space: nowrap; }
@@ -23,6 +22,8 @@
     .b10-page .rule-box { border: 1px dashed var(--bs-border-color); border-radius: .75rem; padding: .75rem 1rem; background: var(--bs-tertiary-bg); }
     .b10-page details summary { cursor: pointer; }
     .b10-page .b06-bar { height: 6px; }
+    .b10-page .info-box { min-height: 5.5rem; align-items: center; }
+    .b10-page .info-box .info-box-text { white-space: normal; }
   </style>
 </head>
 
@@ -40,7 +41,6 @@
       <ul class="navbar-nav ms-auto align-items-center">
         <li class="nav-item dropdown" id="notifMenu"></li>
 
-        <!-- Dropdown role -->
         <li class="nav-item dropdown me-3">
           <a class="btn role-btn dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
             <i class="bi bi-building"></i> Staff HRD
@@ -51,7 +51,6 @@
           </ul>
         </li>
 
-        <!-- Akun -->
         <li class="nav-item dropdown user-menu">
           <a class="nav-link user-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
             <span class="user-avatar">CA</span>
@@ -97,7 +96,7 @@
         <div class="row align-items-center">
           <div class="col-sm-7">
             <h3 class="mb-0">Performance &amp; Surat Peringatan</h3>
-            <p class="text-secondary small mb-0">Terbitkan surat dari pengajuan Kadiv, pantau masa berlaku dan histori SP</p>
+            <p class="text-secondary small mb-0">Input nomor surat dari keputusan Kadiv HRD, pantau masa berlaku dan histori SP</p>
           </div>
           <div class="col-sm-5">
             <ol class="breadcrumb float-sm-end mb-0">
@@ -142,7 +141,7 @@
                 <tbody id="pBody"></tbody>
               </table>
             </div></div>
-            <div class="card-footer bg-transparent small text-secondary">Alur: Kadiv mengajukan, Kadiv HRD memutuskan penerbitan, Staff HRD menginput nomor dan kategori (notifikasi dikirim lewat WA dan LP), Kadiv HRD menetapkan masa berlaku, karyawan menerima atau menolak. Jika ditolak, Kadiv HRD memberi masukan di diskusi internal, berita acara tercatat di histori SP, lalu Kepala Leap memutuskan. Freelance memakai Surat Keberatan / Penghentian Kontrak, bukan SP.</div>
+            <div class="card-footer bg-transparent small text-secondary">Alur: Kadiv mengajukan, Kadiv HRD memilih kategori dan masa berlaku, Staff HRD menginput nomor surat (notifikasi dikirim lewat WA dan LP), karyawan menerima atau menolak. Jika ditolak, pembahasan dilakukan offline dan Kadiv HRD menginput hasil final di sistem. Freelance memakai Surat Keberatan / Penghentian Kontrak, bukan SP.</div>
           </div>
         </div>
 
@@ -151,8 +150,11 @@
 
         <!-- ===== PANE: HISTORI ===== -->
         <div data-pane="histori" class="d-none">
-          <div class="alert alert-light border small d-flex gap-2"><i class="bi bi-info-circle fs-5"></i>
-            <div><b>Masa berlaku ditetapkan Kadiv HRD per kategori (usulan notula: 6 bulan).</b> Jika tidak ada pelanggaran berulang sampai masa berlaku habis, surat kadaluarsa dan status karyawan kembali netral (SP berikutnya mulai dari SP1). Pelanggaran sebelum masa berlaku habis memicu SP lanjutan, dan riwayatnya tetap tercatat.</div></div>
+          <div class="alert alert-light border small mb-4">
+            <i class="bi bi-info-circle me-2"></i><b>Masa berlaku ditetapkan Kadiv HRD per kategori (usulan notula: 6 bulan).</b>
+            Jika tidak ada pelanggaran berulang sampai masa berlaku habis, surat kadaluarsa dan status karyawan kembali netral (SP berikutnya mulai dari SP1). Pelanggaran sebelum masa berlaku habis memicu SP lanjutan, dan riwayatnya tetap tercatat.
+          </div>
+
           <div class="row g-4 mb-4" id="hBoxes"></div>
 
           <div class="card card-primary card-outline mb-4">
@@ -206,6 +208,6 @@
 <script src="../assets/js/sidebar.js"></script>
 <script src="../assets/js/notif.js"></script>
 <script src="../assets/js/main.js"></script>
-<script src="../assets/js/b10.js"></script>
+<script src="../assets/js/staff-hrd/b10.js"></script>
 </body>
 </html>

@@ -1,10 +1,3 @@
-/* =========================================================
-   B-09 Perizinan, Lembur & Tabungan Jam - Staff HRD
-   Alur: karyawan ajukan di LP -> WA ke Kadiv (Disetujui/Direvisi/Ditolak)
-         -> Staff HRD verifikasi final di sini -> jadwal & tabungan/utang jam terupdate.
-   Semua data = CONTOH. Ganti yang bertanda [API] dengan data asli.
-   Ledger final disimpan di localStorage 'leap_b09_ledger_v1' (dibaca B08).
-   ========================================================= */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);

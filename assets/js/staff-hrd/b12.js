@@ -1,18 +1,3 @@
-/* =========================================================
-   B-12 Putus Kerja Sama & Offboarding - Staff HRD (AdminLTE 4)
-   Mengikuti flowchart B-12 (lane Staff HRD), A-11 (pemicu) dan C-10 (approval Kadiv HRD):
-     0. Masuk dari A-11 / D-08: karyawan mengajukan resign, Kadiv Divisi Lain menyetujui verifikasi tahap 1
-     1. Staff HRD verifikasi tahap 2 (clearance): aset GA, seragam, ID card, utang jam, laporan & surat tugas
-        Semua lengkap? Tidak -> status "Dikembalikan" (bukan Ditolak), kembali ke karyawan (A-11)
-     2. Staff HRD input tanggal Last Day
-     3. Staff HRD memicu IT (hapus / ganti nama email & cabut akses) -> persetujuan Kadiv HRD (C-10)
-        Ditolak -> Staff HRD revisi lalu ajukan ulang
-     4. Last Day: exit interview & exit document
-     5. Staff HRD menerbitkan SK pemutusan / Paklaring / Berita Acara -> persetujuan Kadiv HRD (C-10)
-     6. SISTEM: notifikasi SK ke karyawan, Kadiv, PIC IT, PIC GA; akun LP nonaktif otomatis setelah Last Day
-   Semua data di bawah = CONTOH. Ganti SEED dengan data asli (API).
-   Utang jam dibaca dari B-09 (SEED_LED = salinan b09.js + localStorage 'leap_b09_ledger_v1').
-   ========================================================= */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);

@@ -1,12 +1,3 @@
-// =========================================================
-//  main.js - Leap Surabaya (AdminLTE 4, light)
-//  Satu file untuk semua role. Role aktif ada di <html data-role="..."> (diisi sidebar.js).
-//    - initDashboard()      : dashboard Staff HRD  (index.html, role = hrd)
-//    - initKadivDashboard() : dashboard Kadiv Lain (index.html, role = kadiv)
-//  Buka/tutup sidebar sudah ditangani AdminLTE (data-lte-toggle="sidebar").
-// =========================================================
-
-// ===== Scrollbar sidebar (OverlayScrollbars, seperti demo AdminLTE) =====
 document.addEventListener('DOMContentLoaded', function () {
   const sidebarWrapper = document.querySelector('.sidebar-wrapper');
   if (sidebarWrapper && window.OverlayScrollbarsGlobal && window.OverlayScrollbarsGlobal.OverlayScrollbars) {
@@ -15,6 +6,89 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 });
+
+const LEAP_DATA = window.LEAP_DATA = (function () {
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const base = Date.parse(f.format(new Date()) + 'T00:00:00Z');
+  const rel = n => new Date(base + n * 864e5).toISOString().slice(0, 10);
+  return {
+    rel,
+    kpiMeta: { ok: 75, prev: ['Q2 2026', 'Q3 2026'], per: 'Q4 2026' },
+
+    // Karyawan: n = nama, div = divisi, s = status kerja, j = jabatan, next = jenjang karier berikutnya
+    emp: {
+      E07: { n: 'Winter',   div: 'Pendidikan', s: 'Full Time', j: 'Guru Bahasa Inggris', next: 'Guru Senior Bahasa Inggris' },
+      E09: { n: 'Ningning', div: 'Pendidikan', s: 'Full Time', j: 'Guru Matematika',     next: 'Guru Senior Matematika' },
+      E10: { n: 'Jungwon',  div: 'Pendidikan', s: 'Magang',    j: 'Asisten Pengajar',    next: 'Guru Junior' },
+      E13: { n: 'Yeji',     div: 'Pendidikan', s: 'Freelance', j: 'Tutor Sains',         next: 'Tutor Senior Sains' },
+      E14: { n: 'Felix',    div: 'Pendidikan', s: 'Full Time', j: 'Staff Pendidikan',    next: 'Koordinator Pendidikan' },
+      E21: { n: 'Giselle',  div: 'Finance',    s: 'Full Time', j: 'Staff Akuntansi',     next: 'Senior Akuntan' },
+      E22: { n: 'Lisa',     div: 'IT',         s: 'Full Time', j: 'Frontend Developer',  next: 'Senior Frontend Developer' },
+      E23: { n: 'Rosé',     div: 'Marketing',  s: 'Full Time', j: 'Content Creator',     next: 'Content Strategist' }
+    },
+
+    // KPI [self-assessment, nilai Kadiv] skala 100. null = belum diisi
+    kpi: {
+      E07: { 'Q2 2026': [72, 68], 'Q3 2026': [65, 58], 'Q4 2026': [70, null] },
+      E09: { 'Q2 2026': [76, 74], 'Q3 2026': [81, 79], 'Q4 2026': [84, null] },
+      E10: { 'Q2 2026': [70, 74], 'Q3 2026': [75, 78], 'Q4 2026': [80, null] },
+      E13: { 'Q2 2026': [74, 72], 'Q3 2026': [72, 74], 'Q4 2026': [null, null] },
+      E14: { 'Q2 2026': [80, 82], 'Q3 2026': [78, 80], 'Q4 2026': [null, null] },
+      E21: { 'Q2 2026': [82, 84], 'Q3 2026': [85, 88], 'Q4 2026': [null, null] },
+      E22: { 'Q2 2026': [74, 70], 'Q3 2026': [80, 82], 'Q4 2026': [null, null] },
+      E23: { 'Q2 2026': [66, 64], 'Q3 2026': [70, 68], 'Q4 2026': [null, null] }
+    },
+
+    // Lowongan yang sudah disetujui (hasil Permintaan Karyawan Baru)
+    vac: [
+      { id: 'PSDM-0011', posisi: 'Asisten Pengajar', divisi: 'Pendidikan' },
+      { id: 'PSDM-0015', posisi: 'Staff Penagihan',  divisi: 'Finance' },
+      { id: 'PSDM-0019', posisi: 'Guru Matematika',  divisi: 'Pendidikan' }
+    ],
+
+    // Onboarding berjalan (lengkap = dokumen sudah lengkap)
+    onboarding: [
+      { nama: 'Hanni',    posisi: 'Staff Penagihan',    divisi: 'Finance',     mulai: rel(1), tenggat: rel(-2), lengkap: false },
+      { nama: 'Danielle', posisi: 'Content Creator',    divisi: 'Marketing',   mulai: rel(2), tenggat: rel(-1), lengkap: false },
+      { nama: 'Haerin',   posisi: 'Frontend Developer', divisi: 'IT',          mulai: rel(1), tenggat: rel(-4), lengkap: false },
+      { nama: 'Hyein',    posisi: 'Digital Marketer',   divisi: 'Marketing',   mulai: rel(5), tenggat: rel(3),  lengkap: false },
+      { nama: 'Soyeon',   posisi: 'Admin Gudang',       divisi: 'Operasional', mulai: rel(6), tenggat: rel(6),  lengkap: true }
+    ],
+
+    // Kontrak / probation / magang yang akan berakhir
+    kontrak: [
+      { emp: 'E22', jenis: 'Probation',         akhir: rel(2) },
+      { emp: 'E10', jenis: 'Magang',            akhir: rel(3) },
+      { emp: 'E13', jenis: 'Kontrak freelance', akhir: rel(5) },
+      { emp: 'E23', jenis: 'Probation',         akhir: rel(6) },
+      { emp: 'E14', jenis: 'Kontrak',           akhir: rel(7) }
+    ],
+
+    // Menunggu verifikasi final HR
+    izin: [
+      { id: 'IZN-0097', emp: 'E21', jenis: 'Izin Sakit',     tgl: rel(0) },
+      { id: 'IZN-0098', emp: 'E22', jenis: 'Izin Lembur',    tgl: rel(-1) },
+      { id: 'IZN-0099', emp: 'E09', jenis: 'Izin Sesuai UU', tgl: rel(1) },
+      { id: 'IZN-0100', emp: 'E23', jenis: 'Izin Sakit',     tgl: rel(0) }
+    ],
+    koreksi: [
+      { emp: 'E22', tgl: rel(-1), ket: 'Lupa check-out' },
+      { emp: 'E23', tgl: rel(0),  ket: 'Lokasi GPS tidak terbaca' },
+      { emp: 'E09', tgl: rel(-1), ket: 'Check-in manual' }
+    ],
+    belumCheckout: ['E07', 'E14', 'E21', 'E22'],
+
+    // Talent pool: kandidat yang disimpan untuk lowongan berikutnya
+    pool: [
+      { id: 'TP-014', n: 'Minji',    minat: 'Staff Penagihan',     skor: 86, sumber: 'Pelamar sebelumnya', exp: rel(245), st: 'Tersedia' },
+      { id: 'TP-016', n: 'Yena',     minat: 'Guru Matematika',     skor: 91, sumber: 'Pelamar sebelumnya', exp: rel(190), st: 'Dihubungi' },
+      { id: 'TP-017', n: 'Wonyoung', minat: 'Asisten Pengajar',    skor: 78, sumber: 'Referral',           exp: rel(120), st: 'Tersedia' },
+      { id: 'TP-009', n: 'Sakura',   minat: 'Frontend Developer',  skor: 88, sumber: 'Pelamar sebelumnya', exp: rel(18),  st: 'Tersedia' },
+      { id: 'TP-011', n: 'Chaewon',  minat: 'Guru Bahasa Inggris', skor: 82, sumber: 'Pelamar sebelumnya', exp: rel(25),  st: 'Tersedia' },
+      { id: 'TP-018', n: 'Yujin',    minat: 'Content Creator',     skor: 84, sumber: 'Referral',           exp: rel(300), st: 'Tersedia' }
+    ]
+  };
+})();
 
 // =========================================================
 //  DASHBOARD STAFF HRD (hanya jalan di halaman yang punya chart kehadiran & role = hrd)
@@ -93,12 +167,12 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // =======================================================
-  //  DATA  (CONTOH - dibuat otomatis & tetap untuk tiap tanggal)
+  //  DATA KEHADIRAN  (CONTOH - dibuat otomatis & tetap untuk tiap tanggal)
   //  GANTI dua fungsi di bawah dengan data asli (API):
   //    getHeadcount(y, m) -> { aktif, lk, pr, full, part, free, magang } | null
   //    getDay(y, m, d)    -> { aktif, tepat, terlambat, cuti, darurat, sakit, alpha } | null
   //  Hari libur/akhir pekan/hari yang belum terjadi = null.
-  //  Rekap bulanan dan mingguan otomatis dijumlahkan dari data harian ini.
+  //  Rekap bulanan, mingguan, dan kartu "Kehadiran hari ini" otomatis dihitung dari data harian ini.
   // =======================================================
   const FIRST = { y: 2025, m: 1 };   // bulan pertama yang punya data
 
@@ -337,6 +411,103 @@ document.addEventListener('DOMContentLoaded', function () {
     renderWeek();
   }
 
+  // =======================================================
+  //  KARTU KERJA HRD: prioritas, kehadiran hari ini, pekerjaan saya, agenda,
+  //  career path, talent pool. Semua angka dihitung dari LEAP_DATA (satu sumber).
+  // =======================================================
+  const LD = LEAP_DATA;
+  const H = p => 'staff-hrd/' + p;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+  const r1 = x => String(Math.round(x * 10) / 10).replace('.', ',');
+  const nm = id => LD.emp[id].n;
+  const km = LD.kpiMeta;
+  const dueBadge = n => (n < 0 ? ['danger', `Terlambat ${-n} hari`] : n === 0 ? ['warning', 'Hari ini'] : n === 1 ? ['secondary', 'Besok'] : ['secondary', `${n} hari lagi`]);
+
+  // Sinyal karier: KPI (rata-rata self + Kadiv) memenuhi / kurang memenuhi di 2 periode berturut-turut
+  function careerOf(id) {
+    const a = km.prev.map(p => { const v = LD.kpi[id][p]; return v && v[0] != null && v[1] != null ? (v[0] + v[1]) / 2 : null; });
+    if (a.some(v => v == null)) return { a, sig: null };
+    return { a, sig: a.every(v => v >= km.ok) ? 'up' : a.every(v => v < km.ok) ? 'down' : null };
+  }
+  const SIG = { up: ['success', 'Layak diusulkan promosi'], down: ['danger', 'Perlu evaluasi'] };
+
+  const sbox = (c, v, t, s, ic, b, h, dark) => `<div class="col-12 col-sm-6 col-xl-3"><div class="small-box text-bg-${c} h-100 mb-0">
+    <div class="inner"><h3>${v}</h3><p class="mb-1 fw-semibold">${t}</p><small>${s}</small></div><i class="bi bi-${ic} sb-watermark"></i>
+    <span class="badge rounded-pill sb-badge">${b}</span>
+    <a href="${h}" class="small-box-footer ${dark ? 'link-dark' : 'link-light'} link-underline-opacity-0 link-underline-opacity-50-hover">Lihat detail <i class="bi bi-arrow-right-circle ms-1"></i></a></div></div>`;
+
+  function renderWork() {
+    const t = dateKey(TODAY.y, TODAY.m, TODAY.d);
+
+    // ---- 1. angka prioritas ----
+    const ob = LD.onboarding;
+    const late = ob.filter(o => !o.lengkap && dayDiff(t, o.tenggat) < 0).length;
+    const follow = ob.filter(o => !o.lengkap && dayDiff(t, o.tenggat) <= 3).length;
+    const soon = LD.kontrak.filter(k => { const n = dayDiff(t, k.akhir); return n >= 0 && n <= 7; }).length;
+    $('hBoxes').innerHTML =
+      sbox('primary', LD.izin.length + LD.koreksi.length, 'Perlu verifikasi', `${LD.izin.length} izin/lembur &middot; ${LD.koreksi.length} koreksi absensi`, 'patch-check', 'Perlu tindakan', H('B09.html'))
+      + sbox('warning', soon, 'Jatuh tempo dekat', 'Kontrak &amp; probation berakhir', 'calendar-event', '&le; 7 hari', H('B04-B05.html'), true)
+      + sbox('danger', late, 'Terlambat', 'Dokumen onboarding belum lengkap', 'exclamation-octagon', 'Lewat tenggat', H('B03.html'))
+      + sbox('success', ob.length, 'Proses aktif', `Onboarding berjalan &middot; ${follow} perlu tindak lanjut`, 'arrow-repeat', 'Berjalan', H('B03.html'));
+
+    // ---- 2. kehadiran: hari kerja terakhir yang punya data (angka sama dengan chart tren) ----
+    let rec = null;
+    for (let i = 0; i < 5 && !rec; i++) {
+      const x = new Date(Date.UTC(TODAY.y, TODAY.m - 1, TODAY.d - i)), y = x.getUTCFullYear(), m = x.getUTCMonth() + 1, d = x.getUTCDate(), r = getDay(y, m, d);
+      if (r) rec = { r, i, date: dateKey(y, m, d), label: `${DAYS[x.getUTCDay()]}, ${d} ${SHORT[m - 1]}` };
+    }
+    const r = rec ? rec.r : { tepat: 0, terlambat: 0, cuti: 0, darurat: 0, sakit: 0, alpha: 0 };
+    $('attTitle').textContent = !rec || rec.i === 0 ? 'Kehadiran hari ini' : `Kehadiran ${rec.label}`;
+    const ib = (c, ic, l, v, s) => `<div class="col-6"><a href="${rec ? rekapHref('hari', rec.date, s) : '#'}" class="info-box mb-0 text-reset text-decoration-none"><span class="info-box-icon text-bg-${c} shadow-sm"><i class="bi bi-${ic}"></i></span><div class="info-box-content"><span class="info-box-text">${l}</span><span class="info-box-number">${v}</span></div></a></div>`;
+    $('attBoxes').innerHTML = ib('primary', 'check2-circle', 'Hadir', r.tepat, 'tepat') + ib('warning', 'alarm', 'Terlambat', r.terlambat, 'terlambat')
+      + ib('info', 'envelope-paper', 'Izin', r.cuti + r.darurat + r.sakit, 'izin') + ib('danger', 'x-circle', 'Tidak hadir', r.alpha, 'alpha');
+    $('attCheck').innerHTML = [['Belum check-out', LD.belumCheckout.length], ['Koreksi absensi belum diverifikasi', LD.koreksi.length], ['Tidak hadir tanpa keterangan', r.alpha]]
+      .map(c => `<a href="${H('B08.html')}" class="case-row"><span>${c[0]}</span><span class="badge rounded-pill text-bg-${c[1] ? 'danger' : 'success'}">${c[1]}</span></a>`).join('');
+
+    // ---- 3. pekerjaan saya & agenda ----
+    const W = [];
+    ob.filter(o => !o.lengkap).forEach(o => W.push({ d: o.tenggat, w: 'Lengkapi dokumen onboarding', who: o.nama, b: 'Lengkapi', h: H('B03.html') }));
+    LD.izin.forEach(x => W.push({ d: x.tgl, w: `Verifikasi ${x.jenis.toLowerCase()}`, who: nm(x.emp), b: 'Tinjau', h: H('B09.html') }));
+    LD.koreksi.forEach(x => W.push({ d: x.tgl, w: 'Periksa koreksi absensi', who: nm(x.emp), b: 'Periksa', h: H('B08.html') }));
+    LD.kontrak.forEach(x => W.push({ d: x.akhir, w: x.jenis === 'Probation' ? 'Tindak lanjut akhir probation' : `Tindak lanjut ${x.jenis.toLowerCase()} berakhir`, who: nm(x.emp), b: 'Tindak lanjuti', h: H('B04-B05.html') }));
+    W.sort((a, b) => a.d.localeCompare(b.d));
+    $('hTaskCount').textContent = `${W.length} pekerjaan terbuka`;
+    $('hTasks').innerHTML = W.slice(0, 5).map(x => { const [c, l] = dueBadge(dayDiff(t, x.d)); return `<tr><td>${x.w}</td><td>${esc(x.who)}</td><td><span class="badge rounded-pill text-bg-${c}">${l}</span></td><td class="text-end"><a href="${x.h}" class="btn btn-sm btn-outline-primary">${x.b}</a></td></tr>`; }).join('');
+
+    const A = [];
+    ob.filter(o => o.mulai >= t).forEach(o => A.push({ d: o.mulai, c: 'success', t: 'Karyawan mulai bekerja', s: `${o.nama} &middot; ${o.divisi}`, h: H('B03.html') }));
+    LD.kontrak.forEach(k => A.push({ d: k.akhir, c: k.jenis === 'Probation' ? 'warning' : 'danger', t: k.jenis === 'Probation' ? 'Akhir probation' : `${k.jenis} berakhir`, s: `${nm(k.emp)} &middot; ${LD.emp[k.emp].div}`, h: H('B04-B05.html') }));
+    const ag = A.filter(a => a.d >= t).sort((a, b) => a.d.localeCompare(b.d)).slice(0, 4);
+    $('hAgenda').innerHTML = ag.length ? ag.map(a => { const [, m, d] = a.d.split('-'); return `<a class="agenda-item text-reset text-decoration-none" href="${a.h}"><div class="agenda-date c-${a.c}"><b>${+d}</b>${SHORT[m - 1]}</div><div><div class="fw-semibold">${a.t}</div><div class="text-secondary small">${a.s}</div></div></a>`; }).join('')
+      : '<div class="small text-secondary">Tidak ada agenda dalam waktu dekat.</div>';
+
+    // ---- 4a. career path ----
+    $('hCq1').textContent = km.prev[0].slice(0, 2);
+    $('hCq2').textContent = km.prev[1].slice(0, 2);
+    const C = Object.keys(LD.emp).map(id => ({ id, ...careerOf(id) })).filter(x => x.sig);
+    $('hCareer').innerHTML = C.length ? C.map(x => {
+      const e = LD.emp[x.id], [c, l] = SIG[x.sig];
+      return `<tr><td class="fw-semibold">${esc(e.n)}<div class="small text-secondary fw-normal">${esc(e.div)} &middot; ${esc(e.s)}</div></td><td>${esc(e.j)}<div class="small text-secondary"><i class="bi bi-arrow-right-short"></i>${esc(e.next)}</div></td><td class="text-center">${r1(x.a[0])}</td><td class="text-center">${r1(x.a[1])}</td><td><span class="badge rounded-pill text-bg-${c}">${l}</span></td><td class="text-end"><a href="${H('B11.html')}#karier-${x.id}" class="btn btn-sm btn-outline-primary">Proses</a></td></tr>`;
+    }).join('') : '<tr><td colspan="6" class="text-center text-secondary py-3">Belum ada karyawan yang memenuhi dasar usulan.</td></tr>';
+    $('hCareerNote').innerHTML = `Dasar usulan: nilai KPI &ge; ${km.ok} (promosi) atau &lt; ${km.ok} (evaluasi) pada ${km.prev.join(' &amp; ')} berturut-turut.`;
+
+    // ---- 4b. talent pool ----
+    const P = LD.pool.map(p => ({ ...p, vac: LD.vac.find(v => v.posisi === p.minat), sisa: dayDiff(t, p.exp) }));
+    const nMatch = P.filter(p => p.vac).length, nExp = P.filter(p => p.sisa <= 30).length;
+    $('hPoolStats').innerHTML = `
+      <div class="col-4"><div class="fs-4 fw-bold lh-1">${P.length}</div><div class="small text-secondary">Dalam pool</div></div>
+      <div class="col-4"><div class="fs-4 fw-bold lh-1 text-success">${nMatch}</div><div class="small text-secondary">Cocok lowongan</div></div>
+      <div class="col-4"><div class="fs-4 fw-bold lh-1 text-${nExp ? 'danger' : 'secondary'}">${nExp}</div><div class="small text-secondary">Segera kedaluwarsa</div></div>`;
+    $('hPoolList').innerHTML = P.slice().sort((a, b) => (!!b.vac - !!a.vac) || b.skor - a.skor).slice(0, 4).map(p => {
+      const go = p.vac && p.st === 'Tersedia';
+      return `<div class="d-flex align-items-center justify-content-between gap-2 py-2 border-top">
+        <div><div class="fw-semibold">${esc(p.n)} <span class="badge rounded-pill text-bg-light border text-secondary fw-normal">${p.skor}</span></div>
+          <div class="small text-secondary">${esc(p.minat)}${p.vac ? ` &middot; <span class="text-success">cocok ${p.vac.id}</span>` : ''}${p.sisa <= 30 ? ` &middot; <span class="text-danger">${p.sisa} hari lagi</span>` : ''}</div></div>
+        <a href="${H('B11.html')}#talent-${p.id}" class="btn btn-sm ${go ? 'btn-primary' : 'btn-outline-primary'} text-nowrap">${go ? 'Hubungi' : p.st}</a></div>`;
+    }).join('');
+  }
+
   // ===== EVENT: GANTI PERIODE / MINGGU =====
   function onPeriodChange() {
     if (state.y === TODAY.y && state.m > TODAY.m) state.m = TODAY.m;
@@ -368,11 +539,13 @@ document.addEventListener('DOMContentLoaded', function () {
     weeks = getWeeks(state.y, state.m);
     if (state.followMonth && state.followWeek) state.week = currentWeekIdx(weeks);
     renderAll();
+    renderWork();
   }
 
   // ===== START =====
   updateClock();
   renderAll();
+  renderWork();
   setInterval(tick, 1000);
 })();
 
@@ -384,7 +557,7 @@ document.addEventListener('DOMContentLoaded', function () {
 //    D-05 status warning letter yang diajukan  D-06 SP ditolak karyawan (pendapat diminta)
 //    D-07 pelatihan bawahan menunggu keputusan D-08 resign bawahan (verifikasi tahap 1)
 //    D-09 kasus khusus, tidak tampil di dashboard (menu sendiri di sidebar)
-//  Semua data = CONTOH (divisi Pendidikan, Kadiv Momo; ID & nama sama dengan b10.js).
+//  Karyawan & KPI diambil dari LEAP_DATA (sama dengan dashboard HRD). Data lain = CONTOH (divisi Pendidikan, Kadiv Momo).
 //  Ganti objek di bagian DATA dengan data asli (API). Halaman tindakan: kadiv/D01.html ... D09.html
 // =========================================================
 (function initKadivDashboard() {
@@ -422,14 +595,9 @@ document.addEventListener('DOMContentLoaded', function () {
   const DIVISI = ROLE.divisi || 'Pendidikan';
 
   // ---------------- DATA CONTOH [API] ----------------
-  // Staf divisi (hanya divisi milik Kadiv yang login)
-  const EMP = {
-    E07: { n: 'Winter', s: 'Full Time', j: 'Guru Bahasa Inggris' },
-    E09: { n: 'Ningning', s: 'Full Time', j: 'Guru Matematika' },
-    E10: { n: 'Jungwon', s: 'Magang', j: 'Asisten Pengajar' },
-    E13: { n: 'Yeji Hartono', s: 'Freelance', j: 'Tutor Sains' },
-    E14: { n: 'Felix', s: 'Full Time', j: 'Staff Pendidikan' }
-  };
+  // Staf divisi & KPI: dari LEAP_DATA (hanya divisi milik Kadiv yang login)
+  const EMP = Object.fromEntries(Object.entries(LEAP_DATA.emp).filter(([, e]) => e.div === DIVISI));
+  const KPI = LEAP_DATA.kpi;
 
   // D-03 izin / cuti / lembur yang menunggu keputusan Kadiv
   const IZIN = [
@@ -482,16 +650,9 @@ document.addEventListener('DOMContentLoaded', function () {
     { id: 'PSDM-0011-1', nama: 'Rora', posisi: 'Asisten Pengajar', tahap: 'Interview awal', pic: ['Winter'], st: 'kirim', at: '2026-12-01T15:00', rek: 'Direkomendasikan diterima' }
   ];
 
-  // D-04 KPI: [self-assessment, nilai Kadiv] skala 100. null = belum diisi
-  const KPI_OK = 75;                      // ambang "memenuhi kriteria" (CONTOH, sama dengan b10.js)
-  const PER = 'Q4 2026', PREV = ['Q2 2026', 'Q3 2026'], TENGGAT = '2026-12-18';
-  const KPI = {
-    E07: { 'Q2 2026': [72, 68], 'Q3 2026': [65, 58], 'Q4 2026': [70, null] },
-    E09: { 'Q2 2026': [76, 74], 'Q3 2026': [81, 79], 'Q4 2026': [84, null] },
-    E10: { 'Q2 2026': [70, 74], 'Q3 2026': [75, 78], 'Q4 2026': [80, null] },
-    E13: { 'Q2 2026': [74, 72], 'Q3 2026': [72, 74], 'Q4 2026': [null, null] },
-    E14: { 'Q2 2026': [80, 82], 'Q3 2026': [78, 80], 'Q4 2026': [null, null] }
-  };
+  // D-04 KPI: [self-assessment, nilai Kadiv] skala 100. null = belum diisi (data ada di LEAP_DATA.kpi)
+  const KPI_OK = LEAP_DATA.kpiMeta.ok;     // ambang "memenuhi kriteria" (CONTOH)
+  const PER = LEAP_DATA.kpiMeta.per, PREV = LEAP_DATA.kpiMeta.prev, TENGGAT = '2026-12-18';
 
   // ---------------- TURUNAN ----------------
   const n = id => EMP[id].n;
@@ -511,15 +672,6 @@ document.addEventListener('DOMContentLoaded', function () {
   function clock() { const now = new Date(); $('kLiveDate').textContent = dLong.format(now); $('kLiveTime').textContent = tLong.format(now); }
   clock();
   setInterval(clock, 1000);
-
-  // ---------------- D-06: PERINGATAN SP DITOLAK ----------------
-  $('kAlert').innerHTML = diskusi.map(s => `
-    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-3 mb-4" role="alert">
-      <i class="bi bi-chat-square-text fs-4"></i>
-      <div class="flex-grow-1"><b>${esc(s.kat)} untuk ${esc(n(s.emp))} ditolak karyawan</b> <span class="small">· ${ft(s.tolakAt)} · ${esc(s.no)}</span>
-        <div class="small">Pendapat Anda diminta dalam diskusi internal bersama Kadiv HRD. Setelah itu Kepala Leap memutuskan surat berlaku atau dibatalkan.</div></div>
-      <a class="btn btn-sm btn-warning" href="${D(6, 'detail-' + s.id)}">Beri pendapat</a>
-    </div>`).join('');
 
   // ---------------- 1. KOTAK PRIORITAS ----------------
   const sbox = (c, val, t, sub, icon, badge, href, dark) => `
@@ -702,6 +854,21 @@ document.addEventListener('DOMContentLoaded', function () {
     ? `<div class="small fw-semibold text-secondary mb-1">Penanda ${PREV.join(' &amp; ')}</div>` + flags.map(([i, c, t]) =>
       `<div class="k-flag"><span>${esc(n(i))}</span><span class="badge rounded-pill text-bg-${c}">${t}</span></div>`).join('')
     : '';
+
+  // ---------------- 5. CAREER PATH STAF ----------------
+  $('kCareerSub').textContent = `Usulan mengacu KPI ${PREV.join(' & ')}`;
+  $('kCq1').textContent = PREV[0].slice(0, 2);
+  $('kCq2').textContent = PREV[1].slice(0, 2);
+  $('kCareer').innerHTML = ids.map(i => {
+    const a = PREV.map(p => avg(KPI[i][p]));
+    const sig = a.some(v => v == null) ? null : a.every(v => v >= KPI_OK) ? 'up' : a.every(v => v < KPI_OK) ? 'down' : null;
+    const s = sig === 'up' ? ['success', 'Layak diusulkan promosi'] : sig === 'down' ? ['danger', 'Perlu evaluasi'] : ['secondary', 'Dipantau'];
+    return `<tr><td class="fw-semibold">${esc(n(i))}<div class="small text-secondary fw-normal">${esc(EMP[i].s)}</div></td>
+      <td>${esc(EMP[i].j)}<div class="small text-secondary"><i class="bi bi-arrow-right-short"></i>${esc(EMP[i].next)}</div></td>
+      <td class="text-center">${num(a[0])}</td><td class="text-center">${num(a[1])}</td>
+      <td><span class="badge rounded-pill text-bg-${s[0]}">${s[1]}</span></td>
+      <td class="text-end">${sig ? `<a class="btn btn-sm btn-primary text-nowrap" href="${D(4, 'karier-' + i)}">${sig === 'up' ? 'Ajukan promosi' : 'Ajukan evaluasi'}</a>` : ''}</td></tr>`;
+  }).join('');
 
   // ---------------- ANGKA DI MENU SIDEBAR ----------------
   if (window.setNavBadge) {

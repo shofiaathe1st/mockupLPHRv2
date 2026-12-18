@@ -1,23 +1,10 @@
-/* =========================================================
-   B04-B05.js - Kontrak (B-04 + B-05 digabung) - Staff HRD (AdminLTE 4)
-   Satu alur untuk semua kontrak karyawan, tiga jenis: Training (TC), Kontrak pertama, Perpanjangan.
-   Alur tiap kontrak (flowchart B-04 / B-05, lane Staff HRD):
-     1. Staff HRD menginput nomor kontrak secara manual & mengajukan ACC
-        -> sistem menyimpan nomor ke histori & kirim WA ke Kadiv HRD
-     2. Kadiv HRD memeriksa. Tidak ACC -> Staff HRD merevisi, lalu ajukan ulang. ACC -> sistem mencatat nomor
-     3. Staff HRD menerbitkan nomor & periode -> sistem notifikasi ke karyawan
-   Khusus Kontrak pertama: sebelum langkah 1, Staff HRD mengunduh data evaluasi probation.
-   Langkah 1 terbuka setelah probation dinyatakan lolos (tidak lolos = selesai, hanya status).
-   Kontrak Training: saat terbit, ditulis ke state B-03 ('leap_b03_state_v1'): kontrak = { no, at }.
-   Semua data di bawah = CONTOH. Ganti NEW / SEED / SEED03 dengan data asli (API).
-   ========================================================= */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-  const fd = d => { const [y, m, t] = d.slice(0, 10).split('-'); return `${+t} ${BLN[m - 1]} ${y}`; };
+  const fd = d => { if (!d) return '-'; const [y, m, t] = d.slice(0, 10).split('-'); return `${+t} ${BLN[m - 1]} ${y}`; };
   const ft = d => (d.length > 10 ? `${fd(d)}, ${d.slice(11, 16)}` : fd(d));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const wa = n => 'https://wa.me/62' + n.replace(/^0/, '');
@@ -38,8 +25,6 @@
   const ST = ['Siapkan dan input nomor', 'Menunggu ACC Kadiv HRD', 'Perlu revisi', 'ACC, siap diterbitkan', 'Diterbitkan', 'Menunggu keputusan probation', 'Tidak lolos probation'];
   const SC = { [ST[0]]: 'warning', [ST[1]]: 'secondary', [ST[2]]: 'danger', [ST[3]]: 'info', [ST[4]]: 'success', [ST[5]]: 'info', [ST[6]]: 'secondary' };
   const NEED = [ST[0], ST[2], ST[3]]; // tahap yang butuh tindakan Staff HRD
-  const JENIS = ['Training', 'Kontrak pertama', 'Perpanjangan'];
-  const JC = { 'Training': 'secondary', 'Kontrak pertama': 'secondary', 'Perpanjangan': 'warning' };
 
   // Kontrak Training = karyawan baru (sama dengan B-03). Jenis lain: 1 baris per kontrak.
   // mulai = rencana mulai kontrak, due = tenggat (default = mulai), prob.kh = keputusan akhir probation (belum/lolos/tidak)
@@ -49,21 +34,21 @@
     { id: 'ONB-0003', nama: 'Pharita Putri', posisi: 'Admin Jaringan', divisi: 'General Affair', wa: '081234567822', leap: 'LEAP-26-0140', mulai: '2026-12-01' },
     { id: 'ONB-0004', nama: 'James Kurniawan', posisi: 'Kurir', divisi: 'General Affair', wa: '081234567811', leap: 'LEAP-26-0131', mulai: '2026-11-24' }
   ].map(n => ({ jenis: 'Training', ...n })).concat([
-    { id: 'KP-0012', jenis: 'Kontrak pertama', nama: 'Roronoa Zoro', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567831', leap: 'LEAP-26-0112', mulai: '2026-12-01', prob: { kl: 'lolos', tglKl: '2026-12-10T09:00', kh: 'belum' } },
-    { id: 'KP-0013', jenis: 'Kontrak pertama', nama: 'Nami', posisi: 'Staff Marketing', divisi: 'Marketing', wa: '081234567832', leap: 'LEAP-26-0113', mulai: '2026-12-01', prob: { kl: 'lolos', tglKl: '2026-12-09T14:00', kh: 'belum' } },
-    { id: 'KP-0010', jenis: 'Kontrak pertama', nama: 'Monkey D. Luffy', posisi: 'Staff Penagihan', divisi: 'Keuangan', wa: '081234567833', leap: 'LEAP-26-0110', mulai: '2026-12-01', prob: { kl: 'lolos', tglKl: '2026-12-08T10:00', kh: 'lolos', tglKh: '2026-12-10T15:00' } },
-    { id: 'KP-0007', jenis: 'Kontrak pertama', nama: 'Tony Tony Chopper', posisi: 'Staff Purchasing', divisi: 'Logistik', wa: '081234567834', leap: 'LEAP-26-0107', mulai: '2026-11-01', prob: { kl: 'lolos', tglKl: '2026-10-25T10:00', kh: 'lolos', tglKh: '2026-10-26T14:00' } },
-    { id: 'KP-0005', jenis: 'Kontrak pertama', nama: 'Nico Robin', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567835', leap: 'LEAP-26-0105', mulai: '2026-09-01', prob: { kl: 'lolos', tglKl: '2026-08-28T10:00', kh: 'lolos', tglKh: '2026-08-29T14:00' } },
-    { id: 'KP-0004', jenis: 'Kontrak pertama', nama: 'Franky', posisi: 'Staff Penagihan', divisi: 'Keuangan', wa: '081234567836', leap: 'LEAP-26-0104', mulai: '2026-09-01', prob: { kl: 'tidak', tglKl: '2026-08-28T11:00', kh: 'tidak', tglKh: '2026-08-29T15:00' } },
-    { id: 'PP-0005', jenis: 'Perpanjangan', nama: 'Nico Robin', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567835', leap: 'LEAP-26-0105', mulai: '2026-12-16', due: '2026-12-15' },
-    { id: 'PP-0002', jenis: 'Perpanjangan', nama: 'Brook', posisi: 'Staff Marketing', divisi: 'Marketing', wa: '081234567837', leap: 'LEAP-26-0102', mulai: '2026-12-19', due: '2026-12-18' },
-    { id: 'PP-0008', jenis: 'Perpanjangan', nama: 'Usopp', posisi: 'Staff IT Support', divisi: 'IT', wa: '081234567838', leap: 'LEAP-26-0108', mulai: '2026-12-17', due: '2026-12-16' },
-    { id: 'PP-0009', jenis: 'Perpanjangan', nama: 'Sanji', posisi: 'Staff Gudang', divisi: 'Logistik', wa: '081234567839', leap: 'LEAP-26-0109', mulai: '2026-12-24', due: '2026-12-23' },
-    { id: 'PP-0011', jenis: 'Perpanjangan', nama: 'Carrot', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567840', leap: 'LEAP-26-0111', mulai: '2026-12-15', due: '2026-12-14' },
-    { id: 'PP-0012', jenis: 'Perpanjangan', nama: 'Jinbe', posisi: 'Staff Gudang', divisi: 'Logistik', wa: '081234567841', leap: 'LEAP-26-0103', mulai: '2027-01-01', due: '2026-12-31' },
-    { id: 'PP-0014', jenis: 'Perpanjangan', nama: 'Yamato', posisi: 'Staff Marketing', divisi: 'Marketing', wa: '081234567842', leap: 'LEAP-26-0114', mulai: '2026-06-01', due: '2026-05-31' }
+    { id: 'KP-0012', jenis: 'Kontrak pertama', nama: 'Roronoa Zoro', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567831', leap: 'LEAP-26-0112', prob: { kl: 'lolos', tglKl: '2026-12-10T09:00', kh: 'belum' } },
+    { id: 'KP-0013', jenis: 'Kontrak pertama', nama: 'Nami', posisi: 'Staff Marketing', divisi: 'Marketing', wa: '081234567832', leap: 'LEAP-26-0113', prob: { kl: 'lolos', tglKl: '2026-12-09T14:00', kh: 'belum' } },
+    { id: 'KP-0010', jenis: 'Kontrak pertama', nama: 'Monkey D. Luffy', posisi: 'Staff Penagihan', divisi: 'Keuangan', wa: '081234567833', leap: 'LEAP-26-0110', prob: { kl: 'lolos', tglKl: '2026-12-08T10:00', kh: 'lolos', tglKh: '2026-12-10T15:00' } },
+    { id: 'KP-0007', jenis: 'Kontrak pertama', nama: 'Tony Tony Chopper', posisi: 'Staff Purchasing', divisi: 'Logistik', wa: '081234567834', leap: 'LEAP-26-0107', prob: { kl: 'lolos', tglKl: '2026-10-25T10:00', kh: 'lolos', tglKh: '2026-10-26T14:00' } },
+    { id: 'KP-0005', jenis: 'Kontrak pertama', nama: 'Nico Robin', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567835', leap: 'LEAP-26-0105', prob: { kl: 'lolos', tglKl: '2026-08-28T10:00', kh: 'lolos', tglKh: '2026-08-29T14:00' } },
+    { id: 'KP-0004', jenis: 'Kontrak pertama', nama: 'Franky', posisi: 'Staff Penagihan', divisi: 'Keuangan', wa: '081234567836', leap: 'LEAP-26-0104', prob: { kl: 'tidak', tglKl: '2026-08-28T11:00', kh: 'tidak', tglKh: '2026-08-29T15:00' } },
+    { id: 'PP-0005', jenis: 'Perpanjangan', nama: 'Nico Robin', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567835', leap: 'LEAP-26-0105' },
+    { id: 'PP-0002', jenis: 'Perpanjangan', nama: 'Brook', posisi: 'Staff Marketing', divisi: 'Marketing', wa: '081234567837', leap: 'LEAP-26-0102' },
+    { id: 'PP-0008', jenis: 'Perpanjangan', nama: 'Usopp', posisi: 'Staff IT Support', divisi: 'IT', wa: '081234567838', leap: 'LEAP-26-0108' },
+    { id: 'PP-0009', jenis: 'Perpanjangan', nama: 'Sanji', posisi: 'Staff Gudang', divisi: 'Logistik', wa: '081234567839', leap: 'LEAP-26-0109' },
+    { id: 'PP-0011', jenis: 'Perpanjangan', nama: 'Carrot', posisi: 'Staff Admin', divisi: 'Operasional', wa: '081234567840', leap: 'LEAP-26-0111' },
+    { id: 'PP-0012', jenis: 'Perpanjangan', nama: 'Jinbe', posisi: 'Staff Gudang', divisi: 'Logistik', wa: '081234567841', leap: 'LEAP-26-0103' },
+    { id: 'PP-0014', jenis: 'Perpanjangan', nama: 'Yamato', posisi: 'Staff Marketing', divisi: 'Marketing', wa: '081234567842', leap: 'LEAP-26-0114' }
   ]);
-  const dueOf = n => n.due || n.mulai;
+  const dueOf = n => n.mulai; // tenggat hanya ada untuk nomor kontrak training: hari H (D-Day) = tanggal mulai kerja
 
   // Salinan seed B-03 (dipakai bila B-03 belum pernah disimpan di browser ini)
   const SEED03 = {
@@ -90,19 +75,19 @@
       decision: { res: 'tolak', at: '2026-10-28T09:00', by: KADIV, alasan: 'Nomor kontrak sudah dipakai karyawan lain.' },
       hist: [['2026-10-27T10:00', AJU('PKWT/LEAP/2026/045', 0, 1)], ['2026-10-28T09:00', 'Kadiv HRD menolak: Nomor kontrak sudah dipakai karyawan lain.']] },
     'KP-0005': { jenis: 'PKWT', no: 'PKWT/LEAP/2026/091', sent: '2026-08-29T10:00', round: 1, revisi: 0, dl: true,
-      decision: { res: 'acc', at: '2026-08-30T09:00', by: KADIV, alasan: '' }, mulai: '2026-09-01', akhir: '2026-12-15',
-      issued: { no: 'PKWT/LEAP/2026/091', mulai: '2026-09-01', akhir: '2026-12-15', at: '2026-08-30T10:00', by: 'Karina' },
-      hist: [['2026-08-29T10:00', AJU('PKWT/LEAP/2026/091', 0, 1)], ['2026-08-30T09:00', 'Kadiv HRD menyetujui (ACC)'], ['2026-08-30T10:00', 'Nomor kontrak diterbitkan oleh Karina. Sistem mengirim notifikasi ke karyawan baru']] },
-    'PP-0002': { jenis: 'PBJ', no: 'PBJ/LEAP/2026/130', sent: '2026-11-25T10:00', round: 1, revisi: 0, mulai: '2026-12-19', akhir: '2027-12-18',
+      decision: { res: 'acc', at: '2026-08-30T09:00', by: KADIV, alasan: '' },
+      issued: { no: 'PKWT/LEAP/2026/091', at: '2026-08-30T10:00', by: 'Karina' },
+      hist: [['2026-08-29T10:00', AJU('PKWT/LEAP/2026/091', 0, 1)], ['2026-08-30T09:00', 'Kadiv HRD menyetujui (ACC)'], ['2026-08-30T10:00', 'Sistem mencatat nomor kontrak ke histori dan mengirim notifikasi ke karyawan dan pihak terkait']] },
+    'PP-0002': { jenis: 'PBJ', no: 'PBJ/LEAP/2026/130', sent: '2026-11-25T10:00', round: 1, revisi: 0,
       hist: [['2026-11-25T10:00', AJU('PBJ/LEAP/2026/130', 0, 1)]] },
-    'PP-0011': { jenis: 'PKWT', no: 'PKWT/LEAP/2026/140', sent: '2026-12-10T10:00', round: 1, revisi: 1, mulai: '2026-12-15', akhir: '2027-12-14',
-      decision: { res: 'tolak', at: '2026-12-11T09:00', by: KADIV, alasan: 'Tanggal berakhir tidak sesuai kesepakatan.' },
-      hist: [['2026-12-10T10:00', AJU('PKWT/LEAP/2026/140', 0, 1)], ['2026-12-11T09:00', 'Kadiv HRD menolak: Tanggal berakhir tidak sesuai kesepakatan.']] },
-    'PP-0012': { jenis: 'PBJ', no: 'PBJ/LEAP/2026/150', sent: '2026-12-12T10:00', round: 1, revisi: 0, mulai: '2027-01-01', akhir: '2027-12-31',
+    'PP-0011': { jenis: 'PKWT', no: 'PKWT/LEAP/2026/140', sent: '2026-12-10T10:00', round: 1, revisi: 1,
+      decision: { res: 'tolak', at: '2026-12-11T09:00', by: KADIV, alasan: 'Nomor kontrak sudah dipakai karyawan lain.' },
+      hist: [['2026-12-10T10:00', AJU('PKWT/LEAP/2026/140', 0, 1)], ['2026-12-11T09:00', 'Kadiv HRD menolak: Nomor kontrak sudah dipakai karyawan lain.']] },
+    'PP-0012': { jenis: 'PBJ', no: 'PBJ/LEAP/2026/150', sent: '2026-12-12T10:00', round: 1, revisi: 0,
       hist: [['2026-12-12T10:00', AJU('PBJ/LEAP/2026/150', 0, 1)]] },
-    'PP-0014': { jenis: 'PKWT', no: 'PKWT/LEAP/2026/110', sent: '2026-05-28T10:00', round: 1, revisi: 0, mulai: '2026-06-01', akhir: '2026-11-30',
+    'PP-0014': { jenis: 'PKWT', no: 'PKWT/LEAP/2026/110', sent: '2026-05-28T10:00', round: 1, revisi: 0,
       decision: { res: 'acc', at: '2026-05-29T09:00', by: KADIV, alasan: '' },
-      issued: { no: 'PKWT/LEAP/2026/110', mulai: '2026-06-01', akhir: '2026-11-30', at: '2026-05-29T09:00', by: 'Sistem' },
+      issued: { no: 'PKWT/LEAP/2026/110', at: '2026-05-29T09:00', by: 'Sistem' },
       hist: [['2026-05-28T10:00', AJU('PKWT/LEAP/2026/110', 0, 1)], ['2026-05-29T09:00', 'Kadiv HRD menyetujui (ACC)'], ['2026-05-29T09:00', 'Sistem mencatat nomor kontrak ke histori dan mengirim notifikasi ke karyawan dan pihak terkait']] }
   };
 
@@ -137,19 +122,20 @@
     if (n.prob && n.prob.kh === 'belum') return ST[5];
     return s.issued ? ST[4] : s.decision ? (s.decision.res === 'acc' ? ST[3] : ST[2]) : s.sent ? ST[1] : ST[0];
   };
-  const isDone = id => [ST[4], ST[6]].includes(stage(id));
+  const isDone = id => stage(id) === ST[4];
   const isAction = id => NEED.includes(stage(id)) || (stage(id) === ST[5] && !S[id].dl); // perlu tindakan Staff HRD
   const needCount = () => list().filter(n => isAction(n.id)).length;
   const log = (id, t) => S[id].hist.push([nowISO(), t]);
   const noTaken = (no, self) => NEW.some(n => n.id !== self && S[n.id].no && S[n.id].no.trim().toLowerCase() === no.trim().toLowerCase());
-  // Tenggat: Training = tanggal mulai kerja (D-Day). Kontrak pertama = rencana mulai. Perpanjangan = tanggal kontrak lama berakhir.
+  // Tenggat hanya untuk nomor kontrak training (hari H = tanggal mulai kerja). Nomor kontrak lanjutan tidak punya tenggat.
   function dueInfo(n) {
+    if (n.jenis !== 'Training') return null;
     const s = S[n.id];
     if (s.issued) { const late = dayDiff(s.issued.at.slice(0, 10), dueOf(n)); return late <= 0 ? { t: 'Tepat waktu', c: 'success' } : { t: `Terlambat ${late} hari`, c: 'warning' }; }
     const d = dayDiff(dueOf(n), today());
     return d < 0 ? { t: `Lewat ${-d} hari`, c: 'danger' } : d === 0 ? { t: 'Hari ini', c: 'warning' } : { t: `${d} hari lagi`, c: 'secondary' };
   }
-  const dueBadge = n => { const i = dueInfo(n); return `<span class="badge rounded-pill text-bg-${i.c} text-nowrap">${i.t}</span><div class="small text-secondary mt-1 text-nowrap">${fd(dueOf(n))}</div>`; };
+  const dueBadge = n => { const i = dueInfo(n); if (!i) return '<span class="text-secondary">-</span>'; return `<span class="badge rounded-pill text-bg-${i.c} text-nowrap">${i.t}</span><div class="small text-secondary mt-1 text-nowrap">${fd(dueOf(n))}</div>`; };
   const updateBadges = () => {
     if (!window.setNavBadge) return;
     const el = $('[data-badge$="B04-B05.html"]'); // cocokkan dengan href di sidebar.js, dengan atau tanpa awalan folder
@@ -165,30 +151,31 @@
   }
 
   // ---------------- 1. DAFTAR ----------------
-  const JN = { 'Training': 'Nomor Kontrak Training', 'Kontrak pertama': 'Nomor Kontrak Training', 'Perpanjangan': 'Perpanjangan' };
   const TABS = [
     ['nomor', 'Nomor Kontrak Training', 'file-earmark-text', 'Nomor kontrak training'],
     ['perpanjangan', 'Perpanjangan', 'arrow-repeat', 'Perpanjangan nomor kontrak'],
     ['riwayat', 'Riwayat', 'clock-history', 'Riwayat nomor kontrak (semua jenis)']
   ];
-  // Riwayat = yang sudah selesai (nomor tercatat / tidak lolos probation). Yang masih berjalan tampil di tab sesuai jenisnya.
-  const inTab = (t, n) => (isDone(n.id) ? t === 'riwayat' : t === (n.jenis === 'Perpanjangan' ? 'perpanjangan' : 'nomor'));
+  // Riwayat = nomor kontrak yang sudah tercatat (semua jenis). Yang masih berjalan tetap di tab sesuai jenisnya (tidak lolos probation tetap di tab pertama).
+  const inTab = (t, n) => t === (isDone(n.id) ? 'riwayat' : n.jenis === 'Perpanjangan' ? 'perpanjangan' : 'nomor');
+  const jenisBadge = n => (n.jenis === 'Perpanjangan' ? '<span class="badge rounded-pill text-bg-warning text-nowrap">Perpanjangan</span>' : '<span class="badge rounded-pill text-bg-secondary text-nowrap">Nomor Kontrak Training</span>');
   const F = { q: '', from: '', to: '', tab: 'nomor' };
   function renderList() {
     updateBadges();
     const q = F.q.toLowerCase(), all = list();
     $('#tabs').innerHTML = TABS.map(([k, t, i]) => `<li class="nav-item"><a class="nav-link ${F.tab === k ? 'active' : ''}" href="#" data-tab="${k}"><i class="bi bi-${i} me-1"></i>${t}</a></li>`).join('');
     $('#listTitle').textContent = TABS.find(t => t[0] === F.tab)[3];
-    const rows = all.filter(n => inTab(F.tab, n) && (!F.from || dueOf(n) >= F.from) && (!F.to || dueOf(n) <= F.to)
-      && (!q || [n.nama, leapOf(n), n.posisi, n.divisi, S[n.id].no].join(' ').toLowerCase().includes(q)));
+    // Filter tanggal = Tenggat. Baris tanpa tenggat (nomor kontrak lanjutan) tidak ikut disaring.
+    const rows = all.filter(n => { const d = n.jenis === 'Training' ? dueOf(n) : ''; return inTab(F.tab, n) && (!d || ((!F.from || d >= F.from) && (!F.to || d <= F.to)))
+      && (!q || [n.nama, leapOf(n), n.posisi, n.divisi, S[n.id].no].join(' ').toLowerCase().includes(q)); });
     $('#countInfo').textContent = `${rows.length} nomor kontrak`;
     $('#tbody').innerHTML = rows.length ? rows.map(n => { const st = stage(n.id), s = S[n.id]; return `
       <tr>
         <td><div class="fw-semibold">${esc(n.nama)}</div><div class="small text-secondary">${esc(n.posisi)} · ${esc(n.divisi)}</div></td>
-        <td><span class="badge rounded-pill text-bg-${JC[n.jenis]} text-nowrap">${JN[n.jenis]}</span></td>
+        <td>${jenisBadge(n)}</td>
         <td class="text-nowrap">${leapOf(n)}</td>
         <td><span class="badge rounded-pill text-bg-${SC[st]}">${st}</span>${s.revisi && st !== ST[4] ? `<div class="small text-secondary mt-1">Revisi ke-${s.revisi}</div>` : ''}</td>
-        <td>${s.issued ? periodBlock(s.issued.mulai, s.issued.akhir) : '-'}</td>
+        <td>${s.issued && s.issued.mulai ? periodBlock(s.issued.mulai, s.issued.akhir) : '-'}</td>
         <td>${dueBadge(n)}</td>
         <td class="text-end text-nowrap">${st === ST[5] ? `<button type="button" class="btn btn-sm ${s.dl ? 'btn-outline-secondary' : 'btn-outline-primary'}" data-unduh="${n.id}" title="Unduh data evaluasi"><i class="bi bi-download"></i></button> ` : ''}<a href="#detail-${n.id}" class="btn btn-sm btn-outline-primary text-nowrap">Detail</a></td>
       </tr>`; }).join('') : '<tr><td colspan="7" class="text-center text-secondary py-4">Tidak ada nomor kontrak yang cocok dengan filter.</td></tr>';
@@ -225,8 +212,6 @@
           <select id="inJenis" data-f="jenis" class="form-select" ${editable ? '' : 'disabled'}><option ${s.jenis === 'PBJ' ? '' : 'selected'}>PKWT</option><option ${s.jenis === 'PBJ' ? 'selected' : ''}>PBJ</option></select></div>`}
         <div class="${isTr ? 'col-12' : 'col-md-8'}"><label class="form-label small fw-semibold" for="inNo">Nomor kontrak (input manual)</label>
           <input id="inNo" data-f="no" class="form-control" maxlength="40" placeholder="KT-0000/HRD/XI/2026" value="${esc(s.no)}" ${ro}></div>
-        ${isTr ? '' : `<div class="col-md-6"><label class="form-label small fw-semibold" for="inMulai">Tanggal mulai nomor kontrak</label><input id="inMulai" data-f="mulai" type="date" class="form-control" value="${esc(s.mulai || n.mulai)}" ${ro}></div>
-        <div class="col-md-6"><label class="form-label small fw-semibold" for="inAkhir">Tanggal berakhir nomor kontrak</label><input id="inAkhir" data-f="akhir" type="date" class="form-control" value="${esc(s.akhir)}" ${ro}></div>`}
       </div>
       ${editable ? `<button type="button" class="btn btn-primary mt-3" data-act="submit"><i class="bi bi-send me-1"></i>${rejected ? 'Ajukan ulang' : 'Ajukan ACC'}</button>
         <div class="form-text">Setelah diajukan, sistem menyimpan nomor ke histori dan mengirim WA ke Kadiv HRD.</div>`
@@ -260,20 +245,19 @@
       <div class="form-text">Setelah diterbitkan, data terkunci dan sistem mengirim notifikasi ke ${esc(n.nama)}.</div>`;
     const c3 = isTr ? `<div class="card card-success card-outline mb-0">${stepHead(3, 'Terbitkan nomor kontrak & periode', !!s.issued)}<div class="card-body">${c3b}</div></div>`
       : s.issued ? `<div class="card card-success card-outline mb-0"><div class="card-header"><h3 class="card-title">Nomor kontrak tercatat</h3><div class="card-tools"><span class="badge text-bg-success">Selesai</span></div></div><div class="card-body">
-        ${kv([['Jenis', esc(s.jenis || 'PKWT')], ['Nomor', `<b>${esc(s.issued.no)}</b>`], ['Periode', `${fd(s.issued.mulai)} sampai ${fd(s.issued.akhir)}`]])}
+        ${kv([['Jenis', esc(s.jenis || 'PKWT')], ['Nomor', `<b>${esc(s.issued.no)}</b>`]])}
         <div class="small text-secondary mt-2">Sistem sudah mencatat ke histori dan mengirim notifikasi. Lanjut ke <a href="B06.html">B-06</a>.</div></div></div>` : '';
     const open = !n.prob || kh === 'lolos';
 
     root.innerHTML = `
       <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
         <a href="#daftar" class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
-        <span class="fs-5 fw-semibold">${esc(n.nama)}</span><span class="badge rounded-pill text-bg-${JC[n.jenis]}">${JN[n.jenis]}</span><span class="badge rounded-pill text-bg-${SC[st]}">${st}</span><span class="small text-secondary">${n.id}</span>
+        <span class="fs-5 fw-semibold">${esc(n.nama)}</span>${jenisBadge(n)}<span class="badge rounded-pill text-bg-${SC[st]}">${st}</span><span class="small text-secondary">${n.id}</span>
       </div>
       <div class="row g-4">
         <div class="col-lg-4 d-flex flex-column gap-4">
           <div class="card card-primary card-outline mb-0"><div class="card-header"><h3 class="card-title">Data karyawan</h3></div><div class="card-body">
-            ${kv([['Nama', esc(n.nama)], ['LEAP ID', leapOf(n)], ['Posisi', esc(n.posisi)], ['Divisi', esc(n.divisi)], ['No WA', `${n.wa} (<a href="${wa(n.wa)}" target="_blank" rel="noopener">Link WA</a>)`], [isTr ? 'Mulai kerja' : 'Mulai nomor kontrak', fd(n.mulai)],
-              ['Tenggat nomor kontrak', `<span class="badge rounded-pill text-bg-${di.c}">${di.t}</span><div class="small text-secondary mt-1">paling lambat ${fd(dueOf(n))}</div>`]].concat(isTr ? [['Onboarding', `<a href="B03.html#detail-${n.id}">Buka Onboarding</a>`]] : []))}</div></div>
+            ${kv([['Nama', esc(n.nama)], ['LEAP ID', leapOf(n)], ['Posisi', esc(n.posisi)], ['Divisi', esc(n.divisi)], ['No WA', `${n.wa} (<a href="${wa(n.wa)}" target="_blank" rel="noopener">Link WA</a>)`]].concat(isTr ? [['Mulai kerja', fd(n.mulai)], ['Tenggat nomor kontrak', `<span class="badge rounded-pill text-bg-${di.c}">${di.t}</span><div class="small text-secondary mt-1">paling lambat ${fd(dueOf(n))}</div>`], ['Onboarding', `<a href="B03.html#detail-${n.id}">Buka Onboarding</a>`]] : []))}</div></div>
           <div class="card card-info card-outline mb-0"><div class="card-header"><h3 class="card-title">Riwayat</h3></div>
             <div class="card-body"><ul class="tl">${hist.map(([t, x]) => `<li><div class="small text-secondary">${ft(t)}</div>${esc(x)}</li>`).join('') || '<li class="text-secondary">Belum ada riwayat.</li>'}</ul></div></div>
         </div>
@@ -287,22 +271,17 @@
     if (a === 'submit') {
       const no = s.no.trim(), bad = [];
       if (no.length < 5) bad.push('#inNo');
-      if (!isTr) {
-        const mu = s.mulai || n.mulai;
-        if (!s.akhir) bad.push('#inAkhir');
-        else if (s.akhir <= mu) { $('#inAkhir').classList.add('is-invalid'); return toast('Tanggal berakhir harus setelah tanggal mulai', 'danger'); }
-      }
-      if (bad.length) { bad.forEach(b => $(b).classList.add('is-invalid')); return toast(isTr ? 'Isi nomor kontrak' : 'Lengkapi nomor kontrak dan periode', 'danger'); }
+      if (bad.length) { bad.forEach(b => $(b).classList.add('is-invalid')); return toast('Isi nomor kontrak', 'danger'); }
       if (noTaken(no, id)) { $('#inNo').classList.add('is-invalid'); return toast('Nomor kontrak sudah dipakai nomor kontrak lain', 'danger'); }
       s.no = no; s.sent = nowISO(); s.round++; s.decision = null;
-      if (!isTr) { s.jenis = s.jenis || 'PKWT'; s.mulai = s.mulai || n.mulai; }
+      if (!isTr) s.jenis = s.jenis || 'PKWT';
       log(id, `Nomor kontrak ${no} diajukan ke Kadiv HRD oleh ${ME} (pengajuan ke-${s.round}). Sistem mengirim WA ke Kadiv HRD`);
       toast('Diajukan. WA terkirim ke Kadiv HRD', 'success');
     }
     if (a === 'acc') {
       s.decision = { res: 'acc', at: nowISO(), by: KADIV, alasan: '' }; log(id, `${KADIV} menyetujui (ACC). Sistem mencatat nomor ${s.no}`);
       if (!isTr) { // alur B-05: setelah ACC sistem langsung mencatat nomor ke histori dan menotifikasi (tanpa langkah terbit)
-        s.issued = { no: s.no, mulai: s.mulai || n.mulai, akhir: s.akhir, at: nowISO(), by: 'Sistem' };
+        s.issued = { no: s.no, at: nowISO(), by: 'Sistem' };
         log(id, 'Sistem mencatat nomor kontrak ke histori dan mengirim notifikasi ke karyawan dan pihak terkait');
       }
       toast(isTr ? 'Disetujui. Nomor kontrak dicatat sistem' : 'Disetujui. Nomor dicatat dan notifikasi terkirim', 'success');

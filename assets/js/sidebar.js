@@ -1,11 +1,3 @@
-/* =========================================================
-   sidebar.js - menu samping + perpindahan role (dipakai SEMUA halaman)
-   - Role ditentukan dari folder halaman: staff-hrd/ = Staff HRD, kadiv/ = Kadiv Lain.
-   - Di index.html (root), role = pilihan terakhir di dropdown role (localStorage 'leap_role').
-   - Klik role di dropdown: role disimpan lalu pindah ke index.html (dashboard role tsb).
-   - Menyediakan window.LEAP = { role, ROLE, ROLES, url, setRole } untuk notif.js & main.js.
-   Harus dimuat SEBELUM notif.js dan main.js.
-   ========================================================= */
 (function () {
   'use strict';
 
@@ -16,11 +8,12 @@
 
   // ---------------- ROLE ----------------
   // folder = folder halaman modul role tsb. ready:false = belum dibuat (tampil nonaktif di dropdown).
+  // brand = tulisan di samping logo (kiri atas sidebar).
   // nama / ini / jabatan = akun contoh per role (ganti dengan data akun yang login).
   const ROLES = {
-    hrd:      { label: 'Staff HRD',  icon: 'building',  folder: 'staff-hrd', title: 'Dashboard Staff HRD', nama: 'Coba Akun', ini: 'CA', jabatan: 'Staff HRD',        sejak: 'Okt 2026' },
-    kadiv:    { label: 'Kadiv Lain', icon: 'diagram-3', folder: 'kadiv',     title: 'Dashboard Kadiv',     nama: 'Momo',      ini: 'MO', jabatan: 'Kadiv Pendidikan', sejak: 'Jan 2024', divisi: 'Pendidikan' },
-    karyawan: { label: 'Karyawan',   icon: 'person',    folder: 'karyawan',  ready: false }
+    hrd:      { label: 'Staff HRD',  brand: 'Leap Staff HRD',     icon: 'building',  folder: 'staff-hrd', title: 'Dashboard Staff HRD', nama: 'Coba Akun', ini: 'CA', jabatan: 'Staff HRD',        sejak: 'Okt 2026' },
+    kadiv:    { label: 'Kadiv Lain', brand: 'Leap Kepala Divisi', icon: 'diagram-3', folder: 'kadiv',     title: 'Dashboard Kepala Divisi', nama: 'Momo',      ini: 'MO', jabatan: 'Kadiv Pendidikan', sejak: 'Jan 2024', divisi: 'Pendidikan' },
+    karyawan: { label: 'Karyawan',   brand: 'Leap Karyawan',      icon: 'person',    folder: 'karyawan',  ready: false }
   };
   const RK = 'leap_role';
   const ready = r => !!ROLES[r] && ROLES[r].ready !== false;
@@ -66,9 +59,15 @@
   const subs = document.querySelectorAll('.profile-sub');
   if (subs[0]) subs[0].textContent = R.jabatan;
   if (subs[1]) subs[1].textContent = 'Anggota sejak ' + R.sejak;
-  // Logo selalu kembali ke dashboard (index.html di root), dari folder mana pun
-  document.querySelectorAll('.sidebar-brand .brand-link').forEach(a => { a.href = url('index.html'); });
-  if (!inFolder) document.title = `${R.title} - Leap Surabaya`;
+
+  // Logo + nama brand sesuai role. Link selalu kembali ke dashboard (index.html di root),
+  // path logo dihitung dari root, jadi aman dari folder mana pun.
+  document.querySelectorAll('.sidebar-brand .brand-link').forEach(a => {
+    a.href = url('index.html');
+    a.innerHTML = `<img src="${url('assets/img/logo leap1.png')}" alt="Logo Leap" class="brand-image" onerror="this.style.display='none'">
+      <span class="brand-text">${R.brand}</span>`;
+  });
+  if (!inFolder) document.title = `${R.title} - ${R.brand}`;
 
   window.LEAP = { role, ROLE: R, ROLES, url, setRole };
 
@@ -95,13 +94,13 @@
 
       { header: 'ADMINISTRASI AKHIR' },
       { href: 'staff-hrd/B12.html', icon: 'person-dash', label: 'Offboarding' },
-      { href: '#', icon: 'gear', label: 'Pengaturan' }
+      { href: 'staff-hrd/pengumuman.html', icon: 'gear', label: 'Pengumuman' }
     ],
 
     // Paket D - Kadiv divisi lain (flowchart D-01 s.d. D-09)
     kadiv: [
       { header: 'HR MANAGEMENT' },
-      { href: 'index.html', icon: 'grid-1x2', label: 'Dashboard Kadiv' },
+      { href: 'index.html', icon: 'grid-1x2', label: 'Dashboard' },
 
       { header: 'REKRUTMEN' },
       { href: 'kadiv/D01.html', icon: 'person-plus', label: 'Permintaan Karyawan Baru', badge: true },
@@ -114,9 +113,7 @@
 
       { header: 'KINERJA &amp; DISIPLIN' },
       { href: 'kadiv/D04.html', icon: 'graph-up', label: 'KPI Divisi', badge: true },
-      { href: 'kadiv/D05.html', icon: 'envelope-exclamation', label: 'Ajukan Warning Letter' },
-      { href: 'kadiv/D06.html', icon: 'chat-square-text', label: 'Diskusi SP Ditolak', badge: true },
-      { href: 'kadiv/D09.html', icon: 'shield-exclamation', label: 'SP untuk Kadiv HRD' },
+      { href: 'kadiv/D05.html', icon: 'envelope-exclamation', label: 'Warning Letter' },
 
       { header: 'LAINNYA' },
       { href: '#', icon: 'gear', label: 'Pengaturan' }
@@ -158,4 +155,4 @@
     if (el) { el.textContent = n; el.classList.toggle('d-none', !n); }
     const o = loadB(); o[key] = n; saveB(o);
   };
-})(); 
+})();

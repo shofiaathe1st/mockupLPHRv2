@@ -27,35 +27,31 @@
   const P = (nama, email, wa, tgl, status, domisili, pend, peng) => ({ nama, email, wa, tgl, status, domisili, pend, peng });
   // probing: string biasa, atau { q: 'pertanyaan', sub: ['poin', ...] }
   const DATA = [
-    { id: 'PSDM-0020', tgl: '2026-11-25', nama: 'Sunghoon', wa: '081234560020', jenis: 'Karyawan', jabatan: 'Staff HRD', divisi: 'Human Resource Department', posisi: 'Staff Rekrutmen', jumlah: 1, tipe: 'Full Time', alasan: 'Volume rekrutmen meningkat menjelang tahun ajaran baru.', status: 'Disetujui', ap: '2026-11-26', form: 'FR-00204', pdf: { nama: 'Soal_Tes_Staff_Rekrutmen.pdf', at: '2026-11-25T15:10' },
+    { id: 'PSDM-0020', tgl: '2026-11-25', leapId: 'LP-2025-0020', nama: 'Sunghoon', wa: '081234560020', jenis: 'Karyawan', jabatan: 'Staff HRD', divisi: 'Human Resource Department', posisi: 'Staff Rekrutmen', jumlah: 1, tipe: 'Full Time', alasan: 'Volume rekrutmen meningkat menjelang tahun ajaran baru.', status: 'Disetujui', ap: '2026-11-26', form: 'FR-00204', pdf: { nama: 'Soal_Tes_Staff_Rekrutmen.pdf', at: '2026-11-25T15:10' },
       syarat: ['Pendidikan minimal S1 Psikologi atau Manajemen SDM', 'Pengalaman rekrutmen atau administrasi HR minimal 1 tahun', 'Mampu melakukan wawancara dan screening berkas', 'Menguasai Microsoft Office dan Google Workspace', 'Komunikatif dan teliti'],
       probing: ['Pengalaman rekrutmen apa yang Anda miliki?', 'Bagaimana Anda melakukan screening CV dalam jumlah banyak?', 'Platform job portal apa yang pernah Anda gunakan?', 'Bagaimana Anda menangani pelamar yang tidak hadir saat wawancara?'] },
-    { id: 'PSDM-0019', tgl: '2026-11-24', nama: 'Felix', wa: '081234560019', jenis: 'Karyawan', jabatan: 'Staff Pendidikan', divisi: 'Pendidikan', posisi: 'Guru Matematika', jumlah: 2, tipe: 'Part Time', alasan: 'Penambahan kelas persiapan olimpiade matematika.', status: 'Disetujui', ap: '2026-11-25', form: 'FR-00203', pdf: { nama: 'Soal_Tes_Guru_Matematika.pdf', at: '2026-11-24T10:20' },
+    { id: 'PSDM-0019', tgl: '2026-11-24', leapId: 'LP-2025-0019', nama: 'Felix', wa: '081234560019', jenis: 'Karyawan', jabatan: 'Staff Pendidikan', divisi: 'Pendidikan', posisi: 'Guru Matematika', jumlah: 2, tipe: 'Part Time', alasan: 'Penambahan kelas persiapan olimpiade matematika.', status: 'Disetujui', ap: '2026-11-25', form: 'FR-00203', pdf: { nama: 'Soal_Tes_Guru_Matematika.pdf', at: '2026-11-24T10:20' },
       syarat: ['Pendidikan minimal S1 Matematika atau Pendidikan Matematika', 'Pengalaman mengajar minimal 1 tahun', 'Memahami materi olimpiade tingkat SMP dan SMA', 'Sabar dan mampu menjelaskan materi dengan runtut', 'Wilayah kerja Surabaya dan Sidoarjo'],
       probing: ['Berapa lama pengalaman Anda mengajar matematika?', 'Pernahkah Anda membimbing siswa olimpiade?', 'Bagaimana Anda menjelaskan konsep sulit kepada siswa yang tertinggal?', 'Apakah Anda bersedia mengajar di akhir pekan?'] },
-    { id: 'PSDM-0018', tgl: '2026-11-24', nama: 'Soyeon', wa: '081234560018', jenis: 'Karyawan', jabatan: 'Staff Finance', divisi: 'Finance', posisi: 'Staff Kasir', jumlah: 1, tipe: 'Full Time', alasan: 'Pengganti kasir yang cuti panjang.', status: 'Disetujui', ap: '2026-11-25', form: 'FR-00202', pdf: { nama: 'Soal_Tes_Staff_Kasir.pdf', at: '2026-11-24T09:05' },
+    { id: 'PSDM-0018', tgl: '2026-11-24', leapId: 'LP-2025-0018', nama: 'Soyeon', wa: '081234560018', jenis: 'Karyawan', jabatan: 'Staff Finance', divisi: 'Finance', posisi: 'Staff Kasir', jumlah: 1, tipe: 'Full Time', alasan: 'Pengganti kasir yang cuti panjang.', status: 'Disetujui', ap: '2026-11-25', form: 'FR-00202', pdf: { nama: 'Soal_Tes_Staff_Kasir.pdf', at: '2026-11-24T09:05' },
       syarat: ['Pendidikan minimal SMA/SMK, diutamakan jurusan Akuntansi', 'Pengalaman sebagai kasir minimal 1 tahun', 'Teliti dalam menghitung dan mencatat transaksi', 'Jujur dan bertanggung jawab atas uang tunai', 'Menguasai aplikasi kasir atau Excel dasar'],
       probing: ['Di mana pengalaman kasir Anda sebelumnya?', 'Bagaimana Anda menangani selisih kas saat tutup hari?', 'Aplikasi kasir apa yang pernah Anda gunakan?'] },
-    { id: 'PSDM-0017', tgl: '2026-11-23', nama: 'Joy', wa: '081234560017', jenis: 'Kadiv Lain', jabatan: 'Kepala Divisi', divisi: 'General Affair', posisi: 'Petugas Kebersihan', jumlah: 3, tipe: 'Freelance', alasan: 'Perawatan gedung baru kampus.', status: 'Disetujui', ap: '2026-11-24', form: 'FR-00201', pdf: { nama: 'Soal_Tes_Petugas_Kebersihan.pdf', at: '2026-11-23T13:40' },
+    { id: 'PSDM-0017', tgl: '2026-11-23', leapId: 'LP-2025-0017', nama: 'Joy', wa: '081234560017', jenis: 'Kadiv Lain', jabatan: 'Kepala Divisi', divisi: 'General Affair', posisi: 'Petugas Kebersihan', jumlah: 3, tipe: 'Freelance', alasan: 'Perawatan gedung baru kampus.', status: 'Disetujui', ap: '2026-11-24', form: 'FR-00201', pdf: { nama: 'Soal_Tes_Petugas_Kebersihan.pdf', at: '2026-11-23T13:40' },
       syarat: ['Pendidikan minimal SD/SMP', 'Sehat jasmani dan rajin', 'Bersedia bekerja pagi hari sebelum jam sekolah', 'Memiliki pengalaman kebersihan gedung menjadi nilai tambah', 'Domisili Surabaya'],
       probing: ['Apakah Anda pernah bekerja sebagai petugas kebersihan?', 'Apakah Anda bersedia masuk pukul 05.30?', 'Bagaimana Anda membagi area kerja yang luas?'] },
-    { id: 'PSDM-0016', tgl: '2026-11-23', nama: 'Nayeon', wa: '081234560016', jenis: 'Kadiv Lain', jabatan: 'Kepala Divisi', divisi: 'Business Development', posisi: 'Staff Admisi', jumlah: 2, tipe: 'Full Time', alasan: 'Target penerimaan siswa baru gelombang kedua.', status: 'Disetujui', ap: '2026-11-24', form: 'FR-00200', pdf: { nama: 'Soal_Tes_Staff_Admisi.pdf', at: '2026-11-23T11:15' },
+    { id: 'PSDM-0016', tgl: '2026-11-23', leapId: 'LP-2025-0016', nama: 'Nayeon', wa: '081234560016', jenis: 'Kadiv Lain', jabatan: 'Kepala Divisi', divisi: 'Business Development', posisi: 'Staff Admisi', jumlah: 2, tipe: 'Full Time', alasan: 'Target penerimaan siswa baru gelombang kedua.', status: 'Disetujui', ap: '2026-11-24', form: 'FR-00200', pdf: { nama: 'Soal_Tes_Staff_Admisi.pdf', at: '2026-11-23T11:15' },
       syarat: ['Pendidikan minimal D3 semua jurusan, diutamakan Komunikasi', 'Pengalaman customer service atau admisi minimal 1 tahun', 'Komunikatif dan ramah dalam melayani orang tua calon siswa', 'Menguasai Microsoft Excel dan Google Sheets', 'Bersedia bekerja pada akhir pekan saat open house'],
       probing: ['Pengalaman melayani calon pelanggan atau orang tua apa yang Anda miliki?', 'Bagaimana Anda menangani keberatan soal biaya pendidikan?', 'Seberapa baik kemampuan Excel Anda?', 'Apakah Anda bersedia bekerja saat open house di akhir pekan?'] },
-    { id: 'PSDM-0015', tgl: '2026-11-22', nama: 'Jennie', wa: '088989660340', jenis: 'Kadiv Lain', jabatan: 'Kepala Divisi', divisi: 'Finance', posisi: 'Staff Penagihan', jumlah: 1, tipe: 'Full Time', alasan: 'Penagihan administrasi siswa meningkat di akhir semester.', status: 'Disetujui', ap: '2026-11-23', form: 'FR-00191', pdf: { nama: 'Soal_Tes_Staff_Penagihan.pdf', at: '2026-11-22T14:30' },
+    { id: 'PSDM-0015', tgl: '2026-11-22', leapId: 'LP-2025-0015', nama: 'Jennie', wa: '088989660340', jenis: 'Kadiv Lain', jabatan: 'Kepala Divisi', divisi: 'Finance', posisi: 'Staff Penagihan', jumlah: 1, tipe: 'Full Time', alasan: 'Penagihan administrasi siswa meningkat di akhir semester.', status: 'Disetujui', ap: '2026-11-23', form: 'FR-00191', pdf: { nama: 'Soal_Tes_Staff_Penagihan.pdf', at: '2026-11-22T14:30' },
+      syarat: ['Pendidikan minimal D3 Akuntansi atau Keuangan', 'Pengalaman di bidang penagihan atau administrasi keuangan minimal 1 tahun', 'Menguasai Microsoft Excel', 'Komunikatif dan sopan dalam berkomunikasi dengan orang tua siswa', 'Teliti dan dapat bekerja dengan tenggat waktu'],
+      probing: ['Pengalaman penagihan atau administrasi keuangan apa yang Anda miliki?', 'Bagaimana Anda menangani pihak yang terlambat membayar?', 'Bagaimana Anda menilai kemampuan Excel Anda?', 'Apakah Anda bersedia bekerja lebih lama saat akhir bulan?'] },
+    { id: 'PSDM-0021', tgl: '2026-12-02', leapId: 'LP-2025-0015', nama: 'Jennie', wa: '088989660340', jenis: 'Kadiv Lain', jabatan: 'Kepala Divisi', divisi: 'Finance', posisi: 'Staff Admin Keuangan', jumlah: 1, tipe: 'Full Time', alasan: 'Beban administrasi keuangan bertambah di awal semester baru.', status: 'Disetujui', ap: '2026-12-03', form: 'FR-00205', pdf: { nama: 'Soal_Tes_Staff_Admin_Keuangan.pdf', at: '2026-12-02T14:30' },
       syarat: ['Pendidikan minimal D3 Akuntansi atau Keuangan', 'Pengalaman di bidang penagihan atau administrasi keuangan minimal 1 tahun', 'Menguasai Microsoft Excel', 'Komunikatif dan sopan dalam berkomunikasi dengan orang tua siswa', 'Teliti dan dapat bekerja dengan tenggat waktu'],
       probing: ['Pengalaman penagihan atau administrasi keuangan apa yang Anda miliki?', 'Bagaimana Anda menangani pihak yang terlambat membayar?', 'Bagaimana Anda menilai kemampuan Excel Anda?', 'Apakah Anda bersedia bekerja lebih lama saat akhir bulan?'] }
   ];
   // Permintaan lama dari pengaju (histori). Yang sudah ada di DATA ikut otomatis.
   const HIST_EXTRA = [];
 
-  // ---------------- STATE (localStorage, opsional) ----------------
-  // Satu tautan form = satu pelamar. Dibuat Staff HRD SETELAH ada pelamar, jadi nama & no WA pelamar sudah diketahui.
-  //   link = { code, at, pelamar: { nama, wa }, drive, copied, sent: { at, by } | null, used: { by, at } | null }
-  //   drive  = link Google Drive berkas pelamar tersebut (wajib, diisi Staff HRD saat membuat tautan)
-  //   copied = waktu tautan disalin / WhatsApp dibuka
-  //   sent   = dicatat Staff HRD lewat tombol (sistem belum bisa mendeteksi WhatsApp)
-  //   used   = diisi SISTEM saat pelamar mengirim form (tautan tidak bisa dipakai lagi)
   const KEY = 'leap_b01_state_v5';
   let S = null;
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* abaikan */ }
@@ -64,15 +60,15 @@
 
   const byId = id => DATA.find(d => d.id === id);
   const approved = () => DATA.filter(d => d.status === 'Disetujui');
-  const histOf = d => DATA.map(x => ({ id: x.id, tgl: x.tgl, nama: x.nama, posisi: x.posisi, jumlah: x.jumlah, status: x.status }))
-    .concat(HIST_EXTRA).filter(h => h.nama === d.nama).sort((a, b) => b.tgl.localeCompare(a.tgl));
+  const histOf = d => DATA.map(x => ({ leapId: x.leapId, id: x.id, tgl: x.tgl, nama: x.nama, posisi: x.posisi, jumlah: x.jumlah, status: x.status }))
+    .concat(HIST_EXTRA).filter(h => h.leapId === d.leapId).sort((a, b) => b.tgl.localeCompare(a.tgl));
   const ME = 'Coba Akun'; // nama Staff HRD yang sedang login (ambil dari akun)
   const codeNum = c => +c.replace(/\D/g, '');
   const mkCode = n => 'FR-' + String(n).padStart(5, '0');
   const linksOf = d => S.links[d.id] || (S.links[d.id] = []);
   // Hanya dua tahap: Perlu disiapkan dan Sudah dikirim.
   // Sudah dikirim = jumlah tautan pelamar sudah mencukupi kebutuhan SDM (minimal sebanyak jumlah diminta) DAN semuanya sudah dikirim.
-  // Pelamar boleh lebih banyak dari kebutuhan; menambah tautan baru yang belum dikirim mengembalikan status ke Perlu disiapkan.
+  // Jumlah tautan dibatasi sebanyak kuota SDM (10 kuota = 10 tautan). Menghapus tautan yang belum dikirim membuka slot lagi.
   const stage = id => { const d = byId(id), L = linksOf(d); return L.length >= d.jumlah && L.every(l => l.sent) ? { t: 'Sudah dikirim', c: 'success' } : { t: 'Perlu disiapkan', c: 'warning' }; };
   // Kode tidak pernah dipakai ulang: nomor terakhir yang pernah dibuat disimpan di S.seq
   const nextCode = () => { const n = Math.max(S.seq || 0, ...DATA.map(d => codeNum(d.form)), ...approved().flatMap(d => linksOf(d).map(l => codeNum(l.code)))) + 1; S.seq = n; return mkCode(n); };
@@ -106,7 +102,7 @@
   function filtered() {
     const q = F.q.toLowerCase();
     return DATA.filter(d =>
-      (!q || [d.id, d.nama, d.divisi, d.posisi].join(' ').toLowerCase().includes(q)) &&
+      (!q || [d.id, d.leapId, d.nama, d.divisi, d.posisi].join(' ').toLowerCase().includes(q)) &&
       (!F.status || stage(d.id).t === F.status) &&
       (!F.jenis || d.jenis === F.jenis) && (!F.from || d.tgl >= F.from) && (!F.to || d.tgl <= F.to));
   }
@@ -127,7 +123,7 @@
     $('#countInfo').textContent = `${rows.length} dari ${DATA.length} permintaan`;
     $('#tbody').innerHTML = rows.length ? rows.map(d => { const s = stage(d.id); return `
       <tr>
-        <td class="fw-semibold">${d.id}</td><td>${fd(d.tgl)}</td>
+        <td class="fw-semibold text-nowrap">${d.leapId}</td><td>${fd(d.tgl)}</td>
         <td>${esc(d.nama)}<div class="small text-secondary">${d.jenis}</div></td>
         <td>${esc(d.divisi)}</td><td>${esc(d.posisi)}</td><td class="text-center">${d.jumlah}</td>
         ${progCell(d)}
@@ -159,27 +155,12 @@
         </table></div></div></div>`;
     }
 
-    const prepCard = `<div class="col-12"><div class="card card-success card-outline mb-0">
-          <div class="card-header"><h3 class="card-title">Persiapan &amp; pengiriman</h3><div class="card-tools"><span class="badge text-bg-${st.c}">${st.t}</span></div></div>
-          <div class="card-body">
-            <div class="d-flex gap-2 pb-3 mb-3 border-bottom"><i class="bi ${LL.length >= d.jumlah ? 'bi-check-circle-fill text-success' : 'bi-circle text-secondary'} mt-1"></i><div><div class="fw-semibold">Tautan pelamar dibuat</div><div class="small text-secondary">${LL.length} tautan · kebutuhan ${d.jumlah} orang</div></div></div>
-            <div class="d-flex gap-2 ${LL.length ? 'pb-3 mb-3 border-bottom' : ''}"><i class="bi ${dl ? 'bi-check-circle-fill text-success' : 'bi-circle text-secondary'} mt-1"></i><div><div class="fw-semibold">PDF soal tes diunduh</div><div class="small text-secondary">${dl ? fdl(dl) : 'Belum diunduh'}</div></div></div>
-            ${LL.length ? `<div class="table-responsive"><table class="table table-sm align-middle mb-0">
-              <thead class="table-light"><tr><th>Pelamar</th><th>Tautan form disalin</th><th>Link Google Drive</th><th>WhatsApp dikirim</th></tr></thead>
-              <tbody>${LL.map(l => `<tr>
-                <td><b>${esc(l.pelamar.nama)}</b><div class="small text-secondary">${esc(l.pelamar.wa)}</div></td>
-                <td>${l.copied ? `${l.code}<div class="small text-secondary">${fdl(l.copied)}</div>` : `${l.code}<div class="small text-secondary">Belum disalin</div>`}</td>
-                <td>${l.drive ? `<a href="${esc(l.drive)}" target="_blank" rel="noopener">Buka folder</a><div class="small text-secondary">${fdl(l.at)}</div>` : '<span class="text-secondary">-</span>'}</td>
-                <td>${l.sent ? `${fdl(l.sent.at)}<div class="small text-secondary">oleh ${esc(l.sent.by)}</div>` : '<span class="text-secondary">Belum dikirim</span>'}</td></tr>`).join('')}</tbody>
-            </table></div>` : '<div class="text-secondary small">Belum ada tautan pelamar. Buat di Persiapan Rekrutmen setelah ada pelamar.</div>'}
-          </div></div></div>
-        `;
     const probing = (d.probing || []).map(x => typeof x === 'string'
       ? `<li class="mb-1">${esc(x)}</li>`
       : `<li class="mb-1">${esc(x.q)}<ul class="mt-1">${x.sub.map(s => `<li>${esc(s)}</li>`).join('')}</ul></li>`).join('');
     const h = histOf(d);
     const histCard = `<div class="card card-info card-outline mt-4">
-        <div class="card-header"><h3 class="card-title">Histori permintaan ${esc(d.nama)}</h3><div class="card-tools small text-secondary">${h.length} permintaan</div></div>
+        <div class="card-header"><h3 class="card-title">Histori permintaan ${esc(d.nama)} (${d.leapId})</h3><div class="card-tools small text-secondary">${h.length} permintaan</div></div>
         <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
           <thead class="table-light"><tr><th>ID Pengajuan</th><th>Tanggal</th><th>Posisi</th><th class="text-center">Jumlah SDM</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
           <tbody>${h.length ? h.map(x => `<tr><td class="fw-semibold">${x.id}</td><td>${fd(x.tgl)}</td><td>${esc(x.posisi)}</td><td class="text-center">${x.jumlah}</td>
@@ -192,12 +173,12 @@
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <div><a href="#pengajuan" class="btn btn-sm btn-outline-secondary me-2"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
           <span class="fs-5 fw-semibold">${esc(d.posisi)}</span> <span class="badge rounded-pill text-bg-${SC[d.status]}">${d.status}</span> <span class="small text-secondary ms-1">${d.id}</span></div>
-        ${st.t === 'Perlu disiapkan' ? `<a href="#persiapan-${d.id}" class="btn btn-primary"><i class="bi bi-folder-check me-1"></i>Persiapkan Dokumen</a>` : ''}
+        ${st.t === 'Perlu disiapkan' ? `<a href="#persiapan-${d.id}" class="btn btn-primary"><i class="bi bi-folder-check me-1"></i>Persiapkan Rekrutmen</a>` : ''}
       </div>
       <div class="row g-4">
         <div class="col-lg-4"><div class="card card-primary card-outline h-100 mb-0">
           <div class="card-header"><h3 class="card-title">Informasi pengaju</h3></div>
-          <div class="card-body">${kv([['Diajukan oleh', esc(d.nama)], ['Jabatan', esc(d.jabatan)], ['Divisi', esc(d.divisi)], ['Jenis pengaju', d.jenis]])}
+          <div class="card-body">${kv([['Diajukan oleh', esc(d.nama)], ['Leap ID', d.leapId], ['Jabatan', esc(d.jabatan)], ['Divisi', esc(d.divisi)], ['Jenis pengaju', d.jenis]])}
             <hr>${kv([['Diajukan tanggal', fd(d.tgl)], ['Posisi', esc(d.posisi)], ['Jumlah diminta', d.jumlah + ' orang']])}</div></div></div>
         <div class="col-lg-4"><div class="card card-warning card-outline h-100 mb-0">
           <div class="card-header"><h3 class="card-title">Kebutuhan &amp; approval</h3></div>
@@ -206,7 +187,7 @@
         <div class="col-lg-4"><div class="card card-info card-outline h-100 mb-0">
           <div class="card-header"><h3 class="card-title">Riwayat</h3></div>
           <div class="card-body"><ul class="tl">${hist.slice().reverse().map(([t, x]) => `<li><div class="small text-secondary">${ft(t)}</div>${x}</li>`).join('')}</ul></div></div></div>
-        ${prepCard}<div class="col-lg-6"><div class="card card-success card-outline h-100 mb-0">
+        <div class="col-lg-6"><div class="card card-success card-outline h-100 mb-0">
           <div class="card-header"><h3 class="card-title">Syarat pelamar</h3></div>
           <div class="card-body"><ol class="ps-3 mb-0">${(d.syarat || []).map(s => `<li class="mb-1">${esc(s)}</li>`).join('')}</ol></div></div></div>
         <div class="col-lg-6"><div class="card card-primary card-outline h-100 mb-0">
@@ -238,12 +219,13 @@
     if (!list.length) { sel.innerHTML = ''; root.innerHTML = '<div class="alert alert-secondary">Belum ada permintaan yang disetujui.</div>'; return; }
     if (!list.some(d => d.id === cur)) cur = list[0].id;
     sel.innerHTML = list.map(d => `<option value="${d.id}" ${d.id === cur ? 'selected' : ''}>${d.id} · ${esc(d.posisi)} · ${esc(d.nama)}</option>`).join('');
-    const d = byId(cur), L = linksOf(d), pdf = pdfName(d), dl = S.pdfDl[d.id], used = L.filter(l => l.used).length, withDrive = L.filter(l => l.drive).length;
+    const d = byId(cur), L = linksOf(d), pdf = pdfName(d), dl = S.pdfDl[d.id], used = L.filter(l => l.used).length, withDrive = L.filter(l => l.drive).length, full = L.length >= d.jumlah;
     const chk = [
       [L.length >= d.jumlah, 'Tautan form untuk pelamar', L.length ? `${L.length} tautan dibuat (kebutuhan ${d.jumlah} orang) · ${used} sudah diisi pelamar` : `Belum ada. Kebutuhan ${d.jumlah} orang, buat setelah ada pelamar`],
       [!!dl, 'PDF soal tes skill', dl ? 'Sudah diunduh' : 'Dari pengaju, belum diunduh'],
       [L.length > 0 && withDrive === L.length, 'Link Google Drive berkas pelamar', L.length ? `${withDrive} dari ${L.length} tautan terisi` : 'Diisi saat membuat tautan']];
     root.innerHTML = `
+      <div class="mb-3"><a href="#detail-${d.id}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a></div>
       <div class="row g-4">
         <div class="col-lg-5"><div class="card card-primary card-outline h-100 mb-0">
           <div class="card-header"><h3 class="card-title">Informasi permintaan</h3><div class="card-tools"><span class="badge text-bg-success">Disetujui</span></div></div>
@@ -255,12 +237,12 @@
             <div class="card-header"><h3 class="card-title">Tautan form untuk pelamar</h3><div class="card-tools small text-secondary">${L.length} tautan · kebutuhan ${d.jumlah} orang · ${used} sudah diisi</div></div>
             <div class="card-body">
               <div class="row g-2">
-                <div class="col-md-6"><label class="form-label small fw-semibold" for="inName">Nama pelamar</label><input id="inName" class="form-control" maxlength="60" placeholder="Nama pelamar"></div>
-                <div class="col-md-6"><label class="form-label small fw-semibold" for="inWa">No WhatsApp pelamar</label><input id="inWa" class="form-control" inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx"></div>
-                <div class="col-12"><label class="form-label small fw-semibold" for="inDrive">Link Google Drive berkas pelamar</label><input id="inDrive" class="form-control" placeholder="https://drive.google.com/..."></div>
+                <div class="col-md-6"><label class="form-label small fw-semibold" for="inName">Nama pelamar</label><input id="inName" class="form-control" ${full?'disabled':''} maxlength="60" placeholder="Nama pelamar"></div>
+                <div class="col-md-6"><label class="form-label small fw-semibold" for="inWa">No WhatsApp pelamar</label><input id="inWa" class="form-control" ${full?'disabled':''} inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx"></div>
+                <div class="col-12"><label class="form-label small fw-semibold" for="inDrive">Link Google Drive berkas pelamar</label><input id="inDrive" class="form-control" ${full?'disabled':''} placeholder="https://drive.google.com/..."></div>
               </div>
-              <div class="form-text">Link Drive dilampirkan ke dalam form, jadi pelamar hanya menerima satu tautan. Satu tautan hanya untuk satu pelamar dan tidak bisa dipakai lagi setelah form dikirim. Jumlah tautan boleh lebih banyak dari kebutuhan, yaitu satu per pelamar.</div>
-              <button type="button" class="btn btn-primary mt-3" id="btnNewLink"><i class="bi bi-plus-lg me-1"></i>Buat tautan</button>
+              <div class="form-text">Link Drive dilampirkan ke dalam form, jadi pelamar hanya menerima satu tautan. Satu tautan hanya untuk satu pelamar dan tidak bisa dipakai lagi setelah form dikirim. Jumlah tautan sama dengan kuota SDM yang diminta. Jika pelamar gagal atau ditolak, pengaju harus mengajukan permintaan baru.</div>
+              <button type="button" class="btn btn-primary mt-3" id="btnNewLink" ${full?'disabled':''}><i class="bi bi-plus-lg me-1"></i>Buat tautan</button>${full?`<span class="small text-success ms-2"><i class="bi bi-check-circle-fill me-1"></i>Kuota ${d.jumlah} tautan sudah terpenuhi</span>`:`<span class="small text-secondary ms-2">Sisa ${d.jumlah-L.length} dari ${d.jumlah} tautan</span>`}
               <div class="mt-3">${L.length ? L.slice().reverse().map(l => `
                 <div class="border rounded-3 p-3 mb-2">
                   <div class="d-flex justify-content-between align-items-start gap-2">
@@ -301,6 +283,7 @@
     const bp = $('#btnPdf');
     if (bp) bp.onclick = () => { S.pdfDl[d.id] = nowISO(); save(); toast('Contoh tampilan: file PDF belum terhubung ke sistem', 'secondary'); renderPersiapan(); };
     $('#btnNewLink').onclick = () => {
+      if (L.length >= d.jumlah) return toast(`Kuota ${d.jumlah} tautan sudah terpenuhi`, 'danger');
       const f = { name: $('#inName'), wa: $('#inWa'), drive: $('#inDrive') };
       Object.values(f).forEach(el => el.classList.remove('is-invalid'));
       const nama = f.name.value.trim(), no = normWa(f.wa.value.trim()), drv = f.drive.value.trim();

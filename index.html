@@ -94,12 +94,13 @@
 
     <!-- ######################################################
          ROLE: STAFF HRD
+         Semua angka & isi tabel dibuat main.js dari satu sumber data (LEAP_DATA)
          ###################################################### -->
     <div class="app-content-header" data-role-view="hrd">
       <div class="container-fluid">
         <div class="row align-items-center">
           <div class="col-sm-7">
-            <h3 class="mb-0">Dashboard HRD</h3>
+            <h3 class="mb-0">Dashboard Staff HRD</h3>
             <p class="text-secondary small mb-0">Ringkasan pekerjaan hari ini &middot; <span id="liveDate">Kamis, 19 November 2026</span> &middot; Pukul <span id="liveTime">09:41:00</span> WIB</p>
           </div>
           <div class="col-sm-5">
@@ -115,46 +116,13 @@
     <div class="app-content" data-role-view="hrd">
       <div class="container-fluid">
 
-        <!-- 1. PRIORITAS (angka = contoh, ganti dengan data asli) -->
-        <div class="row g-3 mb-4">
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="small-box text-bg-primary h-100 mb-0">
-              <div class="inner"><h3>14</h3><p class="mb-1 fw-semibold">Perlu verifikasi</p><small>Perizinan &amp; koreksi absensi</small></div>
-              <i class="bi bi-patch-check sb-watermark"></i>
-              <span class="badge rounded-pill sb-badge">Perlu tindakan</span>
-              <a href="staff-hrd/B09.html" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">Lihat detail <i class="bi bi-arrow-right-circle ms-1"></i></a>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="small-box text-bg-warning h-100 mb-0">
-              <div class="inner"><h3>5</h3><p class="mb-1 fw-semibold">Jatuh tempo dekat</p><small>Kontrak &amp; probation berakhir</small></div>
-              <i class="bi bi-calendar-event sb-watermark"></i>
-              <span class="badge rounded-pill sb-badge">&le; 7 hari</span>
-              <a href="staff-hrd/B04.html" class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover">Lihat detail <i class="bi bi-arrow-right-circle ms-1"></i></a>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="small-box text-bg-danger h-100 mb-0">
-              <div class="inner"><h3>3</h3><p class="mb-1 fw-semibold">Terlambat</p><small>Dokumen onboarding belum lengkap</small></div>
-              <i class="bi bi-exclamation-octagon sb-watermark"></i>
-              <span class="badge rounded-pill sb-badge">Lewat tenggat</span>
-              <a href="staff-hrd/B03.html" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">Lihat detail <i class="bi bi-arrow-right-circle ms-1"></i></a>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="small-box text-bg-success h-100 mb-0">
-              <div class="inner"><h3>12</h3><p class="mb-1 fw-semibold">Proses aktif</p><small>Onboarding berjalan &middot; 3 perlu tindak lanjut</small></div>
-              <i class="bi bi-arrow-repeat sb-watermark"></i>
-              <span class="badge rounded-pill sb-badge">Berjalan</span>
-              <a href="staff-hrd/B03.html" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">Lihat detail <i class="bi bi-arrow-right-circle ms-1"></i></a>
-            </div>
-          </div>
-        </div>
+        <!-- 1. PRIORITAS -->
+        <div class="row g-3 mb-4" id="hBoxes"></div>
 
-        <!-- 2. KEHADIRAN HARI INI -->
+        <!-- 2. KEHADIRAN HARI INI (angka sama dengan chart tren & rekap) -->
         <div class="card card-primary card-outline mb-4">
           <div class="card-header">
-            <h3 class="card-title">Kehadiran hari ini</h3>
+            <h3 class="card-title" id="attTitle">Kehadiran hari ini</h3>
             <div class="card-tools">
               <a href="staff-hrd/B08.html" class="btn btn-sm btn-outline-primary">Lihat detail absensi</a>
               <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="Lipat card">
@@ -164,19 +132,10 @@
           </div>
           <div class="card-body">
             <div class="row g-3">
-              <div class="col-lg-7">
-                <div class="row g-3">
-                  <div class="col-6"><div class="info-box mb-0"><span class="info-box-icon text-bg-primary shadow-sm"><i class="bi bi-check2-circle"></i></span><div class="info-box-content"><span class="info-box-text">Hadir</span><span class="info-box-number">112</span></div></div></div>
-                  <div class="col-6"><div class="info-box mb-0"><span class="info-box-icon text-bg-warning shadow-sm"><i class="bi bi-alarm"></i></span><div class="info-box-content"><span class="info-box-text">Terlambat</span><span class="info-box-number">8</span></div></div></div>
-                  <div class="col-6"><div class="info-box mb-0"><span class="info-box-icon text-bg-info shadow-sm"><i class="bi bi-envelope-paper"></i></span><div class="info-box-content"><span class="info-box-text">Izin</span><span class="info-box-number">5</span></div></div></div>
-                  <div class="col-6"><div class="info-box mb-0"><span class="info-box-icon text-bg-danger shadow-sm"><i class="bi bi-x-circle"></i></span><div class="info-box-content"><span class="info-box-text">Tidak hadir</span><span class="info-box-number">3</span></div></div></div>
-                </div>
-              </div>
+              <div class="col-lg-7"><div class="row g-3" id="attBoxes"></div></div>
               <div class="col-lg-5">
                 <div class="fw-semibold text-secondary small mb-1">Perlu diperiksa</div>
-                <a href="staff-hrd/B08.html" class="case-row"><span>Belum check-out</span><span class="badge rounded-pill text-bg-danger">4</span></a>
-                <a href="staff-hrd/B08.html" class="case-row"><span>Koreksi absensi belum diverifikasi</span><span class="badge rounded-pill text-bg-danger">3</span></a>
-                <a href="staff-hrd/B08.html" class="case-row"><span>Data absensi belum lengkap</span><span class="badge rounded-pill text-bg-danger">2</span></a>
+                <div id="attCheck"></div>
               </div>
             </div>
           </div>
@@ -188,19 +147,13 @@
             <div class="card card-warning card-outline h-100 mb-0">
               <div class="card-header">
                 <h3 class="card-title">Pekerjaan saya</h3>
-                <div class="card-tools"><a href="staff-hrd/B08.html" class="small text-decoration-none">Lihat semua</a></div>
+                <div class="card-tools"><span class="small text-secondary" id="hTaskCount"></span></div>
               </div>
               <div class="card-body p-0">
                 <div class="table-responsive">
                   <table class="table table-hover align-middle mb-0">
                     <thead class="table-light"><tr><th>Pekerjaan</th><th>Karyawan</th><th>Tenggat</th><th class="text-end">Tindakan</th></tr></thead>
-                    <tbody>
-                      <tr><td>Lengkapi dokumen onboarding</td><td>Andi Prasetyo</td><td><span class="badge rounded-pill text-bg-danger">Terlambat 2 hari</span></td><td class="text-end"><a href="staff-hrd/B08.html" class="btn btn-sm btn-outline-primary">Lengkapi</a></td></tr>
-                      <tr><td>Verifikasi izin sakit 2 hari</td><td>Siti Aminah</td><td><span class="badge rounded-pill text-bg-warning">Hari ini</span></td><td class="text-end"><a href="staff-hrd/B08.html" class="btn btn-sm btn-outline-primary">Tinjau</a></td></tr>
-                      <tr><td>Periksa koreksi absensi</td><td>Budi Santoso</td><td><span class="badge rounded-pill text-bg-warning">Hari ini</span></td><td class="text-end"><a href="staff-hrd/B08.html" class="btn btn-sm btn-outline-primary">Periksa</a></td></tr>
-                      <tr><td>Lengkapi administrasi kontrak</td><td>Dewi Lestari</td><td><span class="badge rounded-pill text-bg-secondary">Besok</span></td><td class="text-end"><a href="staff-hrd/B08.html" class="btn btn-sm btn-outline-primary">Buka detail</a></td></tr>
-                      <tr><td>Tindak lanjut akhir probation</td><td>Rizky Pratama</td><td><span class="badge rounded-pill text-bg-secondary">3 hari lagi</span></td><td class="text-end"><a href="staff-hrd/B08.html" class="btn btn-sm btn-outline-primary">Tindak lanjuti</a></td></tr>
-                    </tbody>
+                    <tbody id="hTasks"></tbody>
                   </table>
                 </div>
               </div>
@@ -209,16 +162,45 @@
           <div class="col-lg-4">
             <div class="card card-info card-outline h-100 mb-0">
               <div class="card-header"><h3 class="card-title">Agenda terdekat</h3></div>
+              <div class="card-body" id="hAgenda"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. CAREER PATH + TALENT POOL -->
+        <div class="row g-3 mb-4">
+          <div class="col-lg-7">
+            <div class="card card-success card-outline h-100 mb-0">
+              <div class="card-header">
+                <h3 class="card-title">Career path</h3>
+                <div class="card-tools"><a href="staff-hrd/B11.html" class="small text-decoration-none">Kelola</a></div>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Karyawan</th><th>Jalur</th><th class="text-center" id="hCq1">Q2</th><th class="text-center" id="hCq2">Q3</th><th>Usulan</th><th class="text-end">Aksi</th></tr></thead>
+                    <tbody id="hCareer"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card-footer bg-transparent small text-secondary" id="hCareerNote"></div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="card card-danger card-outline h-100 mb-0">
+              <div class="card-header">
+                <h3 class="card-title">Talent pool</h3>
+                <div class="card-tools"><a href="staff-hrd/B11.html#talent-pool" class="small text-decoration-none">Kelola</a></div>
+              </div>
               <div class="card-body">
-                <div class="agenda-item"><div class="agenda-date c-success"><b>24</b>Nov</div><div><div class="fw-semibold">Karyawan mulai bekerja</div><div class="text-secondary small">2 orang &middot; Divisi IT</div></div></div>
-                <div class="agenda-item"><div class="agenda-date c-warning"><b>26</b>Nov</div><div><div class="fw-semibold">Akhir probation</div><div class="text-secondary small">Rizky Pratama &middot; Marketing</div></div></div>
-                <div class="agenda-item"><div class="agenda-date c-danger"><b>30</b>Nov</div><div><div class="fw-semibold">Kontrak berakhir</div><div class="text-secondary small">3 karyawan &middot; Finance</div></div></div>
+                <div class="row text-center g-2 mb-3" id="hPoolStats"></div>
+                <div id="hPoolList"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 4. RINGKASAN KARYAWAN & TREN (mengikuti filter Periode) -->
+        <!-- 5. RINGKASAN KARYAWAN & TREN (mengikuti filter Periode) -->
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
           <h5 class="mb-0 section-title"><i class="bi bi-people text-primary me-1"></i> Ringkasan Karyawan &amp; Tren</h5>
           <div class="d-flex align-items-center gap-2">
@@ -281,13 +263,13 @@
 
     <!-- ######################################################
          ROLE: KADIV LAIN (Paket D, flowchart D-01 s.d. D-09)
-         Isi card dibuat oleh main.js (initKadivDashboard)
+         Isi card dibuat oleh main.js
          ###################################################### -->
     <div class="app-content-header" data-role-view="kadiv">
       <div class="container-fluid">
         <div class="row align-items-center">
           <div class="col-sm-7">
-            <h3 class="mb-0">Dashboard Kadiv</h3>
+            <h3 class="mb-0">Dashboard Kepala Divisi</h3>
             <p class="text-secondary small mb-0"><span id="kDivisi">Divisi</span> &middot; <span id="kLiveDate">-</span> &middot; Pukul <span id="kLiveTime">--:--:--</span> WIB</p>
           </div>
           <div class="col-sm-5">
@@ -302,9 +284,6 @@
 
     <div class="app-content k-dash" data-role-view="kadiv" id="kadivDash">
       <div class="container-fluid">
-
-        <!-- D-06: SP ditolak karyawan, pendapat Kadiv diminta -->
-        <div id="kAlert"></div>
 
         <!-- 1. PRIORITAS -->
         <div class="row g-3 mb-4" id="kBoxes"></div>
@@ -392,6 +371,22 @@
                 <div class="chart-box" style="height:190px"><canvas id="kKpiChart"></canvas></div>
                 <div class="mt-3" id="kKpiFlag"></div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. CAREER PATH STAF DIVISI -->
+        <div class="card card-info card-outline mb-4">
+          <div class="card-header">
+            <h3 class="card-title">Career path staf</h3>
+            <div class="card-tools"><span class="small text-secondary d-none d-md-inline" id="kCareerSub"></span></div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Karyawan</th><th>Jalur</th><th class="text-center" id="kCq1">Q2</th><th class="text-center" id="kCq2">Q3</th><th>Usulan</th><th class="text-end">Aksi</th></tr></thead>
+                <tbody id="kCareer"></tbody>
+              </table>
             </div>
           </div>
         </div>

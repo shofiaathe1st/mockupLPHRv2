@@ -1,15 +1,3 @@
-/* assets/js/kadiv/d9.js - DATA bersama (bagian atas) + logika halaman D-09 (bagian bawah). Dashboard juga memuat file ini.
-   D-09 Performance & Surat Peringatan > Membuat SP untuk Kadiv HRD atas permintaan Kepala Leap. Role: KADIV LAIN (peran R, hanya langkah pertama).
-   Mengikuti flowchart D-09 (+ C-07 skenario khusus):
-     0. Kepala Leap meminta Kadiv Lain membuat SP untuk Kadiv HRD (OFFLINE, tidak ada di sistem)
-     1. Kadiv Lain mengajukan warning letter + bukti (link Drive)                                      [R]  <- satu-satunya aksi di halaman ini
-     2. Sistem kirim WA ke KEPALA LEAP (bukan ke Staff HRD / Kadiv HRD)
-     3. Kepala Leap meninjau bukti & memutuskan setuju / tidak                                         [A]
-     4. Setuju -> Staff HRD menerbitkan SP (R). Sistem hitung masa berlaku, simpan histori, tampil di tab Warning Letter Kadiv HRD
-        Tidak  -> selesai
-   Kadiv Lain TIDAK menetapkan kategori / nomor / masa berlaku, dan tidak bisa menarik pengajuan.
-   Perlu D-01 (d1.js) dimuat lebih dulu. Semua data = CONTOH (localStorage). Ganti SEED + save/load dengan API.
-   Kunci localStorage 'leap_kadiv_d09_v1' bisa dibaca B-10 supaya Staff HRD melihat pengajuan yang sudah disetujui. */
 (function () {
   'use strict';
   const K = window.KadivStore;

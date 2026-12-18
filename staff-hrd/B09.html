@@ -72,7 +72,7 @@
           <div class="card card-primary card-outline mb-4"><div class="card-body"><div class="row g-3 align-items-end">
             <div class="col-lg-4"><label class="form-label small text-secondary mb-2" for="vQ">Cari</label><div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input id="vQ" type="search" class="form-control" placeholder="Nama, divisi, ID"></div></div>
             <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="vJenis">Jenis</label><select id="vJenis" class="form-select"></select></div>
-            <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="vKadiv">Keputusan Kadiv</label><select id="vKadiv" class="form-select"></select></div>
+            <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="vKadiv">Keputusan Kepala Divisi</label><select id="vKadiv" class="form-select"></select></div>
             <div class="col-6 col-lg-2"><label class="form-label small text-secondary mb-2" for="vHr">Status HR</label><select id="vHr" class="form-select"></select></div>
             <div class="col-6 col-lg-2"><button id="vReset" type="button" class="btn btn-outline-secondary w-100"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button></div>
           </div></div></div>
@@ -86,8 +86,7 @@
         </div>
 
         <div data-pane="tabungan" class="d-none">
-          <div class="alert alert-light border small d-flex gap-2"><i class="bi bi-calendar-x fs-5"></i><div><b>Tabungan jam kerja dihitung per tahun (1 Jan - 31 Des) dan hangus saat ganti tahun.</b> Utang jam tidak ikut hangus dan wajib dilunasi. Sisa tabungan maupun utang diperhitungkan saat clearance resign (B-12).</div></div>
-          <div class="row g-4 mb-4" id="tBoxes"></div>
+         <div class="row g-4 mb-4" id="tBoxes"></div>
           <div class="card card-primary card-outline">
             <div class="card-header"><h3 class="card-title">Saldo per karyawan</h3><div class="card-tools"><input id="tQ" type="search" class="form-control form-control-sm" placeholder="Cari nama / divisi" style="width:180px"></div></div>
             <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
@@ -100,7 +99,7 @@
         <div data-pane="kalender" class="d-none">
           <div class="card card-success card-outline mb-4">
             <div class="card-header"><h3 class="card-title" id="cTitle">Kalender</h3>
-              <div class="card-tools d-flex gap-1"><button class="btn btn-sm btn-outline-secondary" id="cPrev" aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></button><button class="btn btn-sm btn-outline-secondary" id="cNext" aria-label="Berikutnya"><i class="bi bi-chevron-right"></i></button><a class="btn btn-sm btn-outline-primary" href="B08.html#master"><i class="bi bi-pencil me-1"></i>Ubah kalender (B-08)</a></div></div>
+              <div class="card-tools d-flex gap-1"><button class="btn btn-sm btn-outline-secondary" id="cPrev" aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></button><button class="btn btn-sm btn-outline-secondary" id="cNext" aria-label="Berikutnya"><i class="bi bi-chevron-right"></i></button><a class="btn btn-sm btn-outline-primary" href="B08.html#master"><i class="bi bi-pencil me-1"></i>Ubah kalender</a></div></div>
             <div class="card-body"><div class="cal" id="cGrid"></div>
               <div class="small mt-3"><span class="badge text-bg-danger">Libur Nasional</span> <span class="badge text-bg-warning">Cuti Bersama Internal</span> <span class="text-secondary ms-2">Cuti tahunan 12 hari diambil serentak saat Natal/Tahun Baru dan Lebaran.</span></div></div>
           </div>

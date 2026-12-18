@@ -1,12 +1,3 @@
-/* assets/js/kadiv/d6.js - D-06 Diskusi internal jika SP ditolak karyawan. Role: KADIV LAIN (peran C + notifikasi I).
-   DATA SP DIBACA DARI STORE B-10 (localStorage 'leap_b10_v1'), jadi sama persis dengan halaman Staff HRD.
-   Yang disimpan D06 sendiri hanya MASUKAN Kadiv Lain ('leap_d06_masukan_v1'). D06 tidak mengubah data SP.
-   Jika B-10 belum pernah dibuka/disimpan, dipakai FALLBACK = salinan PERSIS dua baris seed b10.js yang ditolak karyawan (PSP-0004, PSP-0010).
-   Tidak ada data SP baru di sini. Prototipe: pemilih divisi (akun demo Jennie = Finance tidak punya SP ditolak di B-10).
-   Alur (D-06 + C-08 + B-10): karyawan menolak SP -> WA ke Kadiv & HR [I] -> Kadiv Lain dimintai pendapat [C] ->
-     Kadiv HRD memberi masukan, Staff HRD unggah berita acara (B-10) -> Kepala Leap memutuskan [A] -> SP berlaku / dibatalkan [I].
-   Kadiv Lain TIDAK menerbitkan, membatalkan, atau merevisi SP. Hanya SP karyawan divisinya sendiri yang tampil.
-   Mengganti status SP (unggah berita acara, keputusan Kepala Leap) dilakukan di B-10, bukan di sini. */
 (function () {
   'use strict';
   const K = window.KadivStore;

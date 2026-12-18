@@ -1,9 +1,3 @@
-/* =========================================================
-   notif.js - lonceng notifikasi di navbar (dipakai SEMUA halaman)
-   Butuh: <li class="nav-item dropdown" id="notifMenu"></li>
-   Isi notifikasi & status "sudah dibaca" dipisah per role (role dari sidebar.js -> window.LEAP).
-   Muat SETELAH sidebar.js.
-   ========================================================= */
 (function () {
   'use strict';
   const host = document.getElementById('notifMenu');

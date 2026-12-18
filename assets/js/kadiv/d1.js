@@ -1,6 +1,3 @@
-/* assets/js/kadiv/d1.js - DATA bersama (bagian atas) + logika halaman D-01 (bagian bawah). Dashboard juga memuat file ini.
-   Semua data = CONTOH, disimpan di localStorage. Ganti seed + fungsi save/load dengan API.
-   Status pengajuan (dari C-01): Menunggu Approval -> Disetujui | Revisi | Ditolak ; Kadiv bisa Dibatalkan. */
 (function () {
   'use strict';
   const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -111,14 +108,6 @@
 })();
 
 /* ================= D-01 (halaman Permintaan Karyawan Baru) ================= */
-/* assets/js/kadiv/d1.js - D-01 Rekrutmen & Pengadaan SDM, sisi KADIV (pengaju).
-   Mengikuti flowchart D-01 + C-01:
-     1. Kadiv mengisi form permintaan karyawan baru (entitas, tipe kerja, jumlah, syarat, probing, alur tes)
-     2. Sistem menyimpan pengajuan & kirim notifikasi WA ke Staff HRD, Kadiv HRD, Kepala Leap
-     3. Kadiv HRD me-review budget & posisi (C-01) -> Disetujui / Revisi / Ditolak
-     4. Kadiv menerima hasil. Disetujui -> lanjut B-01 (Staff HRD). Tidak -> Kadiv merevisi & ajukan ulang, atau membatalkan
-   Fitur berulang (recurring): form terkunci, tombol edit membuka kunci, perubahan dicatat di riwayat.
-   Semua data = CONTOH (lihat data.js). Ganti dengan API. */
 (function () {
   'use strict';
   const K = window.KadivStore;

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <title>Ajukan Warning Letter - Leap Surabaya</title>
+  <title>Warning Letter - Leap Surabaya</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -13,9 +13,24 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.2/dist/css/adminlte.min.css">
   <link rel="stylesheet" href="../assets/css/style.css">
   <style>
-    .d05-page .table { font-size: .875rem; }
-    .d05-page .table thead th { font-size: .75rem; white-space: nowrap; }
-    .d05-page .table .badge { font-size: .7rem; font-weight: 600; }
+    .wl-page .table { font-size: .875rem; }
+    .wl-page .table thead th { font-size: .75rem; white-space: nowrap; }
+    .wl-page .table .badge { font-size: .7rem; font-weight: 600; }
+
+    /* Pembeda antar bagian */
+    .sec-tab { --c: #0d6efd; display: flex; align-items: center; gap: .75rem; height: 100%; padding: .75rem 1rem; border: 1px solid var(--bs-border-color); border-left: 5px solid var(--c); border-radius: .5rem; background: var(--bs-body-bg); color: inherit; text-decoration: none; transition: background .15s, box-shadow .15s; }
+    .sec-tab:hover { background: var(--bs-tertiary-bg); color: inherit; }
+    .sec-tab.active { background: color-mix(in srgb, var(--c) 9%, var(--bs-body-bg)); box-shadow: 0 0 0 2px var(--c) inset; }
+    .sec-tab .sec-ic { flex: 0 0 auto; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; color: #fff; background: var(--c); }
+    .sec-tab .sec-t { font-weight: 600; line-height: 1.2; }
+    .sec-tab .sec-s { font-size: .75rem; color: var(--bs-secondary-color); line-height: 1.25; }
+    .sec-ajukan { --c: #0d6efd; }
+    .sec-diskusi { --c: #e0a800; }
+    .sec-diskusi .sec-ic { color: #212529; }
+    .sec-kadivhrd { --c: #343a40; }
+    .sec-banner { --c: #0d6efd; display: flex; align-items: center; gap: .6rem; padding: .6rem .9rem; margin-bottom: 1rem; border-radius: .5rem; border-left: 5px solid var(--c); background: color-mix(in srgb, var(--c) 9%, var(--bs-body-bg)); font-size: .875rem; }
+    .sec-banner i { font-size: 1.25rem; color: var(--c); }
+    .sec-banner b { display: block; }
   </style>
 </head>
 <body class="layout-fixed sidebar-expand-lg sidebar-mini bg-body-tertiary" data-role="kadiv">
@@ -47,35 +62,95 @@
 
   <main class="app-main">
     <div class="app-content-header"><div class="container-fluid"><div class="row align-items-center">
-      <div class="col-sm-7"><h3 class="mb-0">Ajukan Warning Letter</h3>
-        <p class="text-secondary small mb-0">Divisi <b id="divName"></b>. Ajukan surat peringatan atau surat keberatan beserta bukti. Penerbitan dan keputusan ada di HR.</p></div>
+      <div class="col-sm-7"><h3 class="mb-0">Warning Letter</h3>
+        <p class="text-secondary small mb-0">Divisi <b id="divName"></b>. Pengajuan SP, diskusi SP yang ditolak karyawan, dan SP untuk Kadiv HRD ada di satu tempat.</p></div>
       <div class="col-sm-5"><ol class="breadcrumb float-sm-end mb-0"><li class="breadcrumb-item"><a href="D02.html">Home</a></li><li class="breadcrumb-item active" aria-current="page">Warning Letter</li></ol></div>
     </div></div></div>
 
-    <div class="app-content"><div class="container-fluid b01-page d05-page">
+    <div class="app-content"><div class="container-fluid b01-page wl-page">
       <!-- Simulasi prototipe: hapus saat tersambung ke akun asli (divisi diambil dari akun Kadiv yang login) -->
       <div class="d-flex justify-content-end align-items-center gap-2 mb-3 small text-secondary">
         <i class="bi bi-wrench-adjustable"></i><label for="simDiv" class="mb-0">Simulasi login sebagai Kadiv divisi:</label>
         <select id="simDiv" class="form-select form-select-sm w-auto"></select>
       </div>
 
-      <div class="row g-4 mb-4" id="boxes"></div>
+      <!-- ===== PEMILIH BAGIAN ===== -->
+      <div class="row g-3 mb-3" id="secSwitch">
+        <div class="col-md-4"><a href="#ajukan" class="sec-tab sec-ajukan" data-sectab="ajukan">
+          <span class="sec-ic"><i class="bi bi-envelope-plus"></i></span>
+          <span class="flex-grow-1"><span class="sec-t d-block">Ajukan SP Karyawan</span><span class="sec-s d-block">Ajukan baru, riwayat, SP aktif divisi</span></span></a></div>
+        <div class="col-md-4"><a href="#diskusi" class="sec-tab sec-diskusi" data-sectab="diskusi">
+          <span class="sec-ic"><i class="bi bi-chat-square-text"></i></span>
+          <span class="flex-grow-1"><span class="sec-t d-block">Diskusi SP Ditolak</span><span class="sec-s d-block">Beri masukan saat karyawan menolak SP</span></span>
+          <span class="badge rounded-pill text-bg-danger d-none" id="bdgDiskusi">0</span></a></div>
+        <div class="col-md-4"><a href="#kadivhrd" class="sec-tab sec-kadivhrd" data-sectab="kadivhrd">
+          <span class="sec-ic"><i class="bi bi-shield-exclamation"></i></span>
+          <span class="flex-grow-1"><span class="sec-t d-block">SP untuk Kadiv HRD</span><span class="sec-s d-block">Kasus khusus, atas permintaan Kepala Leap</span></span>
+          <span class="badge rounded-pill text-bg-secondary d-none" id="bdgKadiv">0</span></a></div>
+      </div>
+      <div class="sec-banner" id="secBanner"><i class="bi"></i><div><b></b><span></span></div></div>
 
-      <ul class="nav nav-tabs leap-tabs mb-4">
-        <li class="nav-item"><a class="nav-link active" href="#ajukan" data-tabkey="ajukan"><i class="bi bi-envelope-plus me-1"></i>Ajukan Baru</a></li>
-        <li class="nav-item"><a class="nav-link" href="#riwayat" data-tabkey="riwayat"><i class="bi bi-clock-history me-1"></i>Riwayat Pengajuan <span class="badge rounded-pill text-bg-danger ms-1 d-none" id="tabBadge">0</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#aktif" data-tabkey="aktif"><i class="bi bi-shield-exclamation me-1"></i>SP Aktif Divisi</a></li>
-      </ul>
+      <!-- ================= BAGIAN 1: AJUKAN SP KARYAWAN (D-05) ================= -->
+      <section id="secAjukan" data-sec="ajukan">
+        <div class="row g-4 mb-4" id="aBoxes"></div>
+        <ul class="nav nav-tabs leap-tabs mb-4" id="aTabs">
+          <li class="nav-item"><a class="nav-link active" href="#ajukan/baru" data-tabkey="baru"><i class="bi bi-envelope-plus me-1"></i>Ajukan Baru</a></li>
+          <li class="nav-item"><a class="nav-link" href="#ajukan/riwayat" data-tabkey="riwayat"><i class="bi bi-clock-history me-1"></i>Riwayat Pengajuan <span class="badge rounded-pill text-bg-danger ms-1 d-none" id="aTabBadge">0</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="#ajukan/aktif" data-tabkey="aktif"><i class="bi bi-shield-exclamation me-1"></i>SP Aktif Divisi</a></li>
+        </ul>
+        <div id="aBody"></div>
+      </section>
 
-      <div id="tabBody"></div>
+      <!-- ================= BAGIAN 2: DISKUSI SP DITOLAK (D-06) ================= -->
+      <section id="secDiskusi" data-sec="diskusi" class="d-none">
+        <div data-pane="daftar">
+          <div class="row g-4 mb-4" id="dBoxes"></div>
+          <ul class="nav nav-tabs leap-tabs mb-4" id="dTabs">
+            <li class="nav-item"><a class="nav-link active" href="#diskusi/perlu" data-tabkey="perlu"><i class="bi bi-chat-square-text me-1"></i>Perlu masukan <span class="badge rounded-pill text-bg-danger ms-1 d-none" id="dTabBadge">0</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#diskusi/proses" data-tabkey="proses"><i class="bi bi-send-check me-1"></i>Dalam proses</a></li>
+            <li class="nav-item"><a class="nav-link" href="#diskusi/riwayat" data-tabkey="riwayat"><i class="bi bi-clock-history me-1"></i>Riwayat</a></li>
+          </ul>
+          <div class="card card-warning card-outline">
+            <div class="card-header"><h3 class="card-title" id="dListTitle">Daftar SP</h3><div class="card-tools"><span class="small text-secondary" id="dCount"></span></div></div>
+            <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+              <thead class="table-light"><tr><th>Nomor SP</th><th>Karyawan</th><th>Tingkat</th><th>Tanggal ditolak</th><th>Status diskusi</th><th class="text-end">Aksi</th></tr></thead>
+              <tbody id="dTbody"></tbody></table></div></div>
+            <div class="card-footer bg-transparent small text-secondary">Hanya SP karyawan divisi Anda yang tampil. Menerbitkan, membatalkan, atau merevisi SP adalah wewenang HR dan Kepala Leap.</div>
+          </div>
+        </div>
+        <div data-pane="detail" class="d-none"><div id="dDetail"></div></div>
+      </section>
+
+      <!-- ================= BAGIAN 3: SP UNTUK KADIV HRD (D-09) ================= -->
+      <section id="secKadiv" data-sec="kadivhrd" class="d-none">
+        <ul class="nav nav-tabs leap-tabs mb-4" id="kTabs">
+          <li class="nav-item"><a class="nav-link active" href="#kadivhrd/proses" data-tabkey="proses"><i class="bi bi-hourglass-split me-1"></i>Dalam proses <span class="badge rounded-pill text-bg-secondary ms-1 d-none" id="kTabBadge">0</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="#kadivhrd/riwayat" data-tabkey="riwayat"><i class="bi bi-clock-history me-1"></i>Riwayat</a></li>
+          <li class="nav-item"><a class="nav-link" href="#kadivhrd/baru" data-tabkey="baru"><i class="bi bi-plus-circle me-1"></i>Buat Pengajuan</a></li>
+        </ul>
+        <div data-pane="daftar">
+          <div class="alert alert-secondary d-flex gap-2"><i class="bi bi-info-circle fs-5"></i>
+            <div>Dipakai hanya jika Kepala Leap meminta Anda mengajukan SP untuk Kadiv HRD. Pengajuan hanya terlihat oleh Anda, Kepala Leap, dan Staff HRD. Untuk SP karyawan biasa, gunakan bagian <b>Ajukan SP Karyawan</b>.</div></div>
+          <div class="row g-4 mb-4" id="kBoxes"></div>
+          <div class="card card-dark card-outline">
+            <div class="card-header"><h3 class="card-title" id="kListTitle">Daftar pengajuan</h3><div class="card-tools"><span class="small text-secondary" id="kCount"></span></div></div>
+            <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+              <thead class="table-light"><tr><th>ID</th><th>Diajukan</th><th>Target</th><th>Pelanggaran</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
+              <tbody id="kTbody"></tbody></table></div></div>
+            <div class="card-footer bg-transparent small text-secondary">Hanya pengajuan Anda yang tampil. Keputusan setuju atau tidak, nomor surat, kategori, dan masa berlaku adalah wewenang Kepala Leap dan Staff HRD.</div>
+          </div>
+        </div>
+        <div data-pane="detail" class="d-none"><div id="kDetail"></div></div>
+        <div data-pane="form" class="d-none"><div id="kForm"></div></div>
+      </section>
     </div></div>
   </main>
   <footer class="app-footer">&copy; 2026 <a href="#" class="text-decoration-none">Leap Surabaya</a>. Hak cipta dilindungi.</footer>
 </div>
 
-<div class="modal fade" id="dModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content">
-  <div class="modal-header"><h5 class="modal-title" id="dTitle">Detail</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-  <div class="modal-body" id="dBody"></div>
+<div class="modal fade" id="aModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title" id="aTitle">Detail</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+  <div class="modal-body" id="aModalBody"></div>
   <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button></div>
 </div></div></div>
 
@@ -86,6 +161,10 @@
 <script src="../assets/js/sidebar.js"></script>
 <script src="../assets/js/notif.js"></script>
 <script src="../assets/js/main.js"></script>
-<script src="../assets/js/kadiv/D05.js"></script>
+<!-- d1 = KadivStore; d6 & d9 = data SpStore / SpkStore (bagian halaman lama mereka otomatis tidak jalan di sini) -->
+<script src="../assets/js/kadiv/d1.js"></script>
+<script src="../assets/js/kadiv/d6.js"></script>
+<script src="../assets/js/kadiv/d9.js"></script>
+<script src="../assets/js/kadiv/d5.js"></script>
 </body>
 </html>

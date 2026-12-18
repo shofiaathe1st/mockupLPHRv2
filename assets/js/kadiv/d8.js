@@ -1,12 +1,3 @@
-/* assets/js/kadiv/d8.js - DATA bersama (bagian atas) + logika halaman D-08 (bagian bawah). Dashboard juga memuat file ini.
-   D-08 Resign & Offboarding > verifikasi tahap 1. Role: KADIV LAIN (kepala divisi karyawan yang resign).
-   Mengikuti flowchart D-08 (+ C-10, B-12), notulen poin 8:
-     1. Karyawan mengajukan resign (surat resign + link delegasi & serah terima). Sistem kirim WA ke Kadiv        [I]
-     2. Kadiv memeriksa kelayakan delegasi                                                                         [A]
-        Tidak layak -> "Dikembalikan" ke karyawan, karyawan memperbaiki lalu mengajukan ulang
-        Layak       -> Kadiv menunjuk pengganti [C] dan boleh langsung memicu permintaan SDM pengganti (-> D-01/B-01)
-     3. Lanjut ke B-12 (clearance HR) dan C-10 (Kadiv HRD). Di sini hanya tampil statusnya (baca saja).
-   Perlu D-01 (d1.js) dimuat lebih dulu. Semua data = CONTOH (localStorage). ID OFF-xxxx disamakan dengan b12.js. Ganti SEED dengan API. */
 (function () {
   'use strict';
   const K = window.KadivStore;

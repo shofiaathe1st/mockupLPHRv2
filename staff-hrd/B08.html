@@ -103,7 +103,7 @@
         <div class="row align-items-center">
           <div class="col-sm-7">
             <h3 class="mb-0">Absensi &amp; Geofencing</h3>
-            <p class="text-secondary small mb-0">Pantau kehadiran, rekap per orang dan tabungan jam, verifikasi keterangan, atur master jam kerja dan lokasi, kelola perangkat</p>
+            <p class="text-secondary small mb-0">Pantau kehadiran, rekap per orang, verifikasi keterangan, atur grup shift, anggota grup, dan kalender libur</p>
           </div>
           <div class="col-sm-5">
             <ol class="breadcrumb float-sm-end mb-0">
@@ -122,9 +122,7 @@
           <li class="nav-item"><a class="nav-link active" href="#monitoring" data-tabkey="monitoring"><i class="bi bi-activity me-1"></i>Monitoring</a></li>
           <li class="nav-item"><a class="nav-link" href="#rekap" data-tabkey="rekap"><i class="bi bi-table me-1"></i>Rekap Kehadiran</a></li>
           <li class="nav-item"><a class="nav-link" href="#verifikasi" data-tabkey="verifikasi"><i class="bi bi-patch-check me-1"></i>Verifikasi Keterangan <span class="badge rounded-pill text-bg-danger ms-1 d-none" id="tabKetBadge">0</span></a></li>
-          <li class="nav-item"><a class="nav-link" href="#master" data-tabkey="master"><i class="bi bi-clock-history me-1"></i>Master Jam Kerja</a></li>
-          <li class="nav-item"><a class="nav-link" href="#lokasi" data-tabkey="lokasi"><i class="bi bi-geo-alt me-1"></i>Lokasi &amp; Geofence</a></li>
-          <li class="nav-item"><a class="nav-link" href="#perangkat" data-tabkey="perangkat"><i class="bi bi-phone me-1"></i>Perangkat &amp; Anomali</a></li>
+          <li class="nav-item"><a class="nav-link" href="#master" data-tabkey="master"><i class="bi bi-clock-history me-1"></i>Grup Shift &amp; Kalender Libur</a></li>
         </ul>
 
         <!-- ===== PANE: MONITORING ===== -->
@@ -186,7 +184,6 @@
             </div>
           </div>
           <div class="row g-3 mb-3" id="rkBoxes"></div>
-          <div id="rkTab"></div>
           <div class="card card-primary card-outline">
             <div class="card-header"><h3 class="card-title">Rekap per karyawan</h3><div class="card-tools"><span class="small text-secondary" id="rkCount"></span></div></div>
             <div class="card-body p-0"><div class="table-responsive">
@@ -195,7 +192,7 @@
                 <tbody id="rkBody"></tbody>
               </table>
             </div></div>
-            <div class="card-footer bg-transparent small text-secondary">Hadir = tepat waktu + terlambat. Persentase dihitung dari hari kerja yang tercatat (libur dan hari yang belum terjadi tidak dihitung). Klik kartu status di atas untuk menyaring karyawan, dan klik nama karyawan untuk melihat rincian harian dan riwayat tabungan jam. Export berisi rekap, detail harian, dan tabungan jam kerja.</div>
+            <div class="card-footer bg-transparent small text-secondary">Hadir = tepat waktu + terlambat. Persentase dihitung dari hari kerja yang tercatat (libur dan hari yang belum terjadi tidak dihitung). Klik kartu status di atas untuk menyaring karyawan, dan klik nama karyawan untuk melihat rincian harian. Tabungan jam kerja tidak ditampilkan di web, adanya di file Excel hasil export (sheet Tabungan Jam Kerja dan Riwayat Tabungan).</div>
           </div>
         </div>
 
@@ -203,7 +200,7 @@
         <div data-pane="verifikasi" class="d-none">
           <div class="row g-4 mb-4" id="ketBoxes"></div>
           <div class="card card-primary card-outline">
-            <div class="card-header"><h3 class="card-title">Keterangan terlambat / lupa absen</h3><div class="card-tools"><span class="small text-secondary" id="ketCount"></span></div></div>
+            <div class="card-header"><h3 class="card-title">Keterangan terlambat &amp; lupa absen</h3><div class="card-tools"><span class="small text-secondary" id="ketCount"></span></div></div>
             <div class="card-body p-0"><div class="table-responsive">
               <table class="table table-hover align-middle mb-0">
                 <thead class="table-light"><tr><th>Karyawan</th><th>Tanggal</th><th>Jenis</th><th>Jadwal vs asli</th><th>Penanda sistem</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
@@ -213,17 +210,11 @@
           </div>
         </div>
 
-        <!-- ===== PANE: DETAIL KETERANGAN ===== -->
+        <!-- ==== PANE: DETAIL KETERANGAN ===== -->
         <div data-pane="detail" class="d-none"><div id="detailRoot"></div></div>
 
         <!-- ===== PANE: MASTER JAM ===== -->
         <div data-pane="master" class="d-none"><div id="masterRoot"></div></div>
-
-        <!-- ===== PANE: LOKASI ===== -->
-        <div data-pane="lokasi" class="d-none"><div id="lokasiRoot"></div></div>
-
-        <!-- ===== PANE: PERANGKAT ===== -->
-        <div data-pane="perangkat" class="d-none"><div id="perangkatRoot"></div></div>
 
       </div>
     </div>
@@ -232,6 +223,57 @@
   <footer class="app-footer">
     &copy; 2026 <a href="#" class="text-decoration-none">Leap Surabaya</a>. Hak cipta dilindungi.
   </footer>
+</div>
+
+
+<!-- ===== POP-UP: TAMBAH GRUP SHIFT ===== -->
+<div class="modal fade" id="grpModal" tabindex="-1" aria-labelledby="grpModalT" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="grpModalT">Tambah grup shift</h5><button type="button" class="btn-close" data-cm="close" aria-label="Tutup"></button></div>
+    <div class="modal-body">
+      <div class="mb-3"><label class="form-label small fw-semibold" for="gmNama">Nama grup</label><input id="gmNama" class="form-control" placeholder="mis. Shift Sore"></div>
+      <div class="row g-3">
+        <div class="col-6"><label class="form-label small fw-semibold" for="gmMulai">Jam mulai</label><input id="gmMulai" type="time" class="form-control" value="08:00"></div>
+        <div class="col-6"><label class="form-label small fw-semibold" for="gmSelesai">Jam selesai</label><input id="gmSelesai" type="time" class="form-control" value="17:00"></div>
+        <div class="col-12"><label class="form-label small fw-semibold" for="gmTipe">Tipe kerja</label><select id="gmTipe" class="form-select"><option>Full Time</option><option>Part Time</option><option>Freelance</option><option>Magang</option><option selected>Shift</option></select></div>
+      </div>
+      <div class="form-text mt-2">Setelah disimpan, atur anggotanya di kartu Anggota grup shift, lalu ajukan ke Kadiv HRD.</div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-cm="close">Batal</button><button type="button" class="btn btn-primary" data-cm="save">Simpan</button></div>
+  </div></div>
+</div>
+
+<!-- ===== POP-UP: TAMBAH HARI LIBUR (+ JAM PENGGANTI UNTUK LIBUR KHUSUS) ===== -->
+<div class="modal fade" id="calModal" tabindex="-1" aria-labelledby="calModalT" aria-hidden="true">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="calModalT">Tambah hari libur</h5><button type="button" class="btn-close" data-cm="close" aria-label="Tutup"></button></div>
+    <div class="modal-body">
+      <div class="row g-3">
+        <div class="col-md-4"><label class="form-label small fw-semibold" for="cmTgl">Tanggal libur</label><input id="cmTgl" type="date" class="form-control"></div>
+        <div class="col-md-8"><label class="form-label small fw-semibold" for="cmNama">Nama libur</label><input id="cmNama" class="form-control" placeholder="mis. Cuti Bersama Boss"></div>
+        <div class="col-md-7"><label class="form-label small fw-semibold" for="cmJenis">Jenis</label><select id="cmJenis" class="form-select"></select></div>
+        <div class="col-md-5"><label class="form-label small fw-semibold" for="cmGrup">Berlaku untuk</label><select id="cmGrup" class="form-select"></select></div>
+      </div>
+      <div id="cmGantiWrap" class="mt-3 d-none">
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="cmGanti" checked><label class="form-check-label fw-semibold" for="cmGanti">Diganti dengan jam pengganti</label></div>
+        <div id="cmGantiBox" class="rule-box mt-2">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label small fw-semibold" for="cmDari">Tanggal pengganti, dari</label><input id="cmDari" type="date" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label small fw-semibold" for="cmSampai">Tanggal pengganti, sampai</label><input id="cmSampai" type="date" class="form-control"></div>
+            <div class="col-12">
+              <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="cmMode" id="cmModeTambah" value="tambah" checked><label class="form-check-label" for="cmModeTambah">Tambah jam per hari (mis. +1 jam)</label></div>
+              <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="cmMode" id="cmModeTarget" value="target"><label class="form-check-label" for="cmModeTarget">Target jam per hari (mis. 9 jam)</label></div>
+            </div>
+            <div class="col-md-6"><label class="form-label small fw-semibold" for="cmNilai" id="cmNilaiLabel">Tambahan jam per hari</label><input id="cmNilai" type="number" min="0.5" max="14" step="0.5" class="form-control" value="1"></div>
+            <div class="col-md-6"><label class="form-label small fw-semibold" for="cmPosisi">Posisi jam tambahan</label><select id="cmPosisi" class="form-select"><option value="sesudah">Sesudah shift (pulang lebih lambat)</option><option value="sebelum">Sebelum shift (masuk lebih awal)</option></select></div>
+          </div>
+          <div class="small mt-3" id="cmInfo" aria-live="polite"></div>
+        </div>
+        <div class="form-text mt-2">Target shift pada hari pengganti menyesuaikan otomatis. Jam pengganti tidak dibaca lembur. Hari libur lain dan hari non-kerja grup dilewati.</div>
+      </div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-cm="close">Batal</button><button type="button" class="btn btn-primary" data-cm="save">Simpan</button></div>
+  </div></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>

@@ -93,9 +93,10 @@
     <div class="app-content">
       <div class="container-fluid b01-page b03-page">
 
+
         <ul class="nav nav-tabs leap-tabs mb-4" id="b03Tabs">
           <li class="nav-item"><a class="nav-link active" href="#daftar" data-tabkey="daftar"><i class="bi bi-person-vcard me-1"></i>Karyawan baru</a></li>
-          <li class="nav-item"><a class="nav-link" href="#pustaka" data-tabkey="pustaka"><i class="bi bi-collection-play me-1"></i>Materi</a></li>
+          <li class="nav-item"><a class="nav-link" href="#materi" data-tabkey="materi"><i class="bi bi-collection-play me-1"></i>Bank Data Materi</a></li>
         </ul>
 
         <!-- ===== PANE: DAFTAR ===== -->
@@ -137,8 +138,34 @@
           </div>
         </div>
 
-        <!-- ===== PANE: PUSTAKA ===== -->
-        <div data-pane="pustaka" class="d-none"><div id="pustakaRoot"></div></div>
+
+        <!-- ==== PANE: BANK DATA MATERI ===== -->
+        <div data-pane="materi" class="d-none">
+        <div class="card card-primary card-outline mb-4"><div class="card-header"><h3 class="card-title">Tambah materi</h3></div><div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-3"><label class="form-label small fw-semibold" for="fJenisAdd">Jenis</label><select id="fJenisAdd" class="form-select"></select></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold" for="fDivAdd">Untuk divisi</label><select id="fDivAdd" class="form-select"></select></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold" for="fPosAdd">Posisi (opsional)</label><input id="fPosAdd" class="form-control" placeholder="mis. Staff Pajak"></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold" for="fDari">Dikirim oleh (opsional)</label><input id="fDari" class="form-control" placeholder="mis. Kadiv Finance"></div>
+            <div class="col-md-6"><label class="form-label small fw-semibold" for="fJudul">Judul</label><input id="fJudul" class="form-control" placeholder="mis. SOP Penagihan"></div>
+            <div class="col-md-6"><label class="form-label small fw-semibold" for="fUrl">Link Google Drive / YouTube</label><input id="fUrl" class="form-control" placeholder="https://..."></div>
+            <div class="col-12"><label class="form-label small fw-semibold" for="fFile">Atau unggah PDF (maksimal 10 MB)</label><input id="fFile" type="file" accept="application/pdf,.pdf" class="form-control"></div>
+          </div>
+          <button type="button" id="btnAddMateri" class="btn btn-primary mt-3"><i class="bi bi-plus-lg me-1"></i>Simpan ke bank data</button>
+        </div></div>
+        <div class="card card-primary card-outline mb-4"><div class="card-body"><div class="row g-3 align-items-end">
+          <div class="col-lg-5"><label class="form-label small text-secondary mb-2" for="qCari">Cari</label><div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input id="qCari" type="search" class="form-control" placeholder="Judul, posisi, pengirim"></div></div>
+          <div class="col-6 col-lg-3"><label class="form-label small text-secondary mb-2" for="qJenis">Jenis</label><select id="qJenis" class="form-select"></select></div>
+          <div class="col-6 col-lg-3"><label class="form-label small text-secondary mb-2" for="qDiv">Divisi</label><select id="qDiv" class="form-select"></select></div>
+          <div class="col-12 col-lg-1"><button id="qReset" type="button" class="btn btn-outline-secondary w-100" title="Reset filter"><i class="bi bi-arrow-counterclockwise"></i></button></div>
+        </div></div></div>
+        <div class="card card-primary card-outline">
+          <div class="card-header"><h3 class="card-title">Daftar materi</h3><div class="card-tools"><span class="small text-secondary" id="bCount"></span></div></div>
+          <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Judul</th><th>Jenis</th><th>Divisi / posisi</th><th>Sumber</th><th>Dikirim oleh</th><th class="text-end">Aksi</th></tr></thead>
+            <tbody id="bBody"></tbody></table></div></div>
+        </div>
+</div>
 
         <!-- ===== PANE: DETAIL ===== -->
         <div data-pane="detail" class="d-none"><div id="detailRoot"></div></div>

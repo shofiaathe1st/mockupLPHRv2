@@ -1,14 +1,3 @@
-/* =========================================================
-   D-02 Seleksi Pelamar Divisi - role Kadiv Lain (AdminLTE 4)
-   Mengikuti flowchart D-02 (+ A-12 dan C-02):
-     1. Kadiv menerima notifikasi penugasan PIC
-     2. Di-assign sebagai PIC? Ya -> isi catatan tahap miliknya (auto-save), tandai selesai
-                                 Tidak -> langsung ke langkah 3
-     3. Kadiv menerima hasil seleksi & meninjau catatan pelamar divisinya
-     4. Kadiv memberi MASUKAN keputusan ke Kadiv HRD (C). Penentu akhir hanya HR.
-   Hanya pelamar divisinya yang tampil. Data sensitif (kesehatan, medsos, psikotes) tidak ditampilkan.
-   Semua data = CONTOH. Ganti SEED / PELAMAR dengan data asli (API).
-   ========================================================= */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);

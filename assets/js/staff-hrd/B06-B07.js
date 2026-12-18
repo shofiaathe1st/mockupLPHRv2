@@ -1,17 +1,3 @@
-/* =========================================================
-   b06.js - B-06 & B-07 Database & Profile Karyawan (role: Staff HRD)
-   Kontrak & status (B-06):
-     1. Karyawan masuk dari B-05. Setelah nomor kontrak kerja sama terbit,
-        Staff HRD input nomor kontrak + tanggal mulai/berakhir
-     2. Sistem menyimpan histori, otomatis Training -> Karyawan, kirim notifikasi
-     3. Reminder 1 bulan sebelum berakhir; Staff HRD hanya mengirim reminder
-     4. Karyawan memutuskan lanjut? Iya -> B-05 | Tidak -> A-11
-   Export data (B-07):
-     1. Staff HRD memilih karyawan aktif & tab data, lalu menekan ekspor ke Excel
-     2. Sistem membuat file & notifikasi verifikasi
-     3. Data lengkap? Tidak: karyawan melengkapi via LP, ekspor ulang | Iya: unduh untuk dapodik/rekap
-   Data contoh di bawah, ganti dengan API.
-   ========================================================= */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -205,7 +191,7 @@
     DB.filter(perluDiproses).forEach(k => {
       const c = kontrakAktif(k);
       if (c.diingatkan) return;
-      notify({ t: 'Reminder kontrak', d: `${esc(k.nama)} · ${esc(c.nomor)} berakhir ${fd(c.berakhir)}`, h: `B06-B07.html#detail-${k.id}`, ic: 'alarm', c: 'warning' });
+      notify({ t: 'Reminder kontrak', d: `${esc(k.nama)} · ${esc(c.nomor)} berakhir ${fd(c.berakhir)}. Jika karyawan ingin perpanjang (PPJ), proses di B-05`, h: `B06-B07.html#detail-${k.id}`, ic: 'alarm', c: 'warning' });
       c.diingatkan = true;
     });
     // Nomor kontrak sudah terbit di B-05 dan belum diinput: beri tahu Staff HRD sekali per karyawan
@@ -392,11 +378,11 @@
           ${card('primary', 'Data karyawan', `
             <div class="d-flex align-items-center gap-3 mb-3"><span class="pel-avatar">${esc(k.nama.slice(0, 2).toUpperCase())}</span>
               <div><div class="fw-semibold">${esc(k.nama)}</div><div class="small text-secondary">${esc(k.jabatan)} · ${esc(k.divisi)}</div></div></div>
-            ${kv([['LEAP ID', k.id], ['Entitas', k.entitas], ['ID berlaku sejak', fd(k.efektif)], ['Masa kerja', masaKerja(k)], ['Expertise', expertise(k)]])}
+            ${kv([['LEAP ID', k.id], ['Divisi', k.divisi], ['Jabatan', k.jabatan], ['Entitas', k.entitas], ['ID berlaku sejak', fd(k.efektif)], ['Masa kerja', masaKerja(k)], ['Expertise', expertise(k)]])}
             <hr><div class="d-flex justify-content-between small mb-1"><span class="text-secondary">Kelengkapan keseluruhan</span><b>${d.percentage}%</b></div>
             <div class="progress b06-bar"><div class="progress-bar ${d.lengkap ? 'bg-success' : 'bg-warning'}" style="width: ${d.percentage}%"></div></div>
             <div class="small text-secondary mt-1">${d.filled} dari ${d.total} field terisi</div>`)}
-          ${card('info', 'Histori kontrak &amp; status', `<ul class="tl">${k.awal.concat(k.histori).reverse().map(h =>
+          ${card('info', 'Histori kontrak &amp; status', `<ul class="tl">${k.awal.concat(k.histori).slice().reverse().map(h =>
             `<li><div class="small text-secondary">${fw(h.w)}</div>${esc(h.t)}<div class="small text-secondary">${esc(h.d)}</div></li>`).join('') || '<li class="text-secondary">Belum ada riwayat.</li>'}</ul>`)}
           ${card('success', 'Riwayat export individual', riwayatOf(k.id).map(h => `<div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom small"><span><i class="bi bi-file-earmark-excel text-success me-2"></i>${fw(h.tanggal)}</span>
             <button type="button" class="btn btn-sm btn-outline-secondary" data-preview="${k.id}" data-tgl="${h.tanggal}" aria-label="Preview"><i class="bi bi-eye"></i></button></div>`).join('') || '<span class="small text-secondary">Belum ada riwayat export individual</span>')}
@@ -567,7 +553,8 @@
 
 
   /* ---------- ROUTING & EVENT ---------- */
-  const current = () => DB.find(k => `#detail-${k.id}` === location.hash);
+  const hashParts = () => location.hash.split('~');
+  const current = () => DB.find(k => `#detail-${k.id}` === hashParts()[0]);
 
   function route() {
     const k = current();

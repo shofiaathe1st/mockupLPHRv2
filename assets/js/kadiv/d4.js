@@ -1,11 +1,3 @@
-/* =========================================================
-   D-04 Performance Divisi - role Kadiv Lain
-   Alur: Kadiv susun template & tugaskan -> [SISTEM] notifikasi ke karyawan
-         -> karyawan self-assessment (LP) -> Kadiv menilai -> sistem hitung
-         rata-rata 2 sisi (skala 100) -> hasil tampil di dashboard HR.
-   Kategori nilai & keputusan promosi/demosi/exit = HR (di sini read-only).
-   Semua data = CONTOH. Ganti yang bertanda [API].
-   ========================================================= */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -25,20 +17,40 @@
 
   // ---------- DATA CONTOH [API] ----------
   const DIV = 'Finance';
-  const EMP = { E02: ['Siti Aminah', 'Staf Pajak'], E04: ['Dewi Lestari', 'Staf Kasir'], E05: ['Andi Prasetyo', 'Staf Akuntansi'] };
+  const EMP = {
+    E01: ['Rina Wulandari', 'Staf Pajak'], E02: ['Siti Aminah', 'Staf Pajak'], E03: ['Budi Santoso', 'Staf Akuntansi'],
+    E04: ['Dewi Lestari', 'Staf Kasir'], E05: ['Andi Prasetyo', 'Staf Akuntansi'], E06: ['Rizky Pratama', 'Staf Penagihan'],
+    E07: ['Maya Putri', 'Staf Kasir'], E08: ['Fajar Nugroho', 'Staf Pajak'], E09: ['Nadia Kusuma', 'Staf Penagihan'], E10: ['Hendra Wijaya', 'Staf Akuntansi']
+  };
   const KAT = s => (s >= 80 ? ['OK', 'success'] : s >= 60 ? ['Cukup', 'warning'] : ['Kurang', 'danger']);   // [API] kategori resmi ditetapkan HR
-  const HIST = { E02: [['Q2 2026', 82], ['Q3 2026', 86]], E04: [['Q2 2026', 55], ['Q3 2026', 58]], E05: [['Q2 2026', 74], ['Q3 2026', 81]] };
+  const HIST = {
+    E01: [['Q2 2026', 84], ['Q3 2026', 88]], E02: [['Q2 2026', 82], ['Q3 2026', 86]], E03: [['Q2 2026', 72], ['Q3 2026', 76]],
+    E04: [['Q2 2026', 55], ['Q3 2026', 58]], E05: [['Q2 2026', 74], ['Q3 2026', 81]], E06: [['Q2 2026', 58], ['Q3 2026', 52]],
+    E07: [['Q2 2026', 90], ['Q3 2026', 92]], E08: [['Q2 2026', 66], ['Q3 2026', 79]], E09: [['Q2 2026', 61], ['Q3 2026', 70]], E10: [['Q2 2026', 85], ['Q3 2026', 74]]
+  };
+  const ALL = Object.keys(EMP);
   const SEED = {
     tpl: [
       { id: 'KPI-01', nama: 'KPI Q4 2026', periode: 'Okt - Des 2026', tSelf: '2026-12-12', tNilai: '2026-12-19', status: 'Ditugaskan',
-        q: ['Ketepatan waktu penyelesaian tugas', 'Kualitas hasil kerja', 'Kerja sama tim', 'Inisiatif dan tanggung jawab', 'Kepatuhan pada SOP'], emp: ['E02', 'E04', 'E05'] },
-      { id: 'KPI-00', nama: 'KPI Q3 2026', periode: 'Jul - Sep 2026', tSelf: '2026-09-12', tNilai: '2026-09-19', status: 'Selesai', q: ['(dikunci)'], emp: ['E02', 'E04', 'E05'] }
+        q: ['Ketepatan waktu penyelesaian tugas', 'Kualitas hasil kerja', 'Kerja sama tim', 'Inisiatif dan tanggung jawab', 'Kepatuhan pada SOP'], emp: ALL.slice() },
+      { id: 'KPI-00', nama: 'KPI Q3 2026', periode: 'Jul - Sep 2026', tSelf: '2026-09-12', tNilai: '2026-09-19', status: 'Selesai', q: ['(dikunci)'], emp: ALL.slice() }
     ],
-    as: { 'KPI-01|E02': { self: [4, 5, 4, 4, 5], kadiv: null }, 'KPI-01|E04': { self: null, kadiv: null }, 'KPI-01|E05': { self: [3, 4, 3, 4, 4], kadiv: null } }
+    as: {
+      'KPI-01|E01': { self: [5, 4, 5, 4, 4], kadiv: [4, 4, 5, 4, 4] },
+      'KPI-01|E02': { self: [4, 5, 4, 4, 5], kadiv: null },
+      'KPI-01|E03': { self: [3, 4, 4, 3, 4], kadiv: [3, 3, 4, 3, 4] },
+      'KPI-01|E04': { self: null, kadiv: null },
+      'KPI-01|E05': { self: [3, 4, 3, 4, 4], kadiv: null },
+      'KPI-01|E06': { self: null, kadiv: null },
+      'KPI-01|E07': { self: [5, 5, 4, 5, 5], kadiv: [5, 4, 5, 5, 5] },
+      'KPI-01|E08': { self: [4, 3, 4, 4, 3], kadiv: null },
+      'KPI-01|E09': { self: null, kadiv: null },
+      'KPI-01|E10': { self: [4, 4, 3, 4, 4], kadiv: null }
+    }
   };
 
   // ---------- STATE ----------
-  const KEY = 'leap_d04_v1';
+  const KEY = 'leap_d04_v2';
   let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* abaikan */ }
   if (!S || !S.tpl) S = clone(SEED);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* abaikan */ } };
@@ -148,7 +160,7 @@
         ${lock ? '' : `<button class="btn btn-sm btn-outline-secondary" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Naik"><i class="bi bi-arrow-up"></i></button><button class="btn btn-sm btn-outline-danger" data-del="${i}" ${d.q.length > 1 ? '' : 'disabled'} aria-label="Hapus"><i class="bi bi-trash"></i></button>`}</div>`).join('')}
       ${lock ? '' : `<button class="btn btn-sm btn-outline-primary" data-add ${d.q.length >= MAXQ ? 'disabled' : ''}><i class="bi bi-plus-lg me-1"></i>Tambah pertanyaan</button>`}
       <div class="alert alert-info small mt-3 mb-2">Nilai dikonversi otomatis ke skala 100. Contoh: rata-rata 4,2 menjadi <b>${ex}</b>.</div>
-      <div class="small text-secondary">Sasaran: ${d.emp.map(e => esc(EMP[e][0])).join(', ')} (seluruh divisi). Setelah ditugaskan, pertanyaan dikunci.</div>`;
+      <div class="small text-secondary">Sasaran: ${d.emp.length} karyawan (seluruh divisi). Setelah ditugaskan, pertanyaan dikunci.</div>`;
   }
   function readTpl() { const d = draft; d.nama = $('#tNama').value.trim(); d.periode = $('#tPer').value.trim(); d.tSelf = $('#tSelf').value; d.tNilai = $('#tNilai').value; d.q = $$('[data-q]').map(i => i.value.trim()); }
   function saveTpl(status) {
